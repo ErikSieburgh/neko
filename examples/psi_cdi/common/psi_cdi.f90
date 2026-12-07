@@ -64,7 +64,6 @@ module psi_cdi
      procedure, pass(this) :: local => svv_local
      procedure, pass(this) :: op => svv_op
      procedure, pass(this) :: step_weighted => svv_step_weighted
-     procedure, pass(this) :: report => svv_report
   end type psi_svv_t
 
   type(psi_svv_t), public :: svv_psi    ! psi transport
@@ -151,7 +150,8 @@ contains
 
     call json_get(params, "case.cdi.redistancing.sign_width", cfg%sign_width)
     call json_get(params, "case.cdi.redistancing.dtau", cfg%dtau)
-    call json_get(params, "case.cdi.redistancing.svv.nsvv_ratio", cfg%redist_svv_ratio)
+    call json_get(params, "case.cdi.redistancing.svv.nsvv_ratio", &
+         cfg%redist_svv_ratio)
     call json_get(params, "case.cdi.redistancing.svv.c0", cfg%redist_svv_c0)
     call positive(cfg%sign_width, "redistancing.sign_width")
     call positive(cfg%dtau, "redistancing.dtau")
@@ -175,7 +175,8 @@ contains
     real(kind=rp), intent(in) :: v
     character(len=*), intent(in) :: key
 
-    if (.not. (v .gt. 0.0_rp)) call neko_error("case.cdi." // key // " must be > 0")
+    if (.not. (v .gt. 0.0_rp)) call neko_error("case.cdi." // key // &
+         " must be > 0")
   end subroutine positive
 
   ! ------------------------------------------------------------------------
@@ -330,27 +331,31 @@ contains
     call logval("epsilon/H         : ", cfg%eps/mesh_helem)
     call logval("gamma             : ", cfg%gamma)
     call logval("u_max             : ", umax)
-    write(mess, '(A,F5.2,A,E11.4)') "  svv_psi           : N/", cfg%svv_psi_ratio, &
+    write(mess, '(A,F5.2,A,E11.4)') "  svv_psi           : N/", &
+         cfg%svv_psi_ratio, &
          ", c0 ", cfg%svv_psi_c0
     call neko_log%message(mess)
     call logval("seed scale        : ", cfg%seed_scale)
     call logval("redist dtau       : ", cfg%dtau)
     call logval("redist extent / H : ", cfg%extent_h)
     call logval("redist sign width : ", cfg%sign_width)
-    write(mess, '(A,F5.2,A,E11.4)') "  redist svv        : N/", cfg%redist_svv_ratio, &
+    write(mess, '(A,F5.2,A,E11.4)') "  redist svv        : N/", &
+         cfg%redist_svv_ratio, &
          ", c0 ", cfg%redist_svv_c0
     call neko_log%message(mess)
     if (cfg%reinitialize) then
       call logval("reinit interval   : ", cfg%reinit_interval)
     else
-      call neko_log%message("  reinitialize      : false (built at t = 0, then transported)")
+      call neko_log%message("  reinitialize      : false " // &
+           "(built at t = 0, then transported)")
     end if
     call logval("C_comp            : ", cc)
     call logval("C_adv             : ", umax*dt/mesh_hgll)
     call neko_log%end_section()
 
     if (cc .gt. C_COMP_MAX) call neko_error( &
-         "compression CFL gamma*u_max*dt/h_gll_min > 0.05 -- reduce the timestep")
+         "compression CFL gamma*u_max*dt/h_gll_min > 0.05 -- " // &
+         "reduce the timestep")
   end subroutine report_resolution
 
   subroutine logval(label, v)
@@ -437,8 +442,9 @@ contains
 
   !> The user source terms: phi's compression with the psi normal, and psi's
   !> SVV with the local speed |c| = |u(x, t_n)| as a pointwise factor left of
-  !> the assembled operator. svv_psi is built on its first call with |c| = umax, so
-  !> the local factor is |u|/umax. `umax` is the flow's peak speed at t_n.
+  !> the assembled operator. svv_psi is built on its first call with
+  !> |c| = umax, so the local factor is |u|/umax. `umax` is the flow's peak
+  !> speed at t_n.
   subroutine cdi_source_term(scheme_name, rhs, time, umax)
     character(len=*), intent(in) :: scheme_name
     type(field_list_t), intent(inout) :: rhs
@@ -507,7 +513,8 @@ contains
   ! Redistancing: d psi/d tau + w.grad psi = sgn(psi), w = sgn(psi) n
   ! ------------------------------------------------------------------------
 
-  !> sgn(psi) = tanh(psi/(2 width)), width = redistancing.sign_width. Host loop: no device kernel for tanh here.
+  !> sgn(psi) = tanh(psi/(2 width)), width = redistancing.sign_width. Host
+  !> loop: no device kernel for tanh here.
   subroutine smoothed_sign(psifld, sgnfld, n, width)
     type(field_t), intent(inout) :: psifld, sgnfld
     integer, intent(in) :: n
@@ -528,7 +535,8 @@ contains
     character(len=LOG_SIZE) :: mess
 
     if (redist_ready) return
-    call svv_redist%setup("redistancing", cfg%redist_svv_ratio, cfg%redist_svv_c0, cfg%ndir, .true.)
+    call svv_redist%setup("redistancing", cfg%redist_svv_ratio, &
+         cfg%redist_svv_c0, cfg%ndir, .true.)
     call svv_redist%init(coef, cfg%dtau, 1.0_rp)
     call adv_d%init((3*coef%Xh%lx)/2, coef)
     write(mess, '(A,E13.6,A,F6.3)') "  redistancing: dtau=", cfg%dtau, &
@@ -673,8 +681,9 @@ contains
   end subroutine reseed_and_redistance
 
   !> Build psi from phi before the first step, in every coupled case: no
-  !> analytic distance is used for psi. Runs in the `initialize` hook (coef is unreachable in initial_conditions). Step 1 is
-  !> BDF1, so psi's history is clean.
+  !> analytic distance is used for psi. Runs in the `initialize` hook (coef
+  !> is unreachable in initial_conditions). Step 1 is BDF1, so psi's history
+  !> is clean.
   subroutine psi_build(coef)
     type(coef_t), intent(inout) :: coef
     type(field_t), pointer :: s, psifld
@@ -894,16 +903,6 @@ contains
     this%ndir = ndir
     this%implicit = implicit
   end subroutine svv_setup
-
-  subroutine svv_report(this)
-    class(psi_svv_t), intent(in) :: this
-    character(len=LOG_SIZE) :: mess
-
-    write(mess, '(A,A,A,F4.1,A,E11.4,A)') "  SVV ", trim(this%tag), &
-         ": N_svv = N/", this%ratio, ", c0 = ", this%c0, &
-         merge(" (implicit)", " (explicit)", this%implicit)
-    call neko_log%message(mess)
-  end subroutine svv_report
 
   !> y = S_vv x, element-local (not yet gathered),
   !> S_vv = D~^T G D~ with D~_l = B Q B^-1 D_l, on the diagonal geometric
@@ -1181,9 +1180,11 @@ contains
     call neko_log%end_section()
 
     if (nul .gt. 1.0e-10_rp*ref) call neko_error( &
-         "SVV operator does not annihilate constants -- it would not conserve mass")
+         "SVV operator does not annihilate constants -- " // &
+         "it would not conserve mass")
     if (abs(sym1 - sym2) .gt. 1.0e-10_rp*max(abs(sym1), abs(sym2))) &
-         call neko_error("SVV operator is not symmetric -- check the tnsr3d transposes")
+         call neko_error("SVV operator is not symmetric -- " // &
+         "check the tnsr3d transposes")
     if (.not. this%implicit .and. dt*this%rho .gt. 0.4_rp) call neko_error( &
          "explicit svv_psi needs dt*rho <= 0.4 -- reduce the timestep")
   end subroutine svv_init

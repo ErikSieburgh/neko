@@ -8,6 +8,9 @@
 !           dealiasing a line is a discrete steady state; with it the drift
 !           must vanish under refinement. Logs `LINE N=<N> drift=<rate>`;
 !           run_tests.sh compares N = 4, 6, 8.
+!   "guard" trips the guard named by `case.guard` (a death test): the run must
+!           stop with that guard's neko_error, which run_tests.sh checks. The
+!           guards on the case keys trip in startup and run as "unit".
 !
 ! The checks run in `initialize` (coef is unreachable in `startup`); the case
 ! files run zero time steps.
@@ -16,7 +19,7 @@ module user
   use psi_cdi
   implicit none
 
-  character(len=:), allocatable :: test_mode
+  character(len=:), allocatable :: test_mode, guard
   type(psi_svv_t) :: tsvv
 
 contains
@@ -33,6 +36,7 @@ contains
     type(json_file), intent(inout) :: params
 
     call json_get(params, "case.test", test_mode)
+    if (test_mode .eq. "guard") call json_get(params, "case.guard", guard)
     call psi_cdi_read(params, .false., 2)
   end subroutine startup
 
@@ -99,10 +103,13 @@ contains
       call test_svv(coef)
       call test_normal(coef)
       call test_sgn_bdf_seed(coef, time)
+      call test_band(coef)
     else if (test_mode .eq. "line") then
       call test_line(coef)
+    else if (test_mode .eq. "guard") then
+      call trip_guard(coef, time)
     else
-      call neko_error("case.test must be 'unit' or 'line'")
+      call neko_error("case.test must be 'unit', 'line' or 'guard'")
     end if
   end subroutine initialize
 
@@ -308,6 +315,51 @@ contains
     call check("U6", err .eq. 0.0_rp, err, "history counters after an event")
     call neko_scratch_registry%relinquish_field(ind)
   end subroutine test_sgn_bdf_seed
+
+  !> U7: with no interface (phi = 0 everywhere) the band is empty: nband = 0
+  !> and min = mean = 0 rather than huge().
+  subroutine test_band(coef)
+    type(coef_t), intent(inout) :: coef
+    type(field_t), pointer :: s
+    real(kind=rp) :: gmin, gmean, gmax
+    integer :: nband
+
+    s => neko_registry%get_field('s')
+    call field_rzero(s, s%size())
+    call band_grad_stats(coef, gmin, gmean, gmax, nband)
+    call check("U7", nband .eq. 0 .and. gmin .eq. 0.0_rp .and. &
+         gmean .eq. 0.0_rp, real(nband, rp), "empty band: no nodes, min 0")
+  end subroutine test_band
+
+  !> Each guard stops the run; reaching the last line is the failure.
+  subroutine trip_guard(coef, time)
+    type(coef_t), intent(inout) :: coef
+    type(time_state_t), intent(in) :: time
+    type(time_state_t) :: later
+
+    select case (guard)
+    case ("compression_cfl")
+      ! gamma u_max dt/h_gll_min with dt = u_max = 1: far above 0.05
+      call report_resolution("guard", coef%dof, 1.0_rp, 1.0_rp)
+    case ("pseudo_steps")
+      ! the case's redistancing.dtau is tiny
+      call psi_build(coef)
+    case ("svv_never_initialised")
+      later = time
+      later%tstep = 2
+      call cdi_compute(later)
+    case ("offdiagonal_geometry")
+      coef%G12 = 1.0_rp
+      call tsvv%setup("guard", 2.0_rp, 0.1_rp, 2, .true.)
+      call tsvv%init(coef, 1.0e-3_rp, 1.0_rp)
+    case ("explicit_svv_dt")
+      call tsvv%setup("guard", 2.0_rp, 0.1_rp, 2, .false.)
+      call tsvv%init(coef, 1.0e3_rp, 1.0_rp)
+    case default
+      call neko_error("unknown case.guard " // guard)
+    end select
+    call neko_error("guard " // guard // " did not stop the run")
+  end subroutine trip_guard
 
   !> V4: psi = x - x0 relaxed for 50 pseudo-steps; the drift rate is
   !> max |psi - psi_0| / (50 dtau) over the nodes |x - x0| < 0.25. The x walls
