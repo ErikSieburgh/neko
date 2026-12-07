@@ -11,6 +11,7 @@
 ! velocity and the exact solutions belong to the case files.
 module psi_cdi
   use neko
+  use adv_dealias, only : adv_dealias_t
   use elementwise_filter, only : elementwise_filter_t
   use math, only : sqrt_inplace
   use device_math, only : device_sqrt_inplace
@@ -27,6 +28,7 @@ module psi_cdi
   !> The CDI compression limit gamma*u_max*dt/h_gll_min. Neko checks only the
   !> advective CFL.
   real(kind=rp), parameter :: C_COMP_MAX = 0.05_rp
+  integer, parameter :: REDIST_NSTEPS_MAX = 50000
   integer, parameter, public :: LOG_EVERY = 100
 
   !> The method values, all from `case.cdi`.
@@ -61,10 +63,12 @@ module psi_cdi
      procedure, pass(this) :: init => svv_init
      procedure, pass(this) :: local => svv_local
      procedure, pass(this) :: op => svv_op
+     procedure, pass(this) :: step_weighted => svv_step_weighted
      procedure, pass(this) :: report => svv_report
   end type psi_svv_t
 
   type(psi_svv_t), public :: svv_psi    ! psi transport
+  type(psi_svv_t), public :: svv_redist   ! the redistancing equation
 
   !> Mesh measures, in-plane: shortest GLL spacing, element edge H, and H/N.
   real(kind=rp), public :: mesh_hgll = 0.0_rp, mesh_helem = 0.0_rp
@@ -73,15 +77,25 @@ module psi_cdi
 
   !> coef%mult and the assembled mass as fields, for field_math inner products.
   type(field_t), public :: mult_f, bmass_f
-  real(kind=rp) :: mass0 = 0.0_rp
   logical :: mult_ready = .false., bmass_ready = .false.
 
+  type(adv_dealias_t) :: adv_d
+  logical :: redist_ready = .false.
+  real(kind=rp) :: reinit_next = 0.0_rp, mass0 = 0.0_rp
+  integer :: reinit_events = 0
+
+  abstract interface
+     subroutine redist_report_t(it)
+       integer, intent(in) :: it
+     end subroutine redist_report_t
+  end interface
 
   public :: psi_cdi_read, measure_mesh, report_resolution, logval
   public :: unit_normal, compression_rhs, cdi_source_term
-  public :: cdi_material_properties, cdi_compute
+  public :: cdi_material_properties, smoothed_sign, redist_init, redistance
+  public :: redist_bdf_step, seed_from_phi, psi_build, psi_reinit, cdi_compute
   public :: band_grad_stats, col2_raw, copy_raw, field_sqrt, to_host
-  public :: to_device, ensure_mult_field, ensure_bmass_field
+  public :: to_device, ensure_mult_field, ensure_bmass_field, redist_report_t
 
 contains
 
@@ -97,7 +111,7 @@ contains
     type(json_file), intent(inout) :: params
     logical, intent(in) :: standalone
     integer, intent(in) :: ndir
-    logical :: var_dt
+    logical :: var_dt, redist_on
     integer :: i
     character(len=32), parameter :: gone(10) = [character(len=32) :: &
          "case.cdi.normal", "case.cdi.psi_init", "case.cdi.redistance", &
@@ -112,7 +126,7 @@ contains
     end do
 
     if (standalone) then
-      call neko_error("the standalone redistancing case needs redistancing, which is not built yet")
+      redist_on = .true.
     else
       call json_get(params, "case.cdi.epsilon", cfg%eps)
       call json_get(params, "case.cdi.gamma", cfg%gamma)
@@ -123,8 +137,37 @@ contains
       call positive(cfg%gamma, "gamma")
       call positive(cfg%svv_psi_ratio, "svv_psi.nsvv_ratio")
       call positive(cfg%svv_psi_c0, "svv_psi.c0")
-      if (cfg%reinitialize) call neko_error( &
-           "case.cdi.reinitialize = true needs redistancing, which is not built yet")
+      redist_on = cfg%reinitialize
+      if (cfg%reinitialize) then
+        call json_get(params, "case.cdi.reinit.interval", cfg%reinit_interval)
+        call json_get(params, "case.cdi.reinit.seed_scale", cfg%seed_scale)
+        call positive(cfg%reinit_interval, "reinit.interval")
+        call positive(cfg%seed_scale, "reinit.seed_scale")
+        ! psi is built at t = 0, so the first event is one interval in.
+        reinit_next = cfg%reinit_interval
+      else if (params%valid_path("case.cdi.reinit")) then
+        call neko_error("case.cdi.reinit is read only with reinitialize = true")
+      end if
+    end if
+
+    if (redist_on) then
+      call json_get(params, "case.cdi.redistancing.sign_width", cfg%sign_width)
+      call json_get(params, "case.cdi.redistancing.dtau", cfg%dtau)
+      call json_get(params, "case.cdi.redistancing.svv.nsvv_ratio", cfg%redist_svv_ratio)
+      call json_get(params, "case.cdi.redistancing.svv.c0", cfg%redist_svv_c0)
+      call positive(cfg%sign_width, "redistancing.sign_width")
+      call positive(cfg%dtau, "redistancing.dtau")
+      call positive(cfg%redist_svv_ratio, "redistancing.svv.nsvv_ratio")
+      call positive(cfg%redist_svv_c0, "redistancing.svv.c0")
+      if (standalone) then
+        call json_get(params, "case.cdi.redistancing.tau_end", cfg%tau_end)
+        call positive(cfg%tau_end, "redistancing.tau_end")
+      else
+        call json_get(params, "case.cdi.redistancing.extent_h", cfg%extent_h)
+        call positive(cfg%extent_h, "redistancing.extent_h")
+      end if
+    else if (params%valid_path("case.cdi.redistancing")) then
+      call neko_error("case.cdi.redistancing is read only with reinitialize = true")
     end if
 
     call json_get_or_default(params, "case.time.variable_timestep", var_dt, &
@@ -466,6 +509,260 @@ contains
   end subroutine cdi_material_properties
 
   ! ------------------------------------------------------------------------
+  ! Redistancing: d psi/d tau + w.grad psi = sgn(psi), w = sgn(psi) n
+  ! ------------------------------------------------------------------------
+
+  !> sgn(psi) = tanh(psi/(2 width)), width = redistancing.sign_width. Host loop: no device kernel for tanh here.
+  subroutine smoothed_sign(psifld, sgnfld, n, width)
+    type(field_t), intent(inout) :: psifld, sgnfld
+    integer, intent(in) :: n
+    real(kind=rp), intent(in) :: width
+    integer :: i
+
+    call to_host(psifld, n)
+    do i = 1, n
+      sgnfld%x(i,1,1,1) = tanh(psifld%x(i,1,1,1)/(2.0_rp*width))
+    end do
+    call to_device(sgnfld, n)
+  end subroutine smoothed_sign
+
+  !> The dealiasing operator and svv_redist (|c| = 1: the D_mu = |sgn psi| of
+  !> svv_step_weighted carries the local speed), once.
+  subroutine redist_init(coef)
+    type(coef_t), intent(inout) :: coef
+    character(len=LOG_SIZE) :: mess
+
+    if (redist_ready) return
+    call svv_redist%setup("redistancing", cfg%redist_svv_ratio, cfg%redist_svv_c0, cfg%ndir, .true.)
+    call svv_redist%init(coef, cfg%dtau, 1.0_rp)
+    call adv_d%init((3*coef%Xh%lx)/2, coef)
+    write(mess, '(A,E13.6,A,F6.3)') "  redistancing: dtau=", cfg%dtau, &
+         ", pseudo-CFL ", cfg%dtau/mesh_hgll
+    call neko_log%message(mess)
+    redist_ready = .true.
+  end subroutine redist_init
+
+  !> One BDF/EXT update of the redistancing equation without the implicit SVV:
+  !> BDF1/EXT1 on step 1, then BDF2/EXT2,
+  !>
+  !>     psi_hat = (b1 psi^n + b2 psi^{n-1} + dtau (a1 F^n + a2 F^{n-1}))/b0.
+  !>
+  !> `psi` holds psi^n on entry and psi_hat on exit; returns b0.
+  function redist_bdf_step(psi, p1, f0, f1, dtau, it) result(b0)
+    type(field_t), intent(inout) :: psi, p1, f0, f1
+    real(kind=rp), intent(in) :: dtau
+    integer, intent(in) :: it
+    real(kind=rp) :: b0, beta(2), a(2)
+    integer :: n
+
+    n = psi%size()
+    if (it .eq. 1) then
+      b0 = 1.0_rp
+      beta = [1.0_rp, 0.0_rp]
+      a = [1.0_rp, 0.0_rp]
+    else
+      b0 = 1.5_rp
+      beta = [2.0_rp, -0.5_rp]
+      a = [2.0_rp, -1.0_rp]
+    end if
+    call field_cmult(psi, beta(1), n)
+    if (it .gt. 1) call field_add2s2(psi, p1, beta(2), n)
+    call field_add2s2(psi, f0, dtau*a(1), n)
+    if (it .gt. 1) call field_add2s2(psi, f1, dtau*a(2), n)
+    call field_cmult(psi, 1.0_rp/b0, n)
+  end function redist_bdf_step
+
+  !> `nsteps` pseudo-steps of the redistancing equation, in place, by BDF2/EXT2
+  !> with the pointwise-weighted SVV implicit:
+  !>
+  !>     F^m = sgn(psi^m) - C(w^m) psi^m,   w^m = sgn(psi^m) n(psi^m),
+  !>     (B + dtau/b0 D_mu(psi^n) S_vv) psi^{n+1} = B psi_hat.
+  !>
+  !> w is re-formed from each level's own psi; the lag holds F, never w.
+  !> C(w) psi is dealiased on floor(3(N+1)/2) points per direction. The
+  !> sign guard: a node whose psi^n disagrees in sign with
+  !> `sign_ref` (+-1) keeps psi^n. `report(it)`, if given, runs after each step.
+  subroutine redistance(coef, psifld, sign_ref, nsteps, report)
+    type(coef_t), intent(inout) :: coef
+    type(field_t), intent(inout) :: psifld, sign_ref
+    integer, intent(in) :: nsteps
+    procedure(redist_report_t), optional :: report
+    type(field_t), pointer :: g1, g2, g3, w, lval, d0, p1, f1, cw
+    integer :: ind(9), i, it, n, cg_iters
+    real(kind=rp) :: b0
+
+    n = psifld%size()
+    call neko_scratch_registry%request_field(g1, ind(1), .false.)
+    call neko_scratch_registry%request_field(g2, ind(2), .false.)
+    call neko_scratch_registry%request_field(g3, ind(3), .false.)
+    call neko_scratch_registry%request_field(w, ind(4), .false.)
+    call neko_scratch_registry%request_field(lval, ind(5), .false.)
+    call neko_scratch_registry%request_field(d0, ind(6), .false.)
+    call neko_scratch_registry%request_field(p1, ind(7), .false.)
+    call neko_scratch_registry%request_field(f1, ind(8), .false.)
+    call neko_scratch_registry%request_field(cw, ind(9), .false.)
+    call field_rzero(p1, n)
+    call field_rzero(f1, n)
+
+    do it = 1, nsteps
+      call unit_normal(coef, psifld, g1, g2, g3, w)
+      call smoothed_sign(psifld, lval, n, cfg%sign_width)
+      call field_col2(g1, lval, n)
+      call field_col2(g2, lval, n)
+      call field_col2(g3, lval, n)
+      call field_rzero(cw, n)
+      call adv_d%compute_scalar(g1, g2, g3, psifld, cw, coef%Xh, coef, n)
+      call field_cmult(cw, -1.0_rp, n)
+      call coef%gs_h%op(cw, GS_OP_ADD)
+      call col2_raw(cw, coef%Binv, coef%Binv_d, n)
+      call field_sub2(lval, cw, n)                                  ! F^n
+
+      call field_copy(d0, psifld, n)                                ! psi^n
+      b0 = redist_bdf_step(psifld, p1, lval, f1, cfg%dtau, it)        ! psi_hat
+      call svv_redist%step_weighted(coef, psifld, d0, cfg%dtau/b0, cg_iters)
+
+      call to_host(psifld, n)
+      call to_host(d0, n)
+      do i = 1, n
+        if (sign(1.0_rp, d0%x(i,1,1,1))*sign_ref%x(i,1,1,1) .lt. 0.0_rp) &
+             psifld%x(i,1,1,1) = d0%x(i,1,1,1)
+      end do
+      call to_device(psifld, n)
+
+      call field_copy(p1, d0, n)
+      call field_copy(f1, lval, n)
+      if (present(report)) call report(it)
+    end do
+
+    call neko_scratch_registry%relinquish_field(ind)
+  end subroutine redistance
+
+  ! ------------------------------------------------------------------------
+  ! Re-initialization: reseed from phi, then redistance
+  ! ------------------------------------------------------------------------
+
+  !> The reseed: psi = seed_scale (phi - 1/2).
+  subroutine seed_from_phi(psifld, s)
+    type(field_t), intent(inout) :: psifld
+    type(field_t), intent(in) :: s
+    integer :: n
+
+    n = psifld%size()
+    call field_copy(psifld, s, n)
+    call field_cadd(psifld, -0.5_rp, n)
+    call field_cmult(psifld, cfg%seed_scale, n)
+  end subroutine seed_from_phi
+
+  !> The reseed, then redistancing over redistancing.extent_h * H, with
+  !> the guard against sgn(phi - 1/2). phi is fixed meanwhile.
+  subroutine reseed_and_redistance(coef, s, psifld)
+    type(coef_t), intent(inout) :: coef
+    type(field_t), intent(inout) :: s, psifld
+    type(field_t), pointer :: sg0
+    integer :: ind(1), i, n, nsteps
+
+    n = psifld%size()
+    nsteps = ceiling(cfg%extent_h*mesh_helem/cfg%dtau - 1.0e-9_rp)
+    if (nsteps .gt. REDIST_NSTEPS_MAX) call neko_error( &
+         "redistancing needs too many pseudo steps -- raise its dtau")
+    call neko_scratch_registry%request_field(sg0, ind(1), .false.)
+
+    call seed_from_phi(psifld, s)
+
+    call to_host(s, n)
+    do i = 1, n
+      sg0%x(i,1,1,1) = sign(1.0_rp, s%x(i,1,1,1) - 0.5_rp)
+    end do
+    call redistance(coef, psifld, sg0, nsteps)
+    call neko_scratch_registry%relinquish_field(ind)
+  end subroutine reseed_and_redistance
+
+  !> Build psi from phi before the first step. Runs in the
+  !> `initialize` hook (coef is unreachable in initial_conditions). Step 1 is
+  !> BDF1, so psi's history is clean.
+  subroutine psi_build(coef)
+    type(coef_t), intent(inout) :: coef
+    type(field_t), pointer :: s, psifld
+    real(kind=rp) :: gmin, gmean, gmax
+    integer :: nband
+    character(len=LOG_SIZE) :: mess
+
+    s => neko_registry%get_field('s')
+    psifld => neko_registry%get_field('psi')
+    call measure_mesh(coef%dof)
+    call neko_log%section("psi at t = 0: built from phi")
+    call redist_init(coef)
+    call reseed_and_redistance(coef, s, psifld)
+    call band_grad_stats(coef, gmin, gmean, gmax, nband)
+    write(mess, '(A,I0,A,3(E11.4))') "  build band nodes ", nband, &
+         " |grad psi|:", gmin, gmean, gmax
+    call neko_log%message(mess)
+    call neko_log%end_section()
+  end subroutine psi_build
+
+  !> One re-initialization event. It runs after the
+  !> scalar step and after the lag update, so it restarts the history (BDF1/
+  !> EXT1 next); that restarts phi's history too.
+  subroutine psi_reinit(coef, time)
+    type(coef_t), intent(inout) :: coef
+    type(time_state_t), intent(in) :: time
+    type(field_t), pointer :: s, psifld, nx, ny, nz, w, g1, g2, g3
+    real(kind=rp) :: gmin0, gmean0, gmax0, gmin, gmean, gmax, dn, loc(1)
+    integer :: ind(7), i, n, nband
+    character(len=LOG_SIZE) :: mess
+
+    s => neko_registry%get_field('s')
+    psifld => neko_registry%get_field('psi')
+    n = psifld%size()
+    reinit_events = reinit_events + 1
+    call neko_scratch_registry%request_field(nx, ind(1), .false.)
+    call neko_scratch_registry%request_field(ny, ind(2), .false.)
+    call neko_scratch_registry%request_field(nz, ind(3), .false.)
+    call neko_scratch_registry%request_field(w, ind(4), .false.)
+    call neko_scratch_registry%request_field(g1, ind(5), .false.)
+    call neko_scratch_registry%request_field(g2, ind(6), .false.)
+    call neko_scratch_registry%request_field(g3, ind(7), .false.)
+
+    call band_grad_stats(coef, gmin0, gmean0, gmax0, nband)
+    call unit_normal(coef, psifld, nx, ny, nz, w)
+    call reseed_and_redistance(coef, s, psifld)
+    call band_grad_stats(coef, gmin, gmean, gmax, nband)
+    neko_user_access%case%fluid%ext_bdf%nadv = 0
+    neko_user_access%case%fluid%ext_bdf%ndiff = 0
+
+    ! ||dn||: how far the event moves the normal the compression term reads
+    call unit_normal(coef, psifld, g1, g2, g3, w)
+    call to_host(g1, n)
+    call to_host(g2, n)
+    call to_host(g3, n)
+    call to_host(nx, n)
+    call to_host(ny, n)
+    call to_host(nz, n)
+    call to_host(s, n)
+    dn = 0.0_rp
+    do i = 1, n
+      if (s%x(i,1,1,1)*(1.0_rp - s%x(i,1,1,1)) .gt. 1.0e-4_rp) then
+        dn = dn + (g1%x(i,1,1,1) - nx%x(i,1,1,1))**2 &
+             + (g2%x(i,1,1,1) - ny%x(i,1,1,1))**2 &
+             + (g3%x(i,1,1,1) - nz%x(i,1,1,1))**2
+      end if
+    end do
+    loc(1) = dn
+    dn = sqrt(glsum(loc, 1))
+
+    write(mess, '(A,I0,A,F9.4,A,I0)') "  reinit event ", reinit_events, &
+         " t=", time%t, " band nodes ", nband
+    call neko_log%message(mess)
+    write(mess, '(A,3(E11.4))') "    |grad psi| before:", gmin0, gmean0, gmax0
+    call neko_log%message(mess)
+    write(mess, '(A,3(E11.4))') "    |grad psi| after :", gmin, gmean, gmax
+    call neko_log%message(mess)
+    write(mess, '(A,E11.4)') "    ||dn|| = ", dn
+    call neko_log%message(mess)
+    call neko_scratch_registry%relinquish_field(ind)
+  end subroutine psi_reinit
+
+  ! ------------------------------------------------------------------------
   ! The per-step hook and diagnostics
   ! ------------------------------------------------------------------------
 
@@ -487,6 +784,13 @@ contains
     if (time%tstep .gt. 1 .and. .not. svv_psi%ready) call neko_error( &
          "svv_psi never initialised -- the psi scalar needs a user " // &
          "source_terms entry in the case file")
+
+    if (cfg%reinitialize) then
+      if (time%t .ge. reinit_next) then
+        call psi_reinit(coef, time)
+        reinit_next = reinit_next + cfg%reinit_interval
+      end if
+    end if
 
     if (mod(time%tstep, LOG_EVERY) .eq. 0 .or. .not. bmass_ready) then
       s => neko_registry%get_field('s')
@@ -667,6 +971,87 @@ contains
     call coef%gs_h%op(y, GS_OP_ADD)
     call col2_raw(y, coef%Binv, coef%Binv_d, n)
   end subroutine svv_op
+
+  !> One implicit SVV step with a pointwise weight: the assembled S_vv
+  !> left-multiplied at the GLL points by D_mu = |sgn(sref)|, the constant
+  !> c0 H/N staying in nu,
+  !>
+  !>     (B + dt D_mu S_vv) s_new = B s_old.
+  !>
+  !> D_mu vanishes on the zero set, so a node on it does not move. With
+  !> s_new = s_old + D_mu z the system is symmetric,
+  !>
+  !>     (D_mu B + dt D_mu S_vv D_mu) z = -dt D_mu S_vv s_old,
+  !>
+  !> solved by CG with the preconditioner 1/(D_mu B), zeroed where D_mu = 0.
+  subroutine svv_step_weighted(this, coef, s, sref, dt, iters)
+    class(psi_svv_t), intent(inout) :: this
+    type(coef_t), intent(inout) :: coef
+    type(field_t), intent(inout) :: s, sref
+    real(kind=rp), intent(in) :: dt
+    integer, intent(out) :: iters
+    type(field_t), pointer :: dmu, pinv, t
+    real(kind=rp) :: rz, rz_new, alpha, beta, r0
+    integer :: ind(3), i, n, it
+    integer, parameter :: MAXIT = 200
+    real(kind=rp), parameter :: RTOL = 1.0e-12_rp
+
+    n = coef%dof%size()
+    call neko_scratch_registry%request_field(dmu, ind(1), .false.)
+    call neko_scratch_registry%request_field(pinv, ind(2), .false.)
+    call neko_scratch_registry%request_field(t, ind(3), .false.)
+
+    call to_host(sref, n)
+    do i = 1, n
+      dmu%x(i,1,1,1) = abs(tanh(sref%x(i,1,1,1)/(2.0_rp*cfg%sign_width)))
+      if (dmu%x(i,1,1,1) .ge. tiny(1.0_rp)) then
+        pinv%x(i,1,1,1) = 1.0_rp/dmu%x(i,1,1,1)
+      else
+        pinv%x(i,1,1,1) = 0.0_rp
+      end if
+    end do
+    call to_device(dmu, n)
+    call to_device(pinv, n)
+    call field_invcol2(pinv, this%bass, n)
+
+    ! r = -dt D_mu S_vv s_old, the residual at z = 0
+    call this%local(coef, s, this%cg_r)
+    call coef%gs_h%op(this%cg_r, GS_OP_ADD)
+    call field_cmult(this%cg_r, -dt, n)
+    call field_col2(this%cg_r, dmu, n)
+    r0 = sqrt(field_glsc3(this%cg_r, mult_f, this%cg_r, n))
+
+    call field_col3(this%cg_z, this%cg_r, pinv, n)
+    call field_copy(this%cg_p, this%cg_z, n)
+    rz = field_glsc3(this%cg_r, mult_f, this%cg_z, n)
+
+    iters = 0
+    if (r0 .gt. 0.0_rp) then
+      do it = 1, MAXIT
+        ! q = D_mu (B p + dt S_vv t), t = D_mu p, which is also s's increment
+        call field_col3(t, dmu, this%cg_p, n)
+        call this%local(coef, t, this%cg_q)
+        call coef%gs_h%op(this%cg_q, GS_OP_ADD)
+        call field_cmult(this%cg_q, dt, n)
+        call field_addcol3(this%cg_q, this%bass, this%cg_p, n)
+        call field_col2(this%cg_q, dmu, n)
+
+        alpha = rz/field_glsc3(this%cg_q, mult_f, this%cg_p, n)
+        call field_add2s2(s, t, alpha, n)
+        call field_add2s2(this%cg_r, this%cg_q, -alpha, n)
+        iters = it
+        if (sqrt(field_glsc3(this%cg_r, mult_f, this%cg_r, n)) &
+             .le. RTOL*r0) exit
+        call field_col3(this%cg_z, this%cg_r, pinv, n)
+        rz_new = field_glsc3(this%cg_r, mult_f, this%cg_z, n)
+        beta = rz_new/rz
+        rz = rz_new
+        call field_add2s1(this%cg_p, this%cg_z, beta, n)
+      end do
+    end if
+
+    call neko_scratch_registry%relinquish_field(ind)
+  end subroutine svv_step_weighted
 
   !> Build the operator once with |c| = uref, check it, and refuse an explicit
   !> instance whose dt*rho exceeds 0.4 (BDF3/EXT3 carries a real negative
