@@ -56,7 +56,17 @@
         "nsvv_ratio": 2.0,
         "c0": 0.1
       },
-      "reinitialize": false
+      "reinitialize": false,
+      "redistancing": {
+        "seed_scale": 0.1,
+        "sign_width": 0.25,
+        "dtau": 0.011111111111111112,
+        "extent_h": 25.0,
+        "svv": {
+          "nsvv_ratio": 4.0,
+          "c0": 2.0
+        }
+      }
     },
     "scalars": [
       {

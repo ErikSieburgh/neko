@@ -44,27 +44,12 @@ contains
     d = -max(d0, min(d1, d2))
   end function slot_distance
 
-  !> The nearest of the nine periodic images on [0,1]^2: a transported psi
-  !> cannot carry the plane distance's jump across the seam.
-  pure function slot_distance_periodic(x, y) result(d)
-    real(kind=rp), intent(in) :: x, y
-    real(kind=rp) :: d, cand
-    integer :: ix, iy
-
-    d = slot_distance(x, y)
-    do ix = -1, 1
-      do iy = -1, 1
-        cand = slot_distance(x + real(ix, rp), y + real(iy, rp))
-        if (abs(cand) .lt. abs(d)) d = cand
-      end do
-    end do
-  end function slot_distance_periodic
-
-  !> Build psi from phi before the first step; psi is zero until here.
+  !> Build psi from phi before the first step (no analytic distance is used
+  !> for psi); it is zero until here.
   subroutine initialize(time)
     type(time_state_t), intent(in) :: time
 
-    if (cfg%reinitialize) call psi_build(neko_user_access%case%fluid%c_Xh)
+    call psi_build(neko_user_access%case%fluid%c_Xh)
   end subroutine initialize
 
   !> Solid-body rotation, set once before step 1;
@@ -124,8 +109,7 @@ contains
     call cdi_material_properties(scheme_name, properties, u_max, 1.0_rp)
   end subroutine material_properties
 
-  !> phi from the distance; psi zero for psi_build when re-initializing, else
-  !> the periodic distance.
+  !> phi from the distance; psi is zero until psi_build (initialize).
   subroutine initial_conditions(scheme_name, fields)
     character(len=*), intent(in) :: scheme_name
     type(field_list_t), intent(inout) :: fields
@@ -136,16 +120,9 @@ contains
     f => fields%items(1)%ptr
 
     if (scheme_name .eq. 'psi') then
-      if (cfg%reinitialize) then
-        do i = 1, f%dof%size()
-          f%x(i,1,1,1) = 0.0_rp
-        end do
-      else
-        do i = 1, f%dof%size()
-          f%x(i,1,1,1) = slot_distance_periodic(f%dof%x(i,1,1,1), &
-               f%dof%y(i,1,1,1))
-        end do
-      end if
+      do i = 1, f%dof%size()
+        f%x(i,1,1,1) = 0.0_rp
+      end do
     else
       do i = 1, f%dof%size()
         f%x(i,1,1,1) = 0.5_rp*(1.0_rp + tanh( &

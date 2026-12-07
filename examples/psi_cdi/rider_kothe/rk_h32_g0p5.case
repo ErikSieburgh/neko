@@ -58,10 +58,10 @@
             },
             "reinitialize": true,
             "reinit": {
-                "interval": 0.5,
-                "seed_scale": 0.1
+                "interval": 0.5
             },
             "redistancing": {
+                "seed_scale": 0.1,
                 "sign_width": 0.25,
                 "dtau": 0.0052083333333385416,
                 "extent_h": 25.0,

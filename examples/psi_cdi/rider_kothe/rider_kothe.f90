@@ -46,27 +46,12 @@ contains
     d = rad - sqrt((x - cx)**2 + (y - cy)**2)
   end function disk_distance
 
-  !> The nearest of the nine periodic images on [0,1]^2: the plane distance
-  !> jumps across the y = 0/1 seam, 0.10 from the disk.
-  pure function disk_distance_periodic(x, y) result(d)
-    real(kind=rp), intent(in) :: x, y
-    real(kind=rp) :: d, cand
-    integer :: ix, iy
-
-    d = disk_distance(x, y)
-    do ix = -1, 1
-      do iy = -1, 1
-        cand = disk_distance(x + real(ix, rp), y + real(iy, rp))
-        if (abs(cand) .lt. abs(d)) d = cand
-      end do
-    end do
-  end function disk_distance_periodic
-
-  !> Build psi from phi before the first step; psi is zero until here.
+  !> Build psi from phi before the first step (no analytic distance is used
+  !> for psi); it is zero until here.
   subroutine initialize(time)
     type(time_state_t), intent(in) :: time
 
-    if (cfg%reinitialize) call psi_build(neko_user_access%case%fluid%c_Xh)
+    call psi_build(neko_user_access%case%fluid%c_Xh)
   end subroutine initialize
 
   !> u = sin^2(pi x) sin(2 pi y) cos(pi t/T), v = -sin(2 pi x) sin^2(pi y)
@@ -140,9 +125,7 @@ contains
          abs(cos(pi*time%t/RK_T)))
   end subroutine material_properties
 
-  !> phi from the plane distance. psi is left at zero for psi_build when
-  !> re-initializing (no analytic distance is evaluated then), else it is the
-  !> periodic distance.
+  !> phi from the plane distance; psi is zero until psi_build (initialize).
   subroutine initial_conditions(scheme_name, fields)
     character(len=*), intent(in) :: scheme_name
     type(field_list_t), intent(inout) :: fields
@@ -153,16 +136,9 @@ contains
     f => fields%items(1)%ptr
 
     if (scheme_name .eq. 'psi') then
-      if (cfg%reinitialize) then
-        do i = 1, f%dof%size()
-          f%x(i,1,1,1) = 0.0_rp
-        end do
-      else
-        do i = 1, f%dof%size()
-          f%x(i,1,1,1) = disk_distance_periodic(f%dof%x(i,1,1,1), &
-               f%dof%y(i,1,1,1))
-        end do
-      end if
+      do i = 1, f%dof%size()
+        f%x(i,1,1,1) = 0.0_rp
+      end do
     else
       do i = 1, f%dof%size()
         f%x(i,1,1,1) = 0.5_rp*(1.0_rp + tanh( &

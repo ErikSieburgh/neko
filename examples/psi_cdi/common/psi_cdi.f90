@@ -106,12 +106,14 @@ contains
   !> Read `case.cdi`; `ndir` is the case's in-plane directions (1 on the 1D
   !> slab, else 2). `standalone` is the redistancing-only case (circles): it has
   !> no phase field and no transport, and reads redistancing.tau_end in place of
-  !> redistancing.extent_h. Keys of the deleted options stop the run.
+  !> redistancing.extent_h. Every coupled case builds psi from phi at t = 0, so
+  !> it always reads `redistancing` (with seed_scale); `reinit.interval` only
+  !> with reinitialize = true. Keys of the deleted options stop the run.
   subroutine psi_cdi_read(params, standalone, ndir)
     type(json_file), intent(inout) :: params
     logical, intent(in) :: standalone
     integer, intent(in) :: ndir
-    logical :: var_dt, redist_on
+    logical :: var_dt
     integer :: i
     character(len=32), parameter :: gone(10) = [character(len=32) :: &
          "case.cdi.normal", "case.cdi.psi_init", "case.cdi.redistance", &
@@ -125,9 +127,7 @@ contains
            " is not a key any more (examples/psi_cdi/METHOD.md)")
     end do
 
-    if (standalone) then
-      redist_on = .true.
-    else
+    if (.not. standalone) then
       call json_get(params, "case.cdi.epsilon", cfg%eps)
       call json_get(params, "case.cdi.gamma", cfg%gamma)
       call json_get(params, "case.cdi.svv_psi.nsvv_ratio", cfg%svv_psi_ratio)
@@ -137,37 +137,32 @@ contains
       call positive(cfg%gamma, "gamma")
       call positive(cfg%svv_psi_ratio, "svv_psi.nsvv_ratio")
       call positive(cfg%svv_psi_c0, "svv_psi.c0")
-      redist_on = cfg%reinitialize
       if (cfg%reinitialize) then
         call json_get(params, "case.cdi.reinit.interval", cfg%reinit_interval)
-        call json_get(params, "case.cdi.reinit.seed_scale", cfg%seed_scale)
         call positive(cfg%reinit_interval, "reinit.interval")
-        call positive(cfg%seed_scale, "reinit.seed_scale")
         ! psi is built at t = 0, so the first event is one interval in.
         reinit_next = cfg%reinit_interval
       else if (params%valid_path("case.cdi.reinit")) then
         call neko_error("case.cdi.reinit is read only with reinitialize = true")
       end if
+      call json_get(params, "case.cdi.redistancing.seed_scale", cfg%seed_scale)
+      call positive(cfg%seed_scale, "redistancing.seed_scale")
     end if
 
-    if (redist_on) then
-      call json_get(params, "case.cdi.redistancing.sign_width", cfg%sign_width)
-      call json_get(params, "case.cdi.redistancing.dtau", cfg%dtau)
-      call json_get(params, "case.cdi.redistancing.svv.nsvv_ratio", cfg%redist_svv_ratio)
-      call json_get(params, "case.cdi.redistancing.svv.c0", cfg%redist_svv_c0)
-      call positive(cfg%sign_width, "redistancing.sign_width")
-      call positive(cfg%dtau, "redistancing.dtau")
-      call positive(cfg%redist_svv_ratio, "redistancing.svv.nsvv_ratio")
-      call positive(cfg%redist_svv_c0, "redistancing.svv.c0")
-      if (standalone) then
-        call json_get(params, "case.cdi.redistancing.tau_end", cfg%tau_end)
-        call positive(cfg%tau_end, "redistancing.tau_end")
-      else
-        call json_get(params, "case.cdi.redistancing.extent_h", cfg%extent_h)
-        call positive(cfg%extent_h, "redistancing.extent_h")
-      end if
-    else if (params%valid_path("case.cdi.redistancing")) then
-      call neko_error("case.cdi.redistancing is read only with reinitialize = true")
+    call json_get(params, "case.cdi.redistancing.sign_width", cfg%sign_width)
+    call json_get(params, "case.cdi.redistancing.dtau", cfg%dtau)
+    call json_get(params, "case.cdi.redistancing.svv.nsvv_ratio", cfg%redist_svv_ratio)
+    call json_get(params, "case.cdi.redistancing.svv.c0", cfg%redist_svv_c0)
+    call positive(cfg%sign_width, "redistancing.sign_width")
+    call positive(cfg%dtau, "redistancing.dtau")
+    call positive(cfg%redist_svv_ratio, "redistancing.svv.nsvv_ratio")
+    call positive(cfg%redist_svv_c0, "redistancing.svv.c0")
+    if (standalone) then
+      call json_get(params, "case.cdi.redistancing.tau_end", cfg%tau_end)
+      call positive(cfg%tau_end, "redistancing.tau_end")
+    else
+      call json_get(params, "case.cdi.redistancing.extent_h", cfg%extent_h)
+      call positive(cfg%extent_h, "redistancing.extent_h")
     end if
 
     call json_get_or_default(params, "case.time.variable_timestep", var_dt, &
@@ -338,17 +333,17 @@ contains
     write(mess, '(A,F5.2,A,E11.4)') "  svv_psi           : N/", cfg%svv_psi_ratio, &
          ", c0 ", cfg%svv_psi_c0
     call neko_log%message(mess)
+    call logval("seed scale        : ", cfg%seed_scale)
+    call logval("redist dtau       : ", cfg%dtau)
+    call logval("redist extent / H : ", cfg%extent_h)
+    call logval("redist sign width : ", cfg%sign_width)
+    write(mess, '(A,F5.2,A,E11.4)') "  redist svv        : N/", cfg%redist_svv_ratio, &
+         ", c0 ", cfg%redist_svv_c0
+    call neko_log%message(mess)
     if (cfg%reinitialize) then
       call logval("reinit interval   : ", cfg%reinit_interval)
-      call logval("reinit seed scale : ", cfg%seed_scale)
-      call logval("redist dtau       : ", cfg%dtau)
-      call logval("redist extent / H : ", cfg%extent_h)
-      call logval("redist sign width : ", cfg%sign_width)
-      write(mess, '(A,F5.2,A,E11.4)') "  redist svv        : N/", cfg%redist_svv_ratio, &
-           ", c0 ", cfg%redist_svv_c0
-      call neko_log%message(mess)
     else
-      call neko_log%message("  reinitialize      : false (psi from the exact distance)")
+      call neko_log%message("  reinitialize      : false (built at t = 0, then transported)")
     end if
     call logval("C_comp            : ", cc)
     call logval("C_adv             : ", umax*dt/mesh_hgll)
@@ -677,8 +672,8 @@ contains
     call neko_scratch_registry%relinquish_field(ind)
   end subroutine reseed_and_redistance
 
-  !> Build psi from phi before the first step. Runs in the
-  !> `initialize` hook (coef is unreachable in initial_conditions). Step 1 is
+  !> Build psi from phi before the first step, in every coupled case: no
+  !> analytic distance is used for psi. Runs in the `initialize` hook (coef is unreachable in initial_conditions). Step 1 is
   !> BDF1, so psi's history is clean.
   subroutine psi_build(coef)
     type(coef_t), intent(inout) :: coef
