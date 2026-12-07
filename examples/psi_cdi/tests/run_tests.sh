@@ -41,10 +41,12 @@ PY
       python3 - <<'PY' || fail=1
 import copy, json, re, subprocess, sys
 base = json.load(open("unit.case"))
-# name: (edits as (dotted path under case, value to set), expected error text)
+# name: (edits as (dotted path under case, value to set; None deletes the key), expected error text)
 G = {
     "gone_key":              ([("cdi.normal", "psi")], "case.cdi.normal is not a key any more"),
     "stray_reinit":          ([("cdi.reinitialize", False)], "case.cdi.reinit is read only with reinitialize = true"),
+    "stray_redistancing":    ([("cdi.reinitialize", False), ("cdi.reinit", None)],
+                              "case.cdi.redistancing is read only with reinitialize = true"),
     "variable_timestep":     ([("time.variable_timestep", True)], "variable_timestep must be false"),
     "nonpositive_key":       ([("cdi.epsilon", 0.0)], "case.cdi.epsilon must be > 0"),
     "compression_cfl":       ([("test", "guard"), ("guard", "compression_cfl")], "compression CFL"),
@@ -62,7 +64,10 @@ for name, (edits, want) in G.items():
         d = c["case"]
         for k in head:
             d = d[k]
-        d[last] = v
+        if v is None:
+            del d[last]
+        else:
+            d[last] = v
     c["case"]["output_directory"] = f"logs/output_guard_{name}"
     json.dump(c, open(f"logs/guard_{name}.case", "w"), indent=2)
     r = subprocess.run(["logs/build/neko", f"logs/guard_{name}.case"], capture_output=True, text=True)

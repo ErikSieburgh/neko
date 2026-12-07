@@ -110,7 +110,8 @@ contains
   !> slab, else 2). `standalone` is the redistancing-only case (circles): it has
   !> no phase field and no transport, and reads redistancing.tau_end in place of
   !> redistancing.extent_h. A coupled case reads `reinit.interval` and
-  !> `redistancing` (with seed_scale) only with reinitialize = true. Keys of the deleted options stop the run.
+  !> `redistancing` (with seed_scale) only with reinitialize = true. Keys of
+  !> the deleted options stop the run.
   subroutine psi_cdi_read(params, standalone, ndir)
     type(json_file), intent(inout) :: params
     logical, intent(in) :: standalone
@@ -144,7 +145,8 @@ contains
         call positive(cfg%reinit_interval, "reinit.interval")
         ! psi is set at t = 0, so the first event is one interval in.
         reinit_next = cfg%reinit_interval
-        call json_get(params, "case.cdi.redistancing.seed_scale", cfg%seed_scale)
+        call json_get(params, "case.cdi.redistancing.seed_scale", &
+             cfg%seed_scale)
         call positive(cfg%seed_scale, "redistancing.seed_scale")
       else
         if (params%valid_path("case.cdi.reinit")) call neko_error( &
@@ -153,7 +155,8 @@ contains
              "case.cdi.redistancing is read only with reinitialize = true")
       end if
     end if
-    if (standalone .or. cfg%reinitialize) call read_redistancing(params, standalone)
+    if (standalone .or. cfg%reinitialize) &
+         call read_redistancing(params, standalone)
 
     call json_get_or_default(params, "case.time.variable_timestep", var_dt, &
          .false.)
