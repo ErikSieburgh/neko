@@ -313,6 +313,22 @@ contains
     err = real(neko_user_access%case%fluid%ext_bdf%nadv &
          + neko_user_access%case%fluid%ext_bdf%ndiff, rp)
     call check("U6", err .eq. 0.0_rp, err, "history counters after an event")
+
+    ! U8: psi_at_t0 inverts the tanh profile of a linear distance d back to d
+    call fill(ex, 0, 0.3_rp, -0.4_rp, 0.05_rp)
+    call to_host(ex, n)
+    do i = 1, n
+      s%x(i,1,1,1) = 0.5_rp*(1.0_rp + tanh(ex%x(i,1,1,1)/(2.0_rp*cfg%eps)))
+    end do
+    call to_device(s, n)
+    call psi_at_t0(coef)
+    call to_host(psifld, n)
+    err = 0.0_rp
+    do i = 1, n
+      if (abs(ex%x(i,1,1,1)) .lt. 5.0_rp*cfg%eps) &
+           err = max(err, abs(psifld%x(i,1,1,1) - ex%x(i,1,1,1)))
+    end do
+    call check("U8", err .le. 1.0e-12_rp, err, "inverse tanh map: psi = d")
     call neko_scratch_registry%relinquish_field(ind)
   end subroutine test_sgn_bdf_seed
 
@@ -343,7 +359,7 @@ contains
       call report_resolution("guard", coef%dof, 1.0_rp, 1.0_rp)
     case ("pseudo_steps")
       ! the case's redistancing.dtau is tiny
-      call psi_build(coef)
+      call psi_reinit(coef, time)
     case ("svv_never_initialised")
       later = time
       later%tstep = 2

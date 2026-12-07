@@ -25,6 +25,10 @@ module psi_cdi
   real(kind=rp), parameter, public :: GRAD_FLOOR = 1.0e-6_rp
   !> psi carries no physical diffusion.
   real(kind=rp), parameter, public :: LAMBDA_NONE = 1.0e-16_rp
+  !> Keeps the inverse-tanh map finite where phi is exactly 0 or 1: psi there is
+  !> +-eps ln(1/PHI_DELTA), about +-230 eps in double precision.
+  real(kind=rp), parameter :: PHI_DELTA = &
+       real(max(1.0e-100_dp, real(tiny(1.0_rp), dp)), rp)
   !> The CDI compression limit gamma*u_max*dt/h_gll_min. Neko checks only the
   !> advective CFL.
   real(kind=rp), parameter :: C_COMP_MAX = 0.05_rp
@@ -92,7 +96,7 @@ module psi_cdi
   public :: psi_cdi_read, measure_mesh, report_resolution, logval
   public :: unit_normal, compression_rhs, cdi_source_term
   public :: cdi_material_properties, smoothed_sign, redist_init, redistance
-  public :: redist_bdf_step, seed_from_phi, psi_build, psi_reinit, cdi_compute
+  public :: redist_bdf_step, seed_from_phi, psi_at_t0, psi_reinit, cdi_compute
   public :: band_grad_stats, col2_raw, copy_raw, field_sqrt, to_host
   public :: to_device, ensure_mult_field, ensure_bmass_field, redist_report_t
 
@@ -105,9 +109,8 @@ contains
   !> Read `case.cdi`; `ndir` is the case's in-plane directions (1 on the 1D
   !> slab, else 2). `standalone` is the redistancing-only case (circles): it has
   !> no phase field and no transport, and reads redistancing.tau_end in place of
-  !> redistancing.extent_h. Every coupled case builds psi from phi at t = 0, so
-  !> it always reads `redistancing` (with seed_scale); `reinit.interval` only
-  !> with reinitialize = true. Keys of the deleted options stop the run.
+  !> redistancing.extent_h. A coupled case reads `reinit.interval` and
+  !> `redistancing` (with seed_scale) only with reinitialize = true. Keys of the deleted options stop the run.
   subroutine psi_cdi_read(params, standalone, ndir)
     type(json_file), intent(inout) :: params
     logical, intent(in) :: standalone
@@ -139,14 +142,29 @@ contains
       if (cfg%reinitialize) then
         call json_get(params, "case.cdi.reinit.interval", cfg%reinit_interval)
         call positive(cfg%reinit_interval, "reinit.interval")
-        ! psi is built at t = 0, so the first event is one interval in.
+        ! psi is set at t = 0, so the first event is one interval in.
         reinit_next = cfg%reinit_interval
-      else if (params%valid_path("case.cdi.reinit")) then
-        call neko_error("case.cdi.reinit is read only with reinitialize = true")
+        call json_get(params, "case.cdi.redistancing.seed_scale", cfg%seed_scale)
+        call positive(cfg%seed_scale, "redistancing.seed_scale")
+      else
+        if (params%valid_path("case.cdi.reinit")) call neko_error( &
+             "case.cdi.reinit is read only with reinitialize = true")
+        if (params%valid_path("case.cdi.redistancing")) call neko_error( &
+             "case.cdi.redistancing is read only with reinitialize = true")
       end if
-      call json_get(params, "case.cdi.redistancing.seed_scale", cfg%seed_scale)
-      call positive(cfg%seed_scale, "redistancing.seed_scale")
     end if
+    if (standalone .or. cfg%reinitialize) call read_redistancing(params, standalone)
+
+    call json_get_or_default(params, "case.time.variable_timestep", var_dt, &
+         .false.)
+    if (var_dt) call neko_error("variable_timestep must be false: Neko sizes " &
+         // "dt from the advective CFL and ignores the CDI compression limit")
+  end subroutine psi_cdi_read
+
+  !> The redistancing settings: the standalone case and the events read them.
+  subroutine read_redistancing(params, standalone)
+    type(json_file), intent(inout) :: params
+    logical, intent(in) :: standalone
 
     call json_get(params, "case.cdi.redistancing.sign_width", cfg%sign_width)
     call json_get(params, "case.cdi.redistancing.dtau", cfg%dtau)
@@ -164,12 +182,7 @@ contains
       call json_get(params, "case.cdi.redistancing.extent_h", cfg%extent_h)
       call positive(cfg%extent_h, "redistancing.extent_h")
     end if
-
-    call json_get_or_default(params, "case.time.variable_timestep", var_dt, &
-         .false.)
-    if (var_dt) call neko_error("variable_timestep must be false: Neko sizes " &
-         // "dt from the advective CFL and ignores the CDI compression limit")
-  end subroutine psi_cdi_read
+  end subroutine read_redistancing
 
   subroutine positive(v, key)
     real(kind=rp), intent(in) :: v
@@ -335,16 +348,17 @@ contains
          cfg%svv_psi_ratio, &
          ", c0 ", cfg%svv_psi_c0
     call neko_log%message(mess)
-    call logval("seed scale        : ", cfg%seed_scale)
-    call logval("redist dtau       : ", cfg%dtau)
-    call logval("redist extent / H : ", cfg%extent_h)
-    call logval("redist sign width : ", cfg%sign_width)
-    write(mess, '(A,F5.2,A,E11.4)') "  redist svv        : N/", &
-         cfg%redist_svv_ratio, &
-         ", c0 ", cfg%redist_svv_c0
-    call neko_log%message(mess)
+    call neko_log%message("  psi at t = 0      : inverse tanh of phi")
     if (cfg%reinitialize) then
       call logval("reinit interval   : ", cfg%reinit_interval)
+      call logval("seed scale        : ", cfg%seed_scale)
+      call logval("redist dtau       : ", cfg%dtau)
+      call logval("redist extent / H : ", cfg%extent_h)
+      call logval("redist sign width : ", cfg%sign_width)
+      write(mess, '(A,F5.2,A,E11.4)') "  redist svv        : N/", &
+           cfg%redist_svv_ratio, &
+           ", c0 ", cfg%redist_svv_c0
+      call neko_log%message(mess)
     else
       call neko_log%message("  reinitialize      : false " // &
            "(built at t = 0, then transported)")
@@ -680,29 +694,36 @@ contains
     call neko_scratch_registry%relinquish_field(ind)
   end subroutine reseed_and_redistance
 
-  !> Build psi from phi before the first step, in every coupled case: no
-  !> analytic distance is used for psi. Runs in the `initialize` hook (coef
-  !> is unreachable in initial_conditions). Step 1 is BDF1, so psi's history
-  !> is clean.
-  subroutine psi_build(coef)
+  !> psi at t = 0 from phi alone, by inverting the CDI profile
+  !> phi = (1 + tanh(psi/(2 eps)))/2:
+  !>
+  !>     psi = eps ln((phi + delta)/(1 - phi + delta)),
+  !>
+  !> the signed distance wherever phi is not saturated (Jain's mapping). No
+  !> analytic distance is evaluated. Only at t = 0; events use the reseed and
+  !> redistancing. Runs in the `initialize` hook (coef is unreachable in
+  !> initial_conditions); step 1 is BDF1, so psi's history is clean.
+  subroutine psi_at_t0(coef)
     type(coef_t), intent(inout) :: coef
     type(field_t), pointer :: s, psifld
     real(kind=rp) :: gmin, gmean, gmax
-    integer :: nband
+    integer :: i, n, nband
     character(len=LOG_SIZE) :: mess
 
     s => neko_registry%get_field('s')
     psifld => neko_registry%get_field('psi')
-    call measure_mesh(coef%dof)
-    call neko_log%section("psi at t = 0: built from phi")
-    call redist_init(coef)
-    call reseed_and_redistance(coef, s, psifld)
+    n = psifld%size()
+    call to_host(s, n)
+    do i = 1, n
+      psifld%x(i,1,1,1) = cfg%eps*log((s%x(i,1,1,1) + PHI_DELTA) &
+           /(1.0_rp - s%x(i,1,1,1) + PHI_DELTA))
+    end do
+    call to_device(psifld, n)
     call band_grad_stats(coef, gmin, gmean, gmax, nband)
-    write(mess, '(A,I0,A,3(E11.4))') "  build band nodes ", nband, &
+    write(mess, '(A,I0,A,3(E11.4))') "  psi at t=0 band ", nband, &
          " |grad psi|:", gmin, gmean, gmax
     call neko_log%message(mess)
-    call neko_log%end_section()
-  end subroutine psi_build
+  end subroutine psi_at_t0
 
   !> One re-initialization event. It runs after the
   !> scalar step and after the lag update, so it restarts the history (BDF1/
@@ -719,6 +740,8 @@ contains
     psifld => neko_registry%get_field('psi')
     n = psifld%size()
     reinit_events = reinit_events + 1
+    call measure_mesh(coef%dof)
+    call redist_init(coef)
     call neko_scratch_registry%request_field(nx, ind(1), .false.)
     call neko_scratch_registry%request_field(ny, ind(2), .false.)
     call neko_scratch_registry%request_field(nz, ind(3), .false.)

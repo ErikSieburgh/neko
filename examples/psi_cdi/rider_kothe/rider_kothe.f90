@@ -46,12 +46,12 @@ contains
     d = rad - sqrt((x - cx)**2 + (y - cy)**2)
   end function disk_distance
 
-  !> Build psi from phi before the first step (no analytic distance is used
-  !> for psi); it is zero until here.
+  !> psi from phi before the first step, by the inverse tanh map; it is zero
+  !> until here.
   subroutine initialize(time)
     type(time_state_t), intent(in) :: time
 
-    call psi_build(neko_user_access%case%fluid%c_Xh)
+    call psi_at_t0(neko_user_access%case%fluid%c_Xh)
   end subroutine initialize
 
   !> u = sin^2(pi x) sin(2 pi y) cos(pi t/T), v = -sin(2 pi x) sin^2(pi y)
@@ -125,7 +125,7 @@ contains
          abs(cos(pi*time%t/RK_T)))
   end subroutine material_properties
 
-  !> phi from the plane distance; psi is zero until psi_build (initialize).
+  !> phi from the plane distance; psi is zero until psi_at_t0 (initialize).
   subroutine initial_conditions(scheme_name, fields)
     character(len=*), intent(in) :: scheme_name
     type(field_list_t), intent(inout) :: fields

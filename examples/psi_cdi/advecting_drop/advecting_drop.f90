@@ -59,12 +59,12 @@ contains
     end do
   end function drop_distance_periodic
 
-  !> Build psi from phi before the first step (no analytic distance is used
-  !> for psi); it is zero until here.
+  !> psi from phi before the first step, by the inverse tanh map; it is zero
+  !> until here.
   subroutine initialize(time)
     type(time_state_t), intent(in) :: time
 
-    call psi_build(neko_user_access%case%fluid%c_Xh)
+    call psi_at_t0(neko_user_access%case%fluid%c_Xh)
   end subroutine initialize
 
   !> Uniform diagonal translation, set once before step 1;
@@ -124,7 +124,7 @@ contains
     call cdi_material_properties(scheme_name, properties, u_max, 1.0_rp)
   end subroutine material_properties
 
-  !> phi from the periodic distance; psi is zero until psi_build (initialize).
+  !> phi from the periodic distance; psi is zero until psi_at_t0 (initialize).
   subroutine initial_conditions(scheme_name, fields)
     character(len=*), intent(in) :: scheme_name
     type(field_list_t), intent(inout) :: fields
