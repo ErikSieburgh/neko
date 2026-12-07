@@ -63,7 +63,7 @@
             "redistancing": {
                 "seed_scale": 0.1,
                 "sign_width": 0.25,
-                "dtau": 0.0013020833,
+                "dtau": 0.0013020833333333333,
                 "extent_h": 25.0,
                 "svv": {
                     "nsvv_ratio": 4.0,
