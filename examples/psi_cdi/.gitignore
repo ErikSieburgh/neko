@@ -1,0 +1,7 @@
+# Run outputs, gate records, scratch: local only.
+logs/
+output*/
+*.nmsh
+*.log
+__pycache__/
+.ipynb_checkpoints/
