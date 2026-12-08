@@ -6,7 +6,7 @@
     "output_checkpoints": false,
     "test": "unit",
     "time": {
-      "end_time": 0.0,
+      "end_time": 0.001,
       "variable_timestep": false,
       "timestep": 0.001
     },

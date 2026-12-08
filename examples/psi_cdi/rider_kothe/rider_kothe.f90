@@ -74,8 +74,8 @@ contains
       call v0%init(coef%dof)
       tmp = 0.0_rp
       do i = 1, n
-        x = u%dof%x(i,1,1,1)
-        y = u%dof%y(i,1,1,1)
+        x = u%dof%x%x(i,1,1,1)
+        y = u%dof%y%x(i,1,1,1)
         u0%x(i,1,1,1) = sin(pi*x)**2 * sin(2.0_rp*pi*y)
         v0%x(i,1,1,1) = -sin(2.0_rp*pi*x) * sin(pi*y)**2
         tmp(1) = max(tmp(1), sqrt(u0%x(i,1,1,1)**2 + v0%x(i,1,1,1)**2))
@@ -86,7 +86,7 @@ contains
       vel_ready = .true.
     end if
 
-    tfac = cos(pi*time%tlag(1)/RK_T)
+    tfac = cos(pi*real(time%tlag(1), rp)/RK_T)
     call field_cmult2(u, u0, tfac, n)
     call field_cmult2(v, v0, tfac, n)
     u_max = abs(tfac)*u_max0
@@ -94,7 +94,7 @@ contains
     ! |cos| <= 1: the peak speed is at t = 0, so the first step's report holds.
     if (.not. reported) then
       call report_resolution("Rider-Kothe vortex, CDI with a transported normal", &
-           coef%dof, time%dt, u_max)
+           coef%dof, real(time%dt, rp), u_max)
       reported = .true.
     end if
   end subroutine preprocess
@@ -122,7 +122,7 @@ contains
     type(time_state_t), intent(in) :: time
 
     call cdi_material_properties(scheme_name, properties, u_max0, &
-         abs(cos(pi*time%t/RK_T)))
+         abs(cos(pi*real(time%t, rp)/RK_T)))
   end subroutine material_properties
 
   !> phi from the plane distance; psi is zero until psi_at_t0 (initialize).
@@ -142,7 +142,7 @@ contains
     else
       do i = 1, f%dof%size()
         f%x(i,1,1,1) = 0.5_rp*(1.0_rp + tanh( &
-             disk_distance(f%dof%x(i,1,1,1), f%dof%y(i,1,1,1))/(2.0_rp*cfg%eps)))
+             disk_distance(f%dof%x%x(i,1,1,1), f%dof%y%x(i,1,1,1))/(2.0_rp*cfg%eps)))
       end do
     end if
 

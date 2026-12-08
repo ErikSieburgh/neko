@@ -45,7 +45,7 @@ contains
     if (.not. reported) then
       s => neko_registry%get_field('s')
       call report_resolution("1D advecting slab, CDI with a transported normal", &
-           s%dof, time%dt, u_adv)
+           s%dof, real(time%dt, rp), u_adv)
       reported = .true.
     end if
     call cdi_compute(time)
@@ -84,14 +84,14 @@ contains
       end do
     else
       do i = 1, f%dof%size()
-        dist = slab_halfwidth - abs(f%dof%x(i,1,1,1) - 0.5_rp)
+        dist = slab_halfwidth - abs(f%dof%x%x(i,1,1,1) - 0.5_rp)
         f%x(i,1,1,1) = 0.5_rp*(1.0_rp + tanh(dist/(2.0_rp*cfg%eps)))
       end do
       ! The tanh saturates to exactly 0 or 1 far from the interface, where the
       ! compression flux phi(1-phi) then vanishes identically; the logistic
       ! tail keeps it positive.
       do i = 1, f%dof%size()
-        dist = slab_halfwidth - abs(f%dof%x(i,1,1,1) - 0.5_rp)
+        dist = slab_halfwidth - abs(f%dof%x%x(i,1,1,1) - 0.5_rp)
         if (f%x(i,1,1,1) .eq. 0.0_rp) then
           f%x(i,1,1,1) = exp(dist/cfg%eps)
         else if (f%x(i,1,1,1) .eq. 1.0_rp) then

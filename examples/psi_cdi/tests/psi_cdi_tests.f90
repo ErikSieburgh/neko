@@ -79,8 +79,8 @@ contains
     real(kind=rp) :: x, y
 
     do i = 1, f%size()
-      x = f%dof%x(i,1,1,1)
-      y = f%dof%y(i,1,1,1)
+      x = f%dof%x%x(i,1,1,1)
+      y = f%dof%y%x(i,1,1,1)
       select case (kind)
       case (0)
         f%x(i,1,1,1) = a*x + b*y + c

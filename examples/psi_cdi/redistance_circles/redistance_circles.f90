@@ -72,14 +72,14 @@ contains
     call ensure_bmass_field(coef)
     call psie_f%init(coef%dof)
     do i = 1, n
-      psie_f%x(i,1,1,1) = circle_distance(coef%dof%x(i,1,1,1), &
-           coef%dof%y(i,1,1,1))
+      psie_f%x(i,1,1,1) = circle_distance(coef%dof%x%x(i,1,1,1), &
+           coef%dof%y%x(i,1,1,1))
     end do
     call to_device(psie_f, n)
 
-    loc(1) = maxval(coef%dof%z)
+    loc(1) = maxval(coef%dof%z%x)
     slab_dz = glmax(loc, 1)
-    loc(1) = minval(coef%dof%z)
+    loc(1) = minval(coef%dof%z%x)
     slab_dz = slab_dz - glmin(loc, 1)
     den_signed = field_glsc2(psie_f, bmass_f, n)/slab_dz
   end subroutine ensure_psie
@@ -148,7 +148,8 @@ contains
   end subroutine report_step
 
   !> The whole case: redistancing.tau_end of redistancing from psi_0, guarded against
-  !> sgn psi_0, before the (zero-step) time loop.
+  !> sgn psi_0, before the time loop. The case runs one time step; the only frame
+  !> written is the t = 0 one, which holds psi at tau_end.
   subroutine initialize(time)
     type(time_state_t), intent(in) :: time
     type(coef_t), pointer :: coef
@@ -206,7 +207,7 @@ contains
     if (scheme_name .ne. 'psi') return
     f => fields%items(1)%ptr
     do i = 1, f%dof%size()
-      f%x(i,1,1,1) = skewed_ic(f%dof%x(i,1,1,1), f%dof%y(i,1,1,1))
+      f%x(i,1,1,1) = skewed_ic(f%dof%x%x(i,1,1,1), f%dof%y%x(i,1,1,1))
     end do
     if ((NEKO_BCKND_DEVICE .eq. 1) .or. (NEKO_BCKND_HIP .eq. 1) &
          .or. (NEKO_BCKND_OPENCL .eq. 1)) then

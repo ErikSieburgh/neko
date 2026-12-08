@@ -68,8 +68,8 @@ contains
       v => neko_registry%get_field("v")
       u_tmp = 0.0_rp
       do i = 1, u%size()
-        x = u%dof%x(i,1,1,1)
-        y = u%dof%y(i,1,1,1)
+        x = u%dof%x%x(i,1,1,1)
+        y = u%dof%y%x(i,1,1,1)
         u%x(i,1,1,1) = pi*(0.5_rp - y)
         v%x(i,1,1,1) = pi*(x - 0.5_rp)
         u_tmp(1) = max(u_tmp(1), sqrt(u%x(i,1,1,1)**2 + v%x(i,1,1,1)**2))
@@ -82,7 +82,7 @@ contains
 
     if (.not. reported) then
       call report_resolution("Zalesak disk, CDI with a transported normal", &
-           coef%dof, time%dt, u_max)
+           coef%dof, real(time%dt, rp), u_max)
       reported = .true.
     end if
   end subroutine preprocess
@@ -126,7 +126,7 @@ contains
     else
       do i = 1, f%dof%size()
         f%x(i,1,1,1) = 0.5_rp*(1.0_rp + tanh( &
-             slot_distance(f%dof%x(i,1,1,1), f%dof%y(i,1,1,1))/(2.0_rp*cfg%eps)))
+             slot_distance(f%dof%x%x(i,1,1,1), f%dof%y%x(i,1,1,1))/(2.0_rp*cfg%eps)))
       end do
     end if
 

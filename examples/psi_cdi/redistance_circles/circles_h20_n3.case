@@ -8,7 +8,7 @@
         "output_at_end": false,
         "output_precision": "double",
         "time": {
-            "end_time": 0.0,
+            "end_time": 1e-06,
             "variable_timestep": false,
             "timestep": 1e-06
         },

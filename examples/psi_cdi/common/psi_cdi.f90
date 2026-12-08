@@ -293,14 +293,14 @@ contains
     do e = 1, dof%msh%nelv
       if (cfg%ndir .eq. 1) then
         do i = 1, dof%Xh%lx - 1
-          hmin = min(hmin, abs(dof%x(i+1,1,1,e) - dof%x(i,1,1,e)))
+          hmin = min(hmin, abs(dof%x%x(i+1,1,1,e) - dof%x%x(i,1,1,e)))
         end do
       else
         do k = 1, dof%Xh%lz
           do j = 1, dof%Xh%ly
             do i = 1, dof%Xh%lx - 1
-              d2 = (dof%x(i+1,j,k,e) - dof%x(i,j,k,e))**2 &
-                   + (dof%y(i+1,j,k,e) - dof%y(i,j,k,e))**2
+              d2 = (dof%x%x(i+1,j,k,e) - dof%x%x(i,j,k,e))**2 &
+                   + (dof%y%x(i+1,j,k,e) - dof%y%x(i,j,k,e))**2
               hmin = min(hmin, sqrt(d2))
             end do
           end do
@@ -308,14 +308,14 @@ contains
         do k = 1, dof%Xh%lz
           do j = 1, dof%Xh%ly - 1
             do i = 1, dof%Xh%lx
-              d2 = (dof%x(i,j+1,k,e) - dof%x(i,j,k,e))**2 &
-                   + (dof%y(i,j+1,k,e) - dof%y(i,j,k,e))**2
+              d2 = (dof%x%x(i,j+1,k,e) - dof%x%x(i,j,k,e))**2 &
+                   + (dof%y%x(i,j+1,k,e) - dof%y%x(i,j,k,e))**2
               hmin = min(hmin, sqrt(d2))
             end do
           end do
         end do
       end if
-      hel = max(hel, abs(dof%x(dof%Xh%lx,1,1,e) - dof%x(1,1,1,e)))
+      hel = max(hel, abs(dof%x%x(dof%Xh%lx,1,1,e) - dof%x%x(1,1,1,e)))
     end do
     tmp(1) = hmin
     mesh_hgll = glmin(tmp, 1)
@@ -481,7 +481,7 @@ contains
       if (.not. svv_psi%ready) then
         call svv_psi%setup("psi transport", cfg%svv_psi_ratio, cfg%svv_psi_c0, &
              cfg%ndir, .false.)
-        call svv_psi%init(coef, time%dt, umax)
+        call svv_psi%init(coef, real(time%dt, rp), umax)
       end if
       call svv_psi%op(coef, psifld, rhs_s)
       call field_cmult(rhs_s, -1.0_rp, n)
@@ -1137,7 +1137,7 @@ contains
     ! one-element-thick meshes, without the z extent).
     h_elem = 0.0_rp
     do e = 1, nel
-      h_elem = max(h_elem, abs(coef%dof%x(lx,1,1,e) - coef%dof%x(1,1,1,e)))
+      h_elem = max(h_elem, abs(coef%dof%x%x(lx,1,1,e) - coef%dof%x%x(1,1,1,e)))
     end do
     tmp(1) = h_elem
     h_elem = glmax(tmp, 1)
