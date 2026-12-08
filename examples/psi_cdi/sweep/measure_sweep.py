@@ -1,0 +1,142 @@
+"""measure_sweep.py: E_r, E_s, E_v, boundedness and contour distance for every sweep cell, from its frames and log.
+
+usage: measure_sweep.py <root> [out.csv]   -> <root>/results.csv, or out.csv (one row per manifest row)
+
+The metrics are post/'s (norms, exact); each cell's output is read with post.io.load_run, which needs the
+output/MANIFEST that run_sweep.sh writes. Per cell, the end frame is scored against the exact shape at the frame's
+own time t_end (the t = 0 profile at the cell's eps, carried rigidly by the flow): Neko's accumulated time can land
+one round-off below T, so it takes one more step and the end frame is at T + dt.
+  E_r, E_s, E_v   post.norms; E_s with the exact perimeter (post.exact.ZALESAK_PERIMETER, DROP_PERIMETER)
+  worst           max over the log's `bnd` lines (every 100 steps) and both frames of max(-phi_min, phi_max - 1, 0)
+  zspread         post.norms.zspread at the end frame
+  d_mean, d_max   contour error in units of H (post.norms.contour_distance): the computed phi = 0.5 contour (mid
+                  z-layer) against the zero contour of the exact distance on a 2001^2 grid. Unlike E_s it does not
+                  depend on eps and is not quantised by the GLL nodes.
+  d_mean0         d_mean of the t = 0 frame: the floor set by the initial condition on this mesh
+  status          ok (end frame within one step of T) | short | diverged (non-finite, or no end frame) |
+                  incomplete | no_manifest (frames but no output/MANIFEST: run `run_sweep.sh manifest <root>`)
+  sec             from <root>/timing.txt, else from the cell's manifest.tsv (a job array's record)
+"""
+import sys, os, re, csv
+import logging
+import numpy as np
+
+logging.disable(logging.INFO)
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.environ.get("NEKO_REPO", os.path.join(HERE, "../../..")))
+sys.path.insert(0, os.path.join(REPO, "examples", "psi_cdi"))
+from post import exact, io, norms  # noqa: E402
+
+H = 1 / 50
+SHAPE = {"zalesak": (exact.zalesak, exact.ZALESAK_PERIMETER), "drop": (exact.drop, exact.DROP_PERIMETER)}
+EXACT = {}
+
+
+def exact_contour(case, t):
+    key = (case, round(t, 12))
+    if key not in EXACT:
+        EXACT[key] = norms.exact_contour(SHAPE[case][0](t))
+    return EXACT[key]
+
+
+def log_worst(fn):
+    """(max violation over the `bnd` lines, time of the last one); inf at the first non-finite line."""
+    w, last = 0.0, None
+    if not fn or not os.path.exists(fn):
+        return np.nan, None
+    for line in open(fn, errors="replace"):
+        m = re.match(r"^ *bnd\s+(\d+)\s+t=\s*([-\d.]+)\s+(\S+)\s+(\S+)\s+(\S+)", line)
+        if m:
+            try:
+                lo, hi = float(m.group(3)), float(m.group(4))
+            except ValueError:
+                return np.inf, float(m.group(2))
+            if not (np.isfinite(lo) and np.isfinite(hi)):
+                return np.inf, float(m.group(2))
+            w = max(w, -lo, hi - 1)
+            last = float(m.group(2))
+    return w, last
+
+
+def run_log(d):
+    if os.path.exists(os.path.join(d, "run.log")):
+        return os.path.join(d, "run.log")
+    logs = sorted((os.path.join(d, f) for f in os.listdir(d) if f.endswith(".log")), key=os.path.getsize)
+    return logs[-1] if logs else None
+
+
+def timings(root, man):
+    timing = {}
+    tf = os.path.join(root, "timing.txt")
+    if os.path.exists(tf):
+        for line in open(tf):
+            p = line.split()
+            if len(p) >= 4 and p[0] != "FAILED":
+                timing[p[0]] = int(p[3])
+    for r in man:
+        mt = os.path.join(root, r["case"], r["tag"], "manifest.tsv")
+        if r["tag"] not in timing and os.path.exists(mt):
+            last = open(mt).read().strip().splitlines()[-1].split("\t")
+            w = last[7] if len(last) > 7 else ""
+            try:
+                timing[r["tag"]] = int(float(w)) if ":" not in w else \
+                    sum(int(float(v)) * m for v, m in zip(reversed(w.split(":")), (1, 60, 3600)))
+            except ValueError:
+                pass
+    return timing
+
+
+def measure(root, r, timing):
+    d = os.path.join(root, r["case"], r["tag"])
+    eps, T = float(r["eps"]), float(r["T"])
+    worst, tlast = log_worst(run_log(d))
+    row = dict(case=r["case"], tag=r["tag"], rep=r.get("rep", "0"), xi_h=r["xi_h"], xi=r["xi"], gamma=r["gamma"],
+               E_r="", E_s="", E_v="", worst=worst, zspread="", d_mean="", d_max="", d_mean0="", t_end="",
+               t_log=tlast, status="", sec=timing.get(r["tag"], ""))
+    out = os.path.join(d, "output")
+    nframes = len([f for f in os.listdir(out) if re.match(r"field0\.f\d{5}$", f)]) if os.path.isdir(out) else 0
+    if nframes < 2:
+        row["status"] = "diverged" if worst == np.inf else "incomplete"
+        return row
+    try:
+        run = io.load_run(out)
+    except FileNotFoundError:
+        row["status"] = "no_manifest"
+        return row
+    t0, phi0, _ = run.frame(0)
+    t1, phi, _ = run.frame(len(run.files) - 1)
+    if not np.isfinite(phi).all():
+        row["status"] = "diverged"
+        return row
+    shape, per = SHAPE[r["case"]]
+    x, y = run.msh.x, run.msh.y
+    phi_e = exact.phase(shape(t1)(x, y), eps)
+    dm, dx = norms.contour_distance(norms.contour(run, phi), exact_contour(r["case"], t1), H)
+    dm0, _ = norms.contour_distance(norms.contour(run, phi0), exact_contour(r["case"], t0), H)
+    row.update(E_r=norms.E_r(phi, phi_e, run), E_s=norms.E_s(phi, norms.heaviside(phi_e - 0.5), run, per),
+               E_v=norms.E_v(phi, phi0, phi_e, run), t_end=t1,
+               worst=max(worst, norms.violation(phi), norms.violation(phi0)),
+               zspread=norms.zspread(phi), d_mean=dm, d_max=dx, d_mean0=dm0,
+               status="ok" if abs(t1 - T) < 1.01 * float(r["dt"]) else "short")
+    return row
+
+
+def main():
+    root = os.path.abspath(sys.argv[1])
+    man = list(csv.DictReader(open(os.path.join(root, "manifest.csv"))))
+    timing = timings(root, man)
+    out = [measure(root, r, timing) for r in man]
+    outfn = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, "results.csv")
+    with open(outfn, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(out[0]))
+        w.writeheader()
+        w.writerows(out)
+    for row in out:
+        print(f"{row['tag']:<32} {row['status']:<11} E_s {row['E_s']!s:>12.10} E_r {row['E_r']!s:>12.10} "
+              f"d_mean {row['d_mean']!s:>10.8} d_max {row['d_max']!s:>10.8} worst {row['worst']!s:>10.8} "
+              f"sec {row['sec']}")
+    print("wrote", outfn)
+
+
+if __name__ == "__main__":
+    main()
