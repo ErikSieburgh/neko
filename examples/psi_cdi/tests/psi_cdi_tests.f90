@@ -323,12 +323,15 @@ contains
     call to_device(s, n)
     call psi_at_t0(coef)
     call to_host(psifld, n)
+    ! on |d| < 5 eps the offset moves psi off d by at most
+    ! eps delta (1 + exp(5)), ~1e-10 here; round-off adds ~1e-15
     err = 0.0_rp
     do i = 1, n
       if (abs(ex%x(i,1,1,1)) .lt. 5.0_rp*cfg%eps) &
            err = max(err, abs(psifld%x(i,1,1,1) - ex%x(i,1,1,1)))
     end do
-    call check("U8", err .le. 1.0e-12_rp, err, "inverse tanh map: psi = d")
+    call check("U8", err .le. cfg%eps*PHI_DELTA*(1.0_rp + exp(5.0_rp)) &
+         + 1.0e-12_rp, err, "inverse tanh map: psi = d")
     call neko_scratch_registry%relinquish_field(ind)
   end subroutine test_sgn_bdf_seed
 

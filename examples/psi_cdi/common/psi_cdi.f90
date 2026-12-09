@@ -25,10 +25,13 @@ module psi_cdi
   real(kind=rp), parameter, public :: GRAD_FLOOR = 1.0e-6_rp
   !> psi carries no physical diffusion.
   real(kind=rp), parameter, public :: LAMBDA_NONE = 1.0e-16_rp
-  !> Keeps the inverse-tanh map finite where phi is exactly 0 or 1: psi there is
-  !> +-eps ln(1/PHI_DELTA), about +-230 eps in double precision.
-  real(kind=rp), parameter :: PHI_DELTA = &
-       real(max(1.0e-100_dp, real(tiny(1.0_rp), dp)), rp)
+  !> The offset in the inverse-tanh map. Away from the interface the map is
+  !> then psi ~ eps ln(exp(|d|/eps) + delta): the distance near the interface
+  !> (error ~ eps exp(|d|/eps - 25)), bending over ~eps to a plateau at
+  !> +-25 eps. delta is ~1e5 times phi's round-off near 0 and 1 in double
+  !> precision, so psi has no cliff where phi saturates. Not so in single
+  !> precision, where phi's round-off (~6e-8) exceeds delta.
+  real(kind=rp), parameter, public :: PHI_DELTA = real(exp(-25.0_dp), rp)
   !> The CDI compression limit gamma*u_max*dt/h_gll_min. Neko checks only the
   !> advective CFL.
   real(kind=rp), parameter :: C_COMP_MAX = 0.05_rp
@@ -702,7 +705,8 @@ contains
   !>
   !>     psi = eps ln((phi + delta)/(1 - phi + delta)),
   !>
-  !> the signed distance wherever phi is not saturated (Jain's mapping). No
+  !> the signed distance near the interface, levelling off to +-25 eps (see
+  !> PHI_DELTA). No
   !> analytic distance is evaluated. Only at t = 0; events use the reseed and
   !> redistancing. Runs in the `initialize` hook (coef is unreachable in
   !> initial_conditions); step 1 is BDF1, so psi's history is clean.
