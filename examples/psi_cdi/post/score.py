@@ -1,7 +1,7 @@
 """Scores of one run: E_r, E_s, E_v at a frame against the exact shape at that frame's own time, the worst
 boundedness violation over all frames, and z-spread. Circles: E_r of psi (distance form) at the last frame.
 
-`score(outdir, case_file)`: `kind` from the case name's prefix (circles, slab, zalesak, drop, rk); epsilon and
+`score(outdir, case_file, kind=None)`: `kind` from the case name's prefix unless given (circles, slab, zalesak, drop, rk); epsilon and
 end_time from the .case. `atT` is the frame nearest end_time (v1.1.0 can write one step past it), `last` the last
 frame. RK: E_r and E_v against the disk, E_s against the marker-advected interface.
 """
@@ -32,10 +32,16 @@ def _at(run, i, kind, eps, phi0):
                 E_v=norms.E_v(phi, phi0, phi_e, run), zspread=norms.zspread(phi))
 
 
-def score(outdir, case_file):
-    """The metrics of the run in `outdir` (MANIFEST required), configured by `case_file`."""
+KINDS = ("circles", "slab", "zalesak", "drop", "rk")
+
+
+def score(outdir, case_file, kind=None):
+    """The metrics of the run in `outdir` (MANIFEST required), configured by `case_file`. `kind` defaults to the
+    case file name's prefix; pass it when the file is named otherwise (e.g. run.case)."""
     name = os.path.splitext(os.path.basename(case_file))[0]
-    kind = name.split("_")[0]
+    kind = kind or name.split("_")[0]
+    if kind not in KINDS:
+        raise ValueError(f"unknown case kind {kind!r} (from {case_file}); pass kind= one of {KINDS}")
     cfg = json.load(open(case_file))["case"]
     run = io.load_run(outdir)
     n = len(run.files)
