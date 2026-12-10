@@ -67,6 +67,12 @@ def _resample(paths):
     return np.concatenate(pts)
 
 
+def _pieces(cs):
+    """The separate curves of a contour set. Matplotlib returns one path per level, whose subpaths are the
+    separate pieces; their vertices joined in one array would add a chord between pieces."""
+    return [v for p in cs.get_paths() for v in p.to_polygons(closed_only=False) if len(v) > 1]
+
+
 def contour(run, phi, level=0.5):
     """The `level` contour of phi on the mid z-layer, linear on a Delaunay triangulation of the GLL points,
     resampled every `DS`."""
@@ -76,7 +82,7 @@ def contour(run, phi, level=0.5):
     xy, idx = np.unique(np.round(xy, 12), axis=0, return_index=True)
     v = phi[:, iz].ravel()[idx]
     cs = Figure().add_subplot(111).tricontour(mtri.Triangulation(xy[:, 0], xy[:, 1]), v, levels=[level])
-    return _resample([p.vertices for p in cs.get_paths() if len(p.vertices) > 1])
+    return _resample(_pieces(cs))
 
 
 def exact_contour(dist, n=2001):
@@ -84,7 +90,7 @@ def exact_contour(dist, n=2001):
     g = np.linspace(0, 1, n)
     X, Y = np.meshgrid(g, g)
     cs = Figure().add_subplot(111).contour(X, Y, dist(X, Y), levels=[0.0])
-    return _resample([p.vertices for p in cs.get_paths() if len(p.vertices) > 1])
+    return _resample(_pieces(cs))
 
 
 def contour_distance(c, e, H):
