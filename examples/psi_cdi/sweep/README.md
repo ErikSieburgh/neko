@@ -14,7 +14,7 @@ disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell
 | `run_sweep.sh manifest <root>` | writes `output/MANIFEST` in every cell run by another launcher (a job array over `dirlist.txt`) |
 | `measure_sweep.py <root> [out.csv] [--no-maps]` | E_r, E_s, E_v, worst overshoot, zspread, contour distance d_mean/d_max/d_mean0 → `<root>/results.csv`, then `heatmap.py sweep` on it |
 | `measure.slurm <root>` | `measure_sweep.py` as an Arrhenius CPU job (partition fat, `$WORK/apps/venv-neko-post`) |
-| `heatmap.py sweep <csv> <tag> [case] [--note TEXT]` | one map per case → `figs/<tag>_<case>_heatmaps.{png,pdf,svg}` next to the csv: worst overshoot, $E_r$, $E_s$, $\lvert E_v\rvert$, $d_{mean}/H$; `heatmap.py predict [N]` → `figs/prediction_N<N>.*` |
+| `heatmap.py sweep <csv> <tag> [case] [--label TEXT]` | per case, next to the csv in `figs/`: `<tag>_<case>_bounded` (worst overshoot), `_shape` ($E_s$), `_more` ($E_r$, $\lvert E_v\rvert$, $d_{mean}/H$); `heatmap.py predict [N]` → `figs/prediction_N<N>_{bounded,error}` |
 | `surrogate1d.py map --N n` | the 1D prediction → `surrogate_map_N<n>.{npz,txt}`; `gen_sweep.py full` places the repeat cells from it |
 | `pilots/pilot_N{5,6,7}.csv`, `timing_N*.txt`, `manifest_N*.csv` | the 3×3 pilot cells of both cases, their timings and generator manifests, from the old branch (§ The pilots (old code)) |
 | `pilots/figs/`, `figs/` | the pilots' maps and the 1D predictions (§ The pilots (old code)) |
@@ -88,17 +88,20 @@ verdicts are in the old checkout, `examples/zalesak_disk/logs/sweep_n{5,6,7}_202
 - `svv_psi` used a uniform $u_{\max}$. Here it uses the local $|\mathbf u|$.
 - $d_{mean}$ and $d_{max}$ predate the contour fix `a1064f78a01`: a contour in several pieces got a chord between them.
 
-**The maps.** `heatmap.py sweep pilots/pilot_N<N>.csv pilot_N<N> --note ...` draws the pilots, labelled as old code;
-`heatmap.py predict <N>` draws the 1D predictions. PNG, PDF and SVG sit side by side. Each row gives one cell to check
-the figure by.
+**The maps.** `heatmap.py sweep pilots/pilot_N<N>.csv pilot_N<N> --label "old-code pilot"` draws the pilots;
+`heatmap.py predict <N>` draws the 1D predictions. The main maps are boundedness and shape error. Each link below
+reads one cell of its map: the worst overshoot at ε/H 0.1, γ/u_max 1/8 (1D: γ/u_max 2), and $E_s$ at γ/u_max 1/8,
+ε/H 0.2449 (Zalesak) or 0.1 (drop).
 
-| N | Zalesak | drop | 1D prediction |
-|---|---|---|---|
-| 5 | [map](pilots/figs/pilot_N5_zalesak_heatmaps.png): worst at ε/H 0.1, γ/u_max 1/8 is 0.031 <!-- src: sweep/pilots/pilot_N5.csv#line:zalesak_x0p1000_g0p1250 --> | [map](pilots/figs/pilot_N5_drop_heatmaps.png): worst at ε/H 0.2449, γ/u_max 1/8 is 5.9e-6 <!-- src: sweep/pilots/pilot_N5.csv#line:drop_x0p2449_g0p1250 --> | [map](figs/prediction_N5.png): worst at ε/H 0.4451, γ/u_max 1/32 is 3.4e-6 <!-- src: sweep/surrogate_map_N5.txt#line:eps/H 0.4451!pick=1 --> |
-| 6 | [map](pilots/figs/pilot_N6_zalesak_heatmaps.png): $E_s$ at ε/H 0.2449, γ/u_max 1/8 is 1.8e-3 <!-- src: sweep/pilots/pilot_N6.csv#line:zalesak_x0p2449_g0p1250 --> | [map](pilots/figs/pilot_N6_drop_heatmaps.png): worst at ε/H 0.1, γ/u_max 1/8 is 0.022 <!-- src: sweep/pilots/pilot_N6.csv#line:drop_x0p1000_g0p1250 --> | [map](figs/prediction_N6.png): worst at ε/H 0.3302, γ/u_max 1/32 is 1.1e-5 <!-- src: sweep/surrogate_map_N6.txt#line:eps/H 0.3302!pick=1 --> |
-| 7 | [map](pilots/figs/pilot_N7_zalesak_heatmaps.png): diverged at γ/u_max 2, ε/H 0.1, t = 0.71 <!-- src: sweep/pilots/pilot_N7.csv#line:zalesak_x0p1000_g2p0000 --> | [map](pilots/figs/pilot_N7_drop_heatmaps.png): worst at ε/H 0.1, γ/u_max 1/8 is 6.3e-3 <!-- src: sweep/pilots/pilot_N7.csv#line:drop_x0p1000_g0p1250 --> | [map](figs/prediction_N7.png): worst at ε/H 0.1, γ/u_max 2 is 2.4e-3 <!-- src: sweep/surrogate_map_N7.txt#line:eps/H 0.1000!pick=-1 --> |
+| N | Zalesak, worst | Zalesak, $E_s$ | drop, worst | drop, $E_s$ | 1D prediction, worst |
+|---|---|---|---|---|---|
+| 5 | [0.031](pilots/figs/pilot_N5_zalesak_bounded.png) <!-- src: sweep/pilots/pilot_N5.csv#line:zalesak_x0p1000_g0p1250 --> | [9.2e-5](pilots/figs/pilot_N5_zalesak_shape.png) <!-- src: sweep/pilots/pilot_N5.csv#line:zalesak_x0p2449_g0p1250 --> | [0.049](pilots/figs/pilot_N5_drop_bounded.png) <!-- src: sweep/pilots/pilot_N5.csv#line:drop_x0p1000_g0p1250 --> | [4.6e-4](pilots/figs/pilot_N5_drop_shape.png) <!-- src: sweep/pilots/pilot_N5.csv#line:drop_x0p1000_g0p1250 --> | [1.1e-2](figs/prediction_N5_bounded.png) <!-- src: sweep/surrogate_map_N5.txt#line:eps/H 0.1000!pick=-1 --> |
+| 6 | [0.018](pilots/figs/pilot_N6_zalesak_bounded.png) <!-- src: sweep/pilots/pilot_N6.csv#line:zalesak_x0p1000_g0p1250 --> | [1.8e-3](pilots/figs/pilot_N6_zalesak_shape.png) <!-- src: sweep/pilots/pilot_N6.csv#line:zalesak_x0p2449_g0p1250 --> | [0.022](pilots/figs/pilot_N6_drop_bounded.png) <!-- src: sweep/pilots/pilot_N6.csv#line:drop_x0p1000_g0p1250 --> | [8.8e-5](pilots/figs/pilot_N6_drop_shape.png) <!-- src: sweep/pilots/pilot_N6.csv#line:drop_x0p1000_g0p1250 --> | [6.9e-3](figs/prediction_N6_bounded.png) <!-- src: sweep/surrogate_map_N6.txt#line:eps/H 0.1000!pick=-1 --> |
+| 7 | [7.0e-3](pilots/figs/pilot_N7_zalesak_bounded.png) <!-- src: sweep/pilots/pilot_N7.csv#line:zalesak_x0p1000_g0p1250 --> | [7.5e-5](pilots/figs/pilot_N7_zalesak_shape.png) <!-- src: sweep/pilots/pilot_N7.csv#line:zalesak_x0p2449_g0p1250 --> | [6.3e-3](pilots/figs/pilot_N7_drop_bounded.png) <!-- src: sweep/pilots/pilot_N7.csv#line:drop_x0p1000_g0p1250 --> | [6.9e-5](pilots/figs/pilot_N7_drop_shape.png) <!-- src: sweep/pilots/pilot_N7.csv#line:drop_x0p1000_g0p1250 --> | [2.4e-3](figs/prediction_N7_bounded.png) <!-- src: sweep/surrogate_map_N7.txt#line:eps/H 0.1000!pick=-1 --> |
 
-The N = 5 and 6 maps show the same value in every cell as the old branch's maps of the same csvs.
+Secondary: `pilots/figs/pilot_N<N>_<case>_more.png` ($E_r$, $\lvert E_v\rvert$, $d_{mean}/H$) and
+`figs/prediction_N<N>_error.png` (the 1D $E_1$). Every figure is also a PDF and an SVG. The N = 5 and 6 values match
+the old branch's maps of the same csvs in every cell.
 
 **The prediction, written before the runs.**
 - A discrete maximum-principle (M-matrix) test of the linearised φ operator reproduces Mirjalili et al.'s bound cell
@@ -142,7 +145,7 @@ PYTHON=/lscratch/sieburgh/local/venv-neko/bin/python ./run_sweep.sh all /scratch
 ```
 
 `all` runs every cell, then `measure`: `results.csv` and the maps in `/scratch/sweep_N5/figs/`
-(`sweep_N5_zalesak_heatmaps.png`, `sweep_N5_drop_heatmaps.png`).
+(`sweep_N5_<case>_bounded.png`, `_shape.png`, `_more.png`).
 
 On Arrhenius (`../env/arrhenius-cuda.sh`): build on a GPU node, because the GPU nodes are aarch64 and the login
 node is x86_64 (`Rostam/ARRHENIUS.md`). Run the cells as a job array over `dirlist.txt`, then
