@@ -1008,6 +1008,8 @@ contains
   !>     (D_mu B + dt D_mu S_vv D_mu) z = -dt D_mu S_vv s_old,
   !>
   !> solved by CG with the preconditioner 1/(D_mu B), zeroed where D_mu = 0.
+  !> A solve that does not reach RTOL in MAXIT iterations, or whose residual
+  !> is not a number, stops the run.
   subroutine svv_step_weighted(this, coef, s, sref, dt, iters)
     class(psi_svv_t), intent(inout) :: this
     type(coef_t), intent(inout) :: coef
@@ -1017,6 +1019,7 @@ contains
     type(field_t), pointer :: dmu, pinv, t
     real(kind=rp) :: rz, rz_new, alpha, beta, r0
     integer :: ind(3), i, n, it
+    logical :: converged
     integer, parameter :: MAXIT = 200
     real(kind=rp), parameter :: RTOL = 1.0e-12_rp
 
@@ -1050,6 +1053,7 @@ contains
     rz = field_glsc3(this%cg_r, mult_f, this%cg_z, n)
 
     iters = 0
+    converged = r0 .eq. 0.0_rp
     if (r0 .gt. 0.0_rp) then
       do it = 1, MAXIT
         ! q = D_mu (B p + dt S_vv t), t = D_mu p, which is also s's increment
@@ -1064,8 +1068,9 @@ contains
         call field_add2s2(s, t, alpha, n)
         call field_add2s2(this%cg_r, this%cg_q, -alpha, n)
         iters = it
-        if (sqrt(field_glsc3(this%cg_r, mult_f, this%cg_r, n)) &
-             .le. RTOL*r0) exit
+        converged = sqrt(field_glsc3(this%cg_r, mult_f, this%cg_r, n)) &
+             .le. RTOL*r0
+        if (converged) exit
         call field_col3(this%cg_z, this%cg_r, pinv, n)
         rz_new = field_glsc3(this%cg_r, mult_f, this%cg_z, n)
         beta = rz_new/rz
@@ -1075,6 +1080,8 @@ contains
     end if
 
     call neko_scratch_registry%relinquish_field(ind)
+    if (.not. converged) call neko_error("the weighted SVV solve (CG) did " &
+         // "not converge in 200 iterations")
   end subroutine svv_step_weighted
 
   !> Build the operator once with |c| = uref, check it, and refuse an explicit

@@ -55,6 +55,8 @@ G = {
     "svv_never_initialised": ([("test", "guard"), ("guard", "svv_never_initialised")], "svv_psi never initialised"),
     "offdiagonal_geometry":  ([("test", "guard"), ("guard", "offdiagonal_geometry")], "svv_local drops G12/G13/G23"),
     "explicit_svv_dt":       ([("test", "guard"), ("guard", "explicit_svv_dt")], "explicit svv_psi needs dt*rho <= 0.4"),
+    "cg_not_converged":      ([("test", "guard"), ("guard", "cg_not_converged")],
+                              "the weighted SVV solve (CG) did not converge"),
 }
 bad = 0
 for name, (edits, want) in G.items():

@@ -352,9 +352,12 @@ contains
 
   !> Each guard stops the run; reaching the last line is the failure.
   subroutine trip_guard(coef, time)
+    use, intrinsic :: ieee_arithmetic, only : ieee_value, ieee_quiet_nan
     type(coef_t), intent(inout) :: coef
     type(time_state_t), intent(in) :: time
     type(time_state_t) :: later
+    type(field_t), pointer :: s, sref
+    integer :: ind(2), it
 
     select case (guard)
     case ("compression_cfl")
@@ -374,6 +377,18 @@ contains
     case ("explicit_svv_dt")
       call tsvv%setup("guard", 2.0_rp, 0.1_rp, 2, .false.)
       call tsvv%init(coef, 1.0e3_rp, 1.0_rp)
+    case ("cg_not_converged")
+      ! one NaN node: the residual is not a number, so CG cannot converge
+      call tsvv%setup("guard", 2.0_rp, 0.1_rp, 2, .true.)
+      call tsvv%init(coef, 1.0e-3_rp, 1.0_rp)
+      call neko_scratch_registry%request_field(s, ind(1), .false.)
+      call neko_scratch_registry%request_field(sref, ind(2), .false.)
+      call field_rone(sref, s%size())
+      call field_rone(s, s%size())
+      call to_host(s, s%size())
+      s%x(1,1,1,1) = ieee_value(1.0_rp, ieee_quiet_nan)
+      call to_device(s, s%size())
+      call tsvv%step_weighted(coef, s, sref, 0.05_rp, it)
     case default
       call neko_error("unknown case.guard " // guard)
     end select
