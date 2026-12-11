@@ -6,8 +6,8 @@ Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 309
 
 ## Phase 1: the (ε/H, γ/u_max) sweep (item 0)
 
-- [ ] 0.1 **code**: rebase `eriksie/psi-transport/sweep` onto main; fix the base-case paths; score through main's `post/`.
-- [ ] 0.2 **code**: write the old branch's pilots (N = 5, 6, 7) into `sweep/README.md`, marked as old code with the exact ψ(0).
+- [x] 0.1 **code**: rebase `eriksie/psi-transport/sweep` onto main; fix the base-case paths; score through main's `post/`.
+- [x] 0.2 **code**: write the old branch's pilots (N = 5, 6, 7) into `sweep/README.md`, marked as old code with the exact ψ(0).
 - [ ] The user pushes the sweep branch and clones it on Arrhenius.
 - [ ] 0.3 **run**, optional: two gate cells on Arrhenius, inside `logs/gate/envelope/BANDS.md` (~15 min).
 - [ ] 0.4 **run**: the N = 5 grid, 112 cells (≈ 14 GPU-h).
