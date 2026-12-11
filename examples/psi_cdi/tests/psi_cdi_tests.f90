@@ -242,7 +242,8 @@ contains
   end subroutine test_normal
 
   !> U4: smoothed_sign against tanh(psi/(2 w)); U5: the BDF1-then-BDF2/EXT2 update
-  !> integrates d psi/d tau = c exactly; U6: the reseed from phi, and the
+  !> integrates d psi/d tau = c exactly, and a BDF2/EXT2 step integrates
+  !> d psi/d tau = c + k tau exactly; U6: the reseed from phi, and the
   !> history restart after an event.
   subroutine test_sgn_bdf_seed(coef, time)
     type(coef_t), intent(inout) :: coef
@@ -252,6 +253,7 @@ contains
     integer :: ind(7), i, it, n
     real(kind=rp) :: err, b0
     real(kind=rp), parameter :: c = 0.3_rp, dtau = 1.0e-2_rp
+    real(kind=rp), parameter :: kq = 50.0_rp
 
     n = coef%dof%size()
     call neko_scratch_registry%request_field(f, ind(1), .false.)
@@ -288,6 +290,27 @@ contains
       err = max(err, field_glmax(g, n), -field_glmin(g, n))
     end do
     call check("U5", err .le. 1.0e-14_rp, err, "BDF2/EXT2 exact on d psi/d tau = c")
+
+    ! U5: second order. F = c + k tau, psi = psi_0 + c tau + k tau^2/2; each
+    ! BDF2/EXT2 step starts from the exact psi^n, psi^{n-1}, F^n, F^{n-1} and
+    ! is exact (BDF2 on a quadratic, EXT2 on a linear F). EXT1 would miss by
+    ! k dtau^2/b0.
+    err = 0.0_rp
+    do it = 2, 6
+      call field_copy(f, ex, n)
+      call field_cadd(f, c*tq(it) + 0.5_rp*kq*tq(it)**2, n)
+      call field_copy(p1, ex, n)
+      call field_cadd(p1, c*tq(it-1) + 0.5_rp*kq*tq(it-1)**2, n)
+      call field_cfill(f0, c + kq*tq(it), n)
+      call field_cfill(f1, c + kq*tq(it-1), n)
+      b0 = redist_bdf_step(f, p1, f0, f1, dtau, it)
+      call field_copy(g, ex, n)
+      call field_cadd(g, c*tq(it+1) + 0.5_rp*kq*tq(it+1)**2, n)
+      call field_sub2(g, f, n)
+      err = max(err, field_glmax(g, n), -field_glmin(g, n))
+    end do
+    call check("U5", err .le. 1.0e-14_rp, err, &
+         "BDF2/EXT2 exact on d psi/d tau = c + k tau")
 
     ! U6: the seed, bitwise
     s => neko_registry%get_field('s')
@@ -333,6 +356,11 @@ contains
     call check("U8", err .le. cfg%eps*PHI_DELTA*(1.0_rp + exp(5.0_rp)) &
          + 1.0e-12_rp, err, "inverse tanh map: psi = d")
     call neko_scratch_registry%relinquish_field(ind)
+  contains
+    pure real(kind=rp) function tq(m)
+      integer, intent(in) :: m
+      tq = real(m, rp)*dtau
+    end function tq
   end subroutine test_sgn_bdf_seed
 
   !> U7: with no interface (phi = 0 everywhere) the band is empty: nband = 0
