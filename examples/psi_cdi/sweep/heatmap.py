@@ -1,13 +1,13 @@
-"""heatmap.py: the (eps/H, gamma/u_max) heatmaps of the 1D prediction and of the Neko sweeps, in post/style.py.
+"""heatmap.py: the (eps/H, gamma/u_max) heatmaps of a Neko sweep, in post/style.py.
 
-usage: heatmap.py predict [N]                                    -> figs/prediction_N<N>_{bounded,error}.*
-       heatmap.py sweep <results.csv> <tag> [case] [--label TEXT] -> <csv dir>/figs/<tag>_<case>_{bounded,shape,more}.*
+usage: heatmap.py sweep <results.csv> <tag> [case] [--label TEXT] -> <csv dir>/figs/<tag>_<case>_{bounded,shape,more}.*
 
 Every map prints its value in each cell; files are .png, .pdf and .svg.
-predict: the surrogate's worst violation (with Mirjalili's bound) and its E_1 (surrogate_map_N<N>.npz, default 5).
-sweep:   per case in the csv (or only [case]: zalesak | drop), repeat cells (rep = 1) left out:
-         bounded  the worst violation of [0, 1] in classes, with Mirjalili, Ivey & Mani (2020), eps/dx >= (1/gamma
-                  + 1)/2 at dx = H/N, and the 1D surrogate's worst = 1e-6 contour
+Per case in the csv (or only [case]: zalesak | drop), repeat cells (rep = 1) left out:
+         bounded  the worst violation of [0, 1] in classes, with the crossover line of Mirjalili, Ivey & Mani
+                  (2020), eps/dx >= (1 + u_max/gamma)/2: their boundedness condition for second-order central
+                  differences on a uniform mesh (proved with explicit Euler, tested with RK2-RK4). It is drawn at
+                  dx = H/N, the mean GLL spacing, as a reference only: it is not a bound for GLL with BDF3/EXT3.
          shape    the shape error E_s
          more     the secondary measures: E_r, |E_v| (left uncoloured when every value is below EV_ROUNDOFF) and
                   d_mean/H, the mean distance of the phi = 0.5 contour from the exact shape
@@ -46,7 +46,6 @@ BOUND = 1e-6                            # bounded: worst overshoot <= 1e-6
 DIV_WORST = 0.5                         # a run that stopped early with worst above this blew up
 EV_ROUNDOFF = 1e-9                      # |E_v| below this everywhere: round-off, not coloured
 MIR = dict(color=INK, ls=(0, (5, 3)), lw=1.4)
-PRED = dict(color=INK, ls=":", lw=1.4)
 
 
 def edges(v):
@@ -138,26 +137,6 @@ def save(fig, name, out):
     plt.close(fig)
 
 
-def predict(n):
-    S = dict(np.load(os.path.join(HERE, f"surrogate_map_N{n}.npz")))
-    n = int(S["N"])
-    x, y, out = S["gamma"], S["xi_h"], os.path.join(HERE, "figs")
-    fig, ax = plt.subplots(figsize=(8.6, 6.6))
-    bound_map(fig, ax, x, y, S["worst"], {})
-    g = np.geomspace(edges(x)[0], edges(x)[-1], 200)
-    ax.plot(g, (1 / g + 1) / (2 * n), **MIR)
-    axes(ax, x, y, f"1D prediction, $N={n}$: worst overshoot")
-    ax.legend([Line2D([], [], **MIR)], ["Mirjalili et al. (2020)"], loc="upper center", bbox_to_anchor=(0.5, -0.12),
-              frameon=False, fontsize=10)
-    fig.tight_layout()
-    save(fig, f"prediction_N{n}_bounded", out)
-    fig, ax = plt.subplots(figsize=(7.6, 6.2))
-    error_map(ax, x, y, S["E1"], {})
-    axes(ax, x, y, f"1D prediction, $N={n}$: $E_1$ at $t=1$")
-    fig.tight_layout()
-    save(fig, f"prediction_N{n}_error", out)
-
-
 def num(r, k):
     v = r.get(k, "")
     return float(v) if v not in ("", "nan", None) else np.nan
@@ -185,16 +164,9 @@ def sweep_case(rows, case, tag, label, out):
     bound_map(fig, ax, x, y, W, fail)
     g = np.geomspace(edges(x)[0], edges(x)[-1], 200)
     ax.plot(g, (1 / g + 1) / (2 * n), **MIR)
-    h, l = [Line2D([], [], **MIR)], ["Mirjalili et al. (2020)"]
-    sp = os.path.join(HERE, f"surrogate_map_N{n}.npz")
-    if os.path.exists(sp):
-        S = dict(np.load(sp))
-        ax.contour(S["gamma"], S["xi_h"], np.log10(np.maximum(S["worst"], 1e-18)), levels=[-6], colors=[INK],
-                   linewidths=PRED["lw"], linestyles=PRED["ls"], zorder=5)
-        h.append(Line2D([], [], **PRED))
-        l.append("1D prediction")
+    h, l = [Line2D([], [], **MIR)], ["Mirjalili et al. (2020), central FD at $\\Delta x=H/N$"]
     axes(ax, x, y, f"{head}: worst overshoot")
-    ax.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False, fontsize=10)
+    ax.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False, fontsize=10)
     fig.tight_layout()
     save(fig, f"{stem}_bounded", out)
 
@@ -235,9 +207,7 @@ if __name__ == "__main__":
         k = args.index("--label")
         label = args[k + 1]
         del args[k:k + 2]
-    if args and args[0] == "predict":
-        predict(int(args[1]) if len(args) > 1 else 5)
-    elif args and args[0] == "sweep" and len(args) >= 3:
+    if args and args[0] == "sweep" and len(args) >= 3:
         sweep(args[1], args[2], args[3] if len(args) > 3 else None, label)
     else:
         sys.exit(__doc__)
