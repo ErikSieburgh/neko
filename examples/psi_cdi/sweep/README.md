@@ -66,7 +66,9 @@ can end one round-off short of T, so it takes one more step and writes the end f
   row lies on Zalesak's slot top, y = 0.85 = 42.5 H. d_mean, the mean distance between the computed φ = 0.5 contour and
   the exact boundary in units of H, is not quantised.
 - d_mean0 is d_mean of the t = 0 frame: the floor the initial condition sets on this mesh.
-- worst is the largest overshoot of φ outside [0, 1] over the `bnd` lines and both frames.
+- worst is the largest overshoot of φ outside [0, 1] over the `bnd` lines and both frames. The `bnd` line prints
+  under $=-\min\phi$ and over $=\max\phi-1$, each to 4 digits. The pilots' logs printed $\min\phi$ and $\max\phi$
+  instead, so between their two frames an overshoot above 1 smaller than about 5e-5 reads as 0.
 
 ## Checks before the grid
 

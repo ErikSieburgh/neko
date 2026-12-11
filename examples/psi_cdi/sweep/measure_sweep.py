@@ -10,7 +10,8 @@ output/MANIFEST that run_sweep.sh writes. Per cell, the end frame is scored agai
 own time t_end (the t = 0 profile at the cell's eps, carried rigidly by the flow): Neko's accumulated time can land
 one round-off below T, so it takes one more step and the end frame is at T + dt.
   E_r, E_s, E_v   post.norms; E_s with the exact perimeter (post.exact.ZALESAK_PERIMETER, DROP_PERIMETER)
-  worst           max over the log's `bnd` lines (every 100 steps) and both frames of max(-phi_min, phi_max - 1, 0)
+  worst           max over the log's `bnd` lines (every 100 steps: under = -phi_min, over = phi_max - 1) and both
+                  frames of max(-phi_min, phi_max - 1, 0)
   zspread         post.norms.zspread at the end frame
   d_mean, d_max   contour error in units of H (post.norms.contour_distance): the computed phi = 0.5 contour (mid
                   z-layer) against the zero contour of the exact distance on a 2001^2 grid. Unlike E_s it does not
@@ -42,22 +43,54 @@ def exact_contour(case, t):
     return EXACT[key]
 
 
+BND_NEW = re.compile(r"^ *bnd\s+\d+\s+t=\s*([-\d.]+)\s+under=\s*(\S+)\s+over=\s*(\S+)")
+BND_OLD = re.compile(r"^ *bnd\s+\d+\s+t=\s*([-\d.]+)\s+(\S+)\s+(\S+)\s+(\S+)")
+
+
+def ffloat(s):
+    """A Fortran real as printed: Ew.d drops the E for a 3-digit exponent (1.000-200)."""
+    try:
+        return float(s)
+    except ValueError:
+        m = re.fullmatch(r"([-+]?\d*\.\d*)([-+]\d{3})", s)
+        if not m:
+            raise
+        return float(m.group(1) + "E" + m.group(2))
+
+
+def bnd_violation(line):
+    """(t, max(under, over)) of one `bnd` line, or None. Current form: under= -min phi, over= max phi - 1, formed in
+    the code, so the overshoot keeps its digits. Older logs print min phi and max phi (4 digits: an overshoot above 1
+    below about 5e-5 reads as 0)."""
+    m = BND_NEW.match(line)
+    if m:
+        t, a, b = m.groups()
+        conv = lambda u, o: (u, o)
+    else:
+        m = BND_OLD.match(line)
+        if not m:
+            return None
+        t, a, b, _ = m.groups()
+        conv = lambda lo, hi: (-lo, hi - 1)
+    try:
+        u, o = conv(ffloat(a), ffloat(b))
+    except ValueError:
+        return float(t), np.inf
+    return float(t), max(u, o) if np.isfinite(u) and np.isfinite(o) else np.inf
+
+
 def log_worst(fn):
     """(max violation over the `bnd` lines, time of the last one); inf at the first non-finite line."""
     w, last = 0.0, None
     if not fn or not os.path.exists(fn):
         return np.nan, None
     for line in open(fn, errors="replace"):
-        m = re.match(r"^ *bnd\s+(\d+)\s+t=\s*([-\d.]+)\s+(\S+)\s+(\S+)\s+(\S+)", line)
-        if m:
-            try:
-                lo, hi = float(m.group(3)), float(m.group(4))
-            except ValueError:
-                return np.inf, float(m.group(2))
-            if not (np.isfinite(lo) and np.isfinite(hi)):
-                return np.inf, float(m.group(2))
-            w = max(w, -lo, hi - 1)
-            last = float(m.group(2))
+        tv = bnd_violation(line)
+        if tv:
+            last, v = tv
+            if v == np.inf:
+                return np.inf, last
+            w = max(w, v)
     return w, last
 
 

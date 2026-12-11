@@ -17,7 +17,7 @@ Held fixed in every cell:
   reinitialize false (psi at t = 0 is the inverse tanh map of phi, then transported); svv_psi c0 (--c0, default
   0.1) at N/2;
   phi's solver absolute tolerance 1e-12 (1e-6 leaves a z-dependent error in phi);
-  the `bnd` log line (phi's range, mass drift) every 100 steps (LOG_EVERY in psi_cdi.f90).
+  the `bnd` log line (phi's undershoot, overshoot, mass drift) every 100 steps (LOG_EVERY in psi_cdi.f90).
 """
 import sys, os, json, copy, csv, hashlib, subprocess
 import numpy as np
