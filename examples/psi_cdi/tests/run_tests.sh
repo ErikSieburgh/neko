@@ -1,6 +1,6 @@
 #!/bin/bash
 # The psi-CDI verification set on the CPU build: ./run_tests.sh [unit] [line] [slab]   (default: unit line)
-#   unit  U1-U6 (psi_cdi_tests.f90, unit.case): every check logs PASS, the first FAIL stops the run
+#   unit  U1-U9 (psi_cdi_tests.f90, unit.case): every check logs PASS, the first FAIL stops the run
 #   line  V4: redistancing a straight line at N = 4, 6, 8; the drift rate must fall with N
 #   slab  V1, V2: the slab at rest and translating at fixed epsilon, N = 8, 10, 12 (../advecting_slab_1d)
 #   guards  death tests: each guard in the module, tripped by one edited copy of unit.case, must stop the run with

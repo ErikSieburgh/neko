@@ -2,7 +2,7 @@
 ! part of this build). Each check has an answer that is exact by construction
 ! and does not come from the old code. `case.test` selects:
 !
-!   "unit"  U1-U6 on the case's mesh; logs `PASS <id> ...`, stops at the first
+!   "unit"  U1-U9 on the case's mesh; logs `PASS <id> ...`, stops at the first
 !           failure with neko_error.
 !   "line"  V4: redistancing a straight line psi = x - x0, x0 off-node. Without
 !           dealiasing a line is a discrete steady state; with it the drift
@@ -102,6 +102,7 @@ contains
     if (test_mode .eq. "unit") then
       call test_svv(coef)
       call test_normal(coef)
+      call test_compression(coef)
       call test_sgn_bdf_seed(coef, time)
       call test_band(coef)
     else if (test_mode .eq. "line") then
@@ -240,6 +241,65 @@ contains
     call check("U3", err .le. 1.0e-13_rp, err, "linear field: n exact")
     call neko_scratch_registry%relinquish_field(ind)
   end subroutine test_normal
+
+  !> U9: the compression uses only n's first cfg%ndir components, with phi
+  !> varying in x, y and z. psi = z (normal out of plane) gives rhs = 0 up to
+  !> the derivative's round-off; psi = 0.6x - 0.8y + 0.5z gives the rhs of
+  !> 0.6x - 0.8y over |grad psi| (n is normalised in 3D, then cut); with
+  !> ndir = 1, psi = y gives rhs = 0 too. Without the cut each rhs is O(1).
+  subroutine test_compression(coef)
+    type(coef_t), intent(inout) :: coef
+    type(field_t), pointer :: phi, psi, r1, r2
+    integer :: ind(4), n, i, ndir0
+    real(kind=rp) :: err, x, y, z
+
+    n = coef%dof%size()
+    call neko_scratch_registry%request_field(phi, ind(1), .false.)
+    call neko_scratch_registry%request_field(psi, ind(2), .false.)
+    call neko_scratch_registry%request_field(r1, ind(3), .false.)
+    call neko_scratch_registry%request_field(r2, ind(4), .false.)
+    ndir0 = cfg%ndir
+    do i = 1, n
+      x = phi%dof%x%x(i,1,1,1)
+      y = phi%dof%y%x(i,1,1,1)
+      z = phi%dof%z%x(i,1,1,1)
+      phi%x(i,1,1,1) = 0.5_rp + 0.2_rp*sin(3.0_rp*x)*cos(2.0_rp*y) + 2.0_rp*z
+    end do
+    call to_device(phi, n)
+
+    cfg%ndir = 2
+    call fill_xyz(psi, 0.0_rp, 0.0_rp, 1.0_rp)
+    call compression_rhs(coef, phi, psi, r1, 1.0_rp)
+    err = max(field_glmax(r1, n), -field_glmin(r1, n))
+    call check("U9", err .le. 1.0e-12_rp, err, "psi = z: no out-of-plane part")
+
+    call fill_xyz(psi, 0.6_rp, -0.8_rp, 0.5_rp)
+    call compression_rhs(coef, phi, psi, r1, 1.0_rp)
+    call fill_xyz(psi, 0.6_rp, -0.8_rp, 0.0_rp)
+    call compression_rhs(coef, phi, psi, r2, 1.0_rp)
+    call field_add2s2(r1, r2, -1.0_rp/sqrt(1.25_rp), n)
+    err = max(field_glmax(r1, n), -field_glmin(r1, n))
+    call check("U9", err .le. 1.0e-12_rp, err, "tilted psi: in-plane part kept")
+
+    cfg%ndir = 1
+    call fill_xyz(psi, 0.0_rp, 1.0_rp, 0.0_rp)
+    call compression_rhs(coef, phi, psi, r1, 1.0_rp)
+    err = max(field_glmax(r1, n), -field_glmin(r1, n))
+    call check("U9", err .le. 1.0e-12_rp, err, "ndir = 1, psi = y: rhs = 0")
+    cfg%ndir = ndir0
+    call neko_scratch_registry%relinquish_field(ind)
+  contains
+    subroutine fill_xyz(f, a, b, c)
+      type(field_t), intent(inout) :: f
+      real(kind=rp), intent(in) :: a, b, c
+      integer :: j
+      do j = 1, n
+        f%x(j,1,1,1) = a*f%dof%x%x(j,1,1,1) + b*f%dof%y%x(j,1,1,1) &
+             + c*f%dof%z%x(j,1,1,1)
+      end do
+      call to_device(f, n)
+    end subroutine fill_xyz
+  end subroutine test_compression
 
   !> U4: smoothed_sign against tanh(psi/(2 w)); U5: the BDF1-then-BDF2/EXT2 update
   !> integrates d psi/d tau = c exactly, and a BDF2/EXT2 step integrates

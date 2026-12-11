@@ -424,7 +424,10 @@ contains
     call field_invcol2(g3, w, n)
   end subroutine unit_normal
 
-  !> rhs = gamma*umax * div(-phi(1-phi) n), n from `src` (psi).
+  !> rhs = gamma*umax * div(-phi(1-phi) n), n from `src` (psi), keeping only
+  !> n's first cfg%ndir components (after the 3D normalisation). The cases are
+  !> one element thick out of plane, where an out-of-plane component turns
+  !> layer-to-layer differences in psi into over- and undershoots of phi.
   subroutine compression_rhs(coef, s, src, rhs_s, umax)
     type(coef_t), intent(inout) :: coef
     type(field_t), intent(in) :: s, src
@@ -440,6 +443,8 @@ contains
     call neko_scratch_registry%request_field(w, ind(4), .false.)
 
     call unit_normal(coef, src, g1, g2, g3, w)
+    if (cfg%ndir .lt. 3) call field_rzero(g3, n)
+    if (cfg%ndir .lt. 2) call field_rzero(g2, n)
 
     ! w = (phi - 1) phi = -phi(1-phi); field_sub2's second argument is
     ! intent(inout), and `s` may alias `src`.
