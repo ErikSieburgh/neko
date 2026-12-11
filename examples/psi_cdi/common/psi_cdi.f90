@@ -19,9 +19,10 @@ module psi_cdi
   private
 
   !> Floor on |grad psi| before it is divided out to make the unit normal. It
-  !> must sit above the ~1e-19 round-off gradient of a flat field: below it, a
-  !> flat psi gives a unit normal in a random direction, whose div(n) ~ 1/h is
-  !> an exponential source on phi. Load-bearing; do not lower it.
+  !> must sit above the round-off gradient of a flat field (1.8e-14 for the
+  !> constant in the unit test): below it, a flat psi gives a unit normal in a
+  !> random direction, whose div(n) ~ 1/h is an exponential source on phi.
+  !> Load-bearing; do not lower it.
   real(kind=rp), parameter, public :: GRAD_FLOOR = 1.0e-6_rp
   !> psi carries no physical diffusion.
   real(kind=rp), parameter, public :: LAMBDA_NONE = 1.0e-16_rp
@@ -393,8 +394,7 @@ contains
 
   !> n = grad(src)/max(|grad(src)|, GRAD_FLOOR), with the
   !> gradient made continuous first (gather-scatter the sum, divide by the
-  !> multiplicity). `w` returns |grad(src)| after the floor. |grad| is built
-  !> with col3/addcol3: v1.1.0's field_vdot3 deallocates its result.
+  !> multiplicity). `w` returns |grad(src)| after the floor.
   subroutine unit_normal(coef, src, g1, g2, g3, w)
     type(coef_t), intent(inout) :: coef
     type(field_t), intent(in) :: src
