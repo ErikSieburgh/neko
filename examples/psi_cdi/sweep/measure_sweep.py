@@ -1,6 +1,9 @@
 """measure_sweep.py: E_r, E_s, E_v, boundedness and contour distance for every sweep cell, from its frames and log.
 
-usage: measure_sweep.py <root> [out.csv]   -> <root>/results.csv, or out.csv (one row per manifest row)
+usage: measure_sweep.py <root> [out.csv] [--no-maps]   -> <root>/results.csv, or out.csv (one row per manifest row)
+
+Then it draws the maps, `heatmap.py sweep <csv> <basename of root>`, into figs/ next to the csv. heatmap.py needs
+kthviz (../post/style.py); where it is missing, the results stand and the command to draw them elsewhere is printed.
 
 The metrics are post/'s (norms, exact); each cell's output is read with post.io.load_run, which needs the
 output/MANIFEST that run_sweep.sh writes. Per cell, the end frame is scored against the exact shape at the frame's
@@ -17,7 +20,7 @@ one round-off below T, so it takes one more step and the end frame is at T + dt.
                   incomplete | no_manifest (frames but no output/MANIFEST: run `run_sweep.sh manifest <root>`)
   sec             from <root>/timing.txt, else from the cell's manifest.tsv (a job array's record)
 """
-import sys, os, re, csv
+import sys, os, re, csv, subprocess
 import logging
 import numpy as np
 
@@ -121,12 +124,21 @@ def measure(root, r, timing):
     return row
 
 
+def draw_maps(csvfn, root):
+    """heatmap.py on the results, in its own process: a missing kthviz must not cost the csv."""
+    cmd = [sys.executable, os.path.join(HERE, "heatmap.py"), "sweep", csvfn, os.path.basename(root.rstrip("/"))]
+    sys.stdout.flush()
+    if subprocess.run(cmd).returncode:
+        print("maps not drawn; with kthviz, run:", " ".join(cmd))
+
+
 def main():
-    root = os.path.abspath(sys.argv[1])
+    args = [a for a in sys.argv[1:] if a != "--no-maps"]
+    root = os.path.abspath(args[0])
     man = list(csv.DictReader(open(os.path.join(root, "manifest.csv"))))
     timing = timings(root, man)
     out = [measure(root, r, timing) for r in man]
-    outfn = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, "results.csv")
+    outfn = os.path.abspath(args[1]) if len(args) > 1 else os.path.join(root, "results.csv")
     with open(outfn, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(out[0]))
         w.writeheader()
@@ -136,6 +148,8 @@ def main():
               f"d_mean {row['d_mean']!s:>10.8} d_max {row['d_max']!s:>10.8} worst {row['worst']!s:>10.8} "
               f"sec {row['sec']}")
     print("wrote", outfn)
+    if "--no-maps" not in sys.argv:
+        draw_maps(outfn, root)
 
 
 if __name__ == "__main__":

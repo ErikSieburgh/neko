@@ -9,13 +9,15 @@ disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell
 |---|---|
 | `gen_sweep.py pilot\|full <root> --N n [--c0 c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112) |
 | `run_sweep.sh build <root>` | writes `<root>/box.nmsh` with genmeshbox, makeneko each case from `common/psi_cdi.f90` and its `.f90`, links `./neko` into every cell, writes `<root>/dirlist.txt` |
-| `run_sweep.sh cell <root> <k>` / `all <root>` | runs manifest row k (or every row) with `mpirun --bind-to none -np 1`, then writes the cell's `output/MANIFEST` |
+| `run_sweep.sh cell <root> <k>` / `all <root>` | runs manifest row k (or every row, then `measure`) with `mpirun --bind-to none -np 1`, then writes the cell's `output/MANIFEST` |
+| `run_sweep.sh measure <root>` / `maps <root>` | `measure_sweep.py <root>` (scores, then maps) / only the maps from `<root>/results.csv`; `$PYTHON` (default `python3`) runs both |
 | `run_sweep.sh manifest <root>` | writes `output/MANIFEST` in every cell run by another launcher (a job array over `dirlist.txt`) |
-| `measure_sweep.py <root> [out.csv]` | E_r, E_s, E_v, worst overshoot, zspread, contour distance d_mean/d_max/d_mean0 → `<root>/results.csv` |
+| `measure_sweep.py <root> [out.csv] [--no-maps]` | E_r, E_s, E_v, worst overshoot, zspread, contour distance d_mean/d_max/d_mean0 → `<root>/results.csv`, then `heatmap.py sweep` on it |
 | `measure.slurm <root>` | `measure_sweep.py` as an Arrhenius CPU job (partition fat, `$WORK/apps/venv-neko-post`) |
-| `heatmap.py sweep <csv> <tag> [case]` | the maps, next to the csv in `figs/`; `heatmap.py predict [N]` draws the 1D prediction |
+| `heatmap.py sweep <csv> <tag> [case] [--note TEXT]` | one map per case → `figs/<tag>_<case>_heatmaps.{png,pdf,svg}` next to the csv: worst overshoot, $E_r$, $E_s$, $\lvert E_v\rvert$, $d_{mean}/H$; `heatmap.py predict [N]` → `figs/prediction_N<N>.*` |
 | `surrogate1d.py map --N n` | the 1D prediction → `surrogate_map_N<n>.{npz,txt}`; `gen_sweep.py full` places the repeat cells from it |
 | `pilots/pilot_N{5,6,7}.csv`, `timing_N*.txt`, `manifest_N*.csv` | the 3×3 pilot cells of both cases, their timings and generator manifests, from the old branch (§ The pilots (old code)) |
+| `pilots/figs/`, `figs/` | the pilots' maps and the 1D predictions (§ The pilots (old code)) |
 
 `NEKO_REPO` is the repository root the scripts read. Its default is this checkout. No script writes into it.
 `measure_sweep.py` scores through `../post/`, which reads only outputs with a `MANIFEST` (`../post/io.py`).
@@ -86,12 +88,24 @@ verdicts are in the old checkout, `examples/zalesak_disk/logs/sweep_n{5,6,7}_202
 - `svv_psi` used a uniform $u_{\max}$. Here it uses the local $|\mathbf u|$.
 - $d_{mean}$ and $d_{max}$ predate the contour fix `a1064f78a01`: a contour in several pieces got a chord between them.
 
+**The maps.** `heatmap.py sweep pilots/pilot_N<N>.csv pilot_N<N> --note ...` draws the pilots, labelled as old code;
+`heatmap.py predict <N>` draws the 1D predictions. PNG, PDF and SVG sit side by side. Each row gives one cell to check
+the figure by.
+
+| N | Zalesak | drop | 1D prediction |
+|---|---|---|---|
+| 5 | [map](pilots/figs/pilot_N5_zalesak_heatmaps.png): worst at ε/H 0.1, γ/u_max 1/8 is 0.031 <!-- src: sweep/pilots/pilot_N5.csv#line:zalesak_x0p1000_g0p1250 --> | [map](pilots/figs/pilot_N5_drop_heatmaps.png): worst at ε/H 0.2449, γ/u_max 1/8 is 5.9e-6 <!-- src: sweep/pilots/pilot_N5.csv#line:drop_x0p2449_g0p1250 --> | [map](figs/prediction_N5.png): worst at ε/H 0.4451, γ/u_max 1/32 is 3.4e-6 <!-- src: sweep/surrogate_map_N5.txt#line:eps/H 0.4451!pick=1 --> |
+| 6 | [map](pilots/figs/pilot_N6_zalesak_heatmaps.png): $E_s$ at ε/H 0.2449, γ/u_max 1/8 is 1.8e-3 <!-- src: sweep/pilots/pilot_N6.csv#line:zalesak_x0p2449_g0p1250 --> | [map](pilots/figs/pilot_N6_drop_heatmaps.png): worst at ε/H 0.1, γ/u_max 1/8 is 0.022 <!-- src: sweep/pilots/pilot_N6.csv#line:drop_x0p1000_g0p1250 --> | [map](figs/prediction_N6.png): worst at ε/H 0.3302, γ/u_max 1/32 is 1.1e-5 <!-- src: sweep/surrogate_map_N6.txt#line:eps/H 0.3302!pick=1 --> |
+| 7 | [map](pilots/figs/pilot_N7_zalesak_heatmaps.png): diverged at γ/u_max 2, ε/H 0.1, t = 0.71 <!-- src: sweep/pilots/pilot_N7.csv#line:zalesak_x0p1000_g2p0000 --> | [map](pilots/figs/pilot_N7_drop_heatmaps.png): worst at ε/H 0.1, γ/u_max 1/8 is 6.3e-3 <!-- src: sweep/pilots/pilot_N7.csv#line:drop_x0p1000_g0p1250 --> | [map](figs/prediction_N7.png): worst at ε/H 0.1, γ/u_max 2 is 2.4e-3 <!-- src: sweep/surrogate_map_N7.txt#line:eps/H 0.1000!pick=-1 --> |
+
+The N = 5 and 6 maps show the same value in every cell as the old branch's maps of the same csvs.
+
 **The prediction, written before the runs.**
 - A discrete maximum-principle (M-matrix) test of the linearised φ operator reproduces Mirjalili et al.'s bound cell
   for cell at N = 1. At N = 5 its region is empty: the GLL stiffness has positive off-diagonal entries. So it
   predicts nothing for this discretisation.
 - The prediction is therefore `surrogate1d.py`: Neko's φ step in 1D on a translated slab (`surrogate_map_N*.txt`).
-  At N = 5 the worst stays ≤ 1e-6 from ε/H 0.4451 at every γ, 0.3302 from γ/u_max 1/8, 0.2449 from 1/4, and 0.1817
+  At N = 5 the worst stays ≤ 1e-6 from ε/H 0.4451 at γ/u_max ≥ 1/16 (3.4e-6 <!-- src: sweep/surrogate_map_N5.txt#line:eps/H 0.4451!pick=1 --> at 1/32), 0.3302 from γ/u_max 1/8, 0.2449 from 1/4, and 0.1817
   from 1. It is never bounded at ε/H ≤ 0.1348. Its error falls with ε/H and with γ: no optimum inside the grid in 1D.
 
 **What the pilots showed** (N = 5, 6, 7 in that order):
@@ -124,15 +138,17 @@ Locally, with the Neko environment on PATH (`../env/setup-env-cuda.sh`):
 cd examples/psi_cdi/sweep
 python3 gen_sweep.py pilot /scratch/sweep_N5 --N 5
 ./run_sweep.sh build /scratch/sweep_N5
-./run_sweep.sh all /scratch/sweep_N5
-python3 measure_sweep.py /scratch/sweep_N5
-python3 heatmap.py sweep /scratch/sweep_N5/results.csv sweep_N5 zalesak
+PYTHON=/lscratch/sieburgh/local/venv-neko/bin/python ./run_sweep.sh all /scratch/sweep_N5
 ```
+
+`all` runs every cell, then `measure`: `results.csv` and the maps in `/scratch/sweep_N5/figs/`
+(`sweep_N5_zalesak_heatmaps.png`, `sweep_N5_drop_heatmaps.png`).
 
 On Arrhenius (`../env/arrhenius-cuda.sh`): build on a GPU node, because the GPU nodes are aarch64 and the login
 node is x86_64 (`Rostam/ARRHENIUS.md`). Run the cells as a job array over `dirlist.txt`, then
-`./run_sweep.sh manifest <root>` and `sbatch measure.slurm <root>`. `heatmap.py` needs kthviz
-(`../post/style.py`), so draw the maps locally.
+`./run_sweep.sh manifest <root>` and `sbatch measure.slurm <root>`. The maps need kthviz (`../post/style.py`):
+`measure.slurm` draws them if kthviz is on `KTHVIZ_PATH`; otherwise copy `results.csv` back and run
+`./run_sweep.sh maps <root>` locally.
 
 Run directories hold every frame. Keep them on scratch storage and copy only `manifest.csv`, `results.csv`,
-`timing.txt`, `binaries.txt` and the `output/MANIFEST` files.
+`figs/`, `timing.txt`, `binaries.txt` and the `output/MANIFEST` files.

@@ -8,17 +8,21 @@
 #                                   write <root>/dirlist.txt (manifest order). Run it where the cells will run:
 #                                   makeneko builds for that machine's architecture.
 #   ./run_sweep.sh cell <root> <k>  run manifest row k (1-based) here, then write its output/MANIFEST
-#   ./run_sweep.sh all <root>       every row, one after another
+#   ./run_sweep.sh all <root>       every row, one after another, then `measure`
+#   ./run_sweep.sh measure <root>   measure_sweep.py: <root>/results.csv, then the maps in <root>/figs/
+#   ./run_sweep.sh maps <root>      only the maps, from <root>/results.csv (heatmap.py sweep, tag = basename of root)
 #   ./run_sweep.sh manifest <root>  write output/MANIFEST in every cell that has an output dir and a log (for cells
 #                                   run by another launcher, e.g. a job array over dirlist.txt); post/ scores only
 #                                   manifested outputs
 #
 # NEKO_REPO: the repository root the sources come from (default: the checkout around this folder). The Neko
 # environment (makeneko, genmeshbox, mpirun) must be on PATH: source ../env/setup-env-cuda.sh or the machine's script.
+# PYTHON: the interpreter for measure and maps (default python3); it needs numpy, matplotlib and, for the maps, kthviz.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="${NEKO_REPO:-$(cd "$HERE/../../.." && pwd)}"
 PSI="$REPO/examples/psi_cdi"
+PY="${PYTHON:-python3}"
 source "$PSI/common/manifest.sh"
 cmd=$1; root=$(cd "$2" && pwd)
 nrows() { echo $(( $(wc -l < "$root/manifest.csv") - 1 )); }
@@ -81,12 +85,19 @@ case $cmd in
   all)
     for k in $(seq 1 "$(nrows)"); do "$0" cell "$root" "$k"; done
     echo done
+    "$0" measure "$root"
+    ;;
+  measure)
+    "$PY" "$HERE/measure_sweep.py" "$root"
+    ;;
+  maps)
+    "$PY" "$HERE/heatmap.py" sweep "$root/results.csv" "$(basename "$root")"
     ;;
   manifest)
     tail -n +2 "$root/manifest.csv" | while IFS=, read -r c tag _; do manifest_cell "$c" "$tag"; done
     echo "MANIFESTs: $(ls "$root"/*/*/output/MANIFEST 2> /dev/null | wc -l) of $(nrows) cells"
     ;;
   *)
-    echo "usage: $0 build|cell|all|manifest <root> [k]" >&2; exit 1
+    echo "usage: $0 build|cell|all|measure|maps|manifest <root> [k]" >&2; exit 1
     ;;
 esac
