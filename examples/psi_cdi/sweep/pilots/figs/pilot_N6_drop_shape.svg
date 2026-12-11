@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-11T14:34:22.733962</dc:date>
+    <dc:date>2026-12-11T14:40:24.858309</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -43,55 +43,55 @@ L 210.036875 380.17702
 L 210.036875 259.904864 
 L 54.226875 259.904864 
 L 54.226875 380.17702 
-" clip-path="url(#pfbeac7288a)" style="fill: #306fb1; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #306fb1; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 210.036875 380.17702 
 L 365.846875 380.17702 
 L 365.846875 259.904864 
 L 210.036875 259.904864 
 L 210.036875 380.17702 
-" clip-path="url(#pfbeac7288a)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 365.846875 380.17702 
 L 521.656875 380.17702 
 L 521.656875 259.904864 
 L 365.846875 259.904864 
 L 365.846875 380.17702 
-" clip-path="url(#pfbeac7288a)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 54.226875 259.904864 
 L 210.036875 259.904864 
 L 210.036875 139.605857 
 L 54.226875 139.605857 
 L 54.226875 259.904864 
-" clip-path="url(#pfbeac7288a)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 210.036875 259.904864 
 L 365.846875 259.904864 
 L 365.846875 139.605857 
 L 210.036875 139.605857 
 L 210.036875 259.904864 
-" clip-path="url(#pfbeac7288a)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 365.846875 259.904864 
 L 521.656875 259.904864 
 L 521.656875 139.605857 
 L 365.846875 139.605857 
 L 365.846875 259.904864 
-" clip-path="url(#pfbeac7288a)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 54.226875 139.605857 
 L 210.036875 139.605857 
 L 210.036875 19.28 
 L 54.226875 19.28 
 L 54.226875 139.605857 
-" clip-path="url(#pfbeac7288a)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 210.036875 139.605857 
 L 365.846875 139.605857 
 L 365.846875 19.28 
 L 210.036875 19.28 
 L 210.036875 139.605857 
-" clip-path="url(#pfbeac7288a)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 365.846875 139.605857 
 L 521.656875 139.605857 
 L 521.656875 19.28 
 L 365.846875 19.28 
 L 365.846875 139.605857 
-" clip-path="url(#pfbeac7288a)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #def0ff; stroke: #ffffff; stroke-width: 1.5"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
@@ -797,21 +797,21 @@ z
 L 178.874875 259.904864 
 L 210.036875 283.959295 
 z
-" clip-path="url(#pfbeac7288a)" style="fill: #78001a"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #78001a"/>
    </g>
    <g id="patch_4">
     <path d="M 365.846875 259.904864 
 L 334.684875 259.904864 
 L 365.846875 283.959295 
 z
-" clip-path="url(#pfbeac7288a)" style="fill: #78001a"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #78001a"/>
    </g>
    <g id="patch_5">
     <path d="M 521.656875 259.904864 
 L 490.494875 259.904864 
 L 521.656875 283.959295 
 z
-" clip-path="url(#pfbeac7288a)" style="fill: #78001a"/>
+" clip-path="url(#pd0c45a78c6)" style="fill: #78001a"/>
    </g>
    <g id="text_18">
     <!-- translating drop, $N=6$ (old-code pilot): shape error $E_s$ -->
@@ -1515,7 +1515,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pfbeac7288a">
+  <clipPath id="pd0c45a78c6">
    <rect x="54.226875" y="19.28" width="467.43" height="360.89702"/>
   </clipPath>
  </defs>

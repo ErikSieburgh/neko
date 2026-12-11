@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-11T14:34:20.470042</dc:date>
+    <dc:date>2026-12-11T14:40:23.668106</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -43,55 +43,55 @@ L 210.036875 380.17702
 L 210.036875 259.904864 
 L 54.226875 259.904864 
 L 54.226875 380.17702 
-" clip-path="url(#pac52db6ace)" style="fill: #6fa1d7; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfb771087a8)" style="fill: #6fa1d7; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 210.036875 380.17702 
 L 365.846875 380.17702 
 L 365.846875 259.904864 
 L 210.036875 259.904864 
 L 210.036875 380.17702 
-" clip-path="url(#pac52db6ace)" style="fill: #cbe3f8; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfb771087a8)" style="fill: #cbe3f8; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 365.846875 380.17702 
 L 521.656875 380.17702 
 L 521.656875 259.904864 
 L 365.846875 259.904864 
 L 365.846875 380.17702 
-" clip-path="url(#pac52db6ace)" style="fill: none; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfb771087a8)" style="fill: none; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 54.226875 259.904864 
 L 210.036875 259.904864 
 L 210.036875 139.605857 
 L 54.226875 139.605857 
 L 54.226875 259.904864 
-" clip-path="url(#pac52db6ace)" style="fill: #5d94cf; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfb771087a8)" style="fill: #5d94cf; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 210.036875 259.904864 
 L 365.846875 259.904864 
 L 365.846875 139.605857 
 L 210.036875 139.605857 
 L 210.036875 259.904864 
-" clip-path="url(#pac52db6ace)" style="fill: #003f8c; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfb771087a8)" style="fill: #003f8c; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 365.846875 259.904864 
 L 521.656875 259.904864 
 L 521.656875 139.605857 
 L 365.846875 139.605857 
 L 365.846875 259.904864 
-" clip-path="url(#pac52db6ace)" style="fill: #001871; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfb771087a8)" style="fill: #001871; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 54.226875 139.605857 
 L 210.036875 139.605857 
 L 210.036875 19.28 
 L 54.226875 19.28 
 L 54.226875 139.605857 
-" clip-path="url(#pac52db6ace)" style="fill: #003585; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfb771087a8)" style="fill: #003585; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 210.036875 139.605857 
 L 365.846875 139.605857 
 L 365.846875 19.28 
 L 210.036875 19.28 
 L 210.036875 139.605857 
-" clip-path="url(#pac52db6ace)" style="fill: #00126d; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfb771087a8)" style="fill: #00126d; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 365.846875 139.605857 
 L 521.656875 139.605857 
 L 521.656875 19.28 
 L 365.846875 19.28 
 L 365.846875 139.605857 
-" clip-path="url(#pac52db6ace)" style="fill: #000b68; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfb771087a8)" style="fill: #000b68; stroke: #ffffff; stroke-width: 1.5"/>
    </g>
    <g id="FillBetweenPolyCollection_1">
     <path d="M 365.846875 259.904864 
@@ -101,7 +101,7 @@ L 521.656875 259.904864
 L 521.656875 259.904864 
 L 365.846875 259.904864 
 z
-" clip-path="url(#pac52db6ace)" style="fill: url(#h80da737e00)"/>
+" clip-path="url(#pfb771087a8)" style="fill: url(#h13f1850cc1)"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
@@ -957,14 +957,14 @@ z
 L 178.874875 259.904864 
 L 210.036875 283.959295 
 z
-" clip-path="url(#pac52db6ace)" style="fill: #78001a"/>
+" clip-path="url(#pfb771087a8)" style="fill: #78001a"/>
    </g>
    <g id="patch_4">
     <path d="M 365.846875 259.904864 
 L 334.684875 259.904864 
 L 365.846875 283.959295 
 z
-" clip-path="url(#pac52db6ace)" style="fill: #78001a"/>
+" clip-path="url(#pfb771087a8)" style="fill: #78001a"/>
    </g>
    <g id="text_18">
     <!-- Zalesak's disk, $N=5$ (old-code pilot): shape error $E_s$ -->
@@ -1605,12 +1605,12 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pac52db6ace">
+  <clipPath id="pfb771087a8">
    <rect x="54.226875" y="19.28" width="467.43" height="360.89702"/>
   </clipPath>
  </defs>
  <defs>
-  <pattern id="h80da737e00" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+  <pattern id="h13f1850cc1" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
    <rect x="0" y="0" width="73" height="73" fill="#3a000c"/>
    <path d="M -36 36 
 L 36 -36 
