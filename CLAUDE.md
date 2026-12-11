@@ -20,6 +20,8 @@ Read `examples/psi_cdi/README.md` and `METHOD.md` before touching any `.f90`.
 | `examples/psi_cdi/README.md` | the cases, the layout, building, running |
 | `examples/psi_cdi/METHOD.md` | the method, its keys, Saini against ours, § Verification |
 | `examples/psi_cdi/NEXT_SESSION.md` | what is open |
+| `examples/psi_cdi/ANALYSIS_PLAN.md` | the planned method investigations: facts, configurations, predictions |
+| `examples/psi_cdi/TODOs.md` | their ordered checklist |
 | `examples/psi_cdi/<case>/README.md` | each case's configuration and results; the only place results live |
 | `examples/psi_cdi/logs/gate/` | gitignored, local: the gate records; `STATUS.md` is the index |
 | `references/` | the JCP PDF and Saini's email (gitignored); read through `paper-lookup` |

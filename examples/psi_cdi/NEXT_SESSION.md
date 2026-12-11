@@ -1,6 +1,7 @@
 # What is open
 
 Settled results live in the case READMEs and `METHOD.md`; rules in `/CLAUDE.md`. A finished item leaves this file.
+The planned method investigations are `ANALYSIS_PLAN.md` (reasoning, predictions) and `TODOs.md` (the checklist).
 Records: `logs/gate/STATUS.md` (this branch); the old branch's are under
 `/lscratch/sieburgh/code/neko-multiphase-psi-transport/examples/*/logs/` (read only).
 
@@ -66,16 +67,7 @@ Why every case starts from the map. Building $\psi_0$ by the reseed and Eq. (44)
 
 ## 5. The $(\varepsilon/H,\gamma)$ map on Arrhenius
 
-On `eriksie/psi-transport/sweep` (`sweep/`, `env/arrhenius-cuda.sh`, untested). At local $|\mathbf u|$ and the
-$t=0$ map.
-- **Rebase first:** the branch is off `e2258c851b9`, before $\delta=e^{-25}$ (`747749f3226`) and the `post/` contour
-  fix (`a1064f78a01`: a contour in several pieces got a chord between them). Its `measure_sweep` and the old
-  pilots' $d_{\rm mean}$, $d_{\max}$ may carry that chord.
-- **The cross-machine check first:** two gate cells on Arrhenius inside their `envelope/BANDS.md` band, against this
-  branch's own runs. The old Zalesak pilots ran a uniform $u_{\max}$ in `svv_psi`, so comparing with them mixes code
-  and machine.
-- Then the full grid: Zalesak and the drop, $N=5$, 6, 7. $E_s$ counts boundary nodes at even $N$; use the contour's
-  mean distance across $N$.
+Item 0 of `ANALYSIS_PLAN.md`; the checklist is `TODOs.md`.
 
 ## 6. Checks not done
 
