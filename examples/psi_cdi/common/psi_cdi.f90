@@ -801,8 +801,10 @@ contains
   ! ------------------------------------------------------------------------
 
   !> After the scalar step: the SVV guard, the re-initialization timer, and
-  !> every LOG_EVERY steps the `bnd` line (phi's range and mass drift) and the
-  !> band statistics of |grad psi|.
+  !> every LOG_EVERY steps the `bnd` line and the band statistics of
+  !> |grad psi|. `bnd` gives phi's undershoot below 0 (-min phi), its overshoot
+  !> above 1 (max phi - 1) and the mass drift; the overshoot is formed before
+  !> printing, so it keeps its digits however close max phi is to 1.
   subroutine cdi_compute(time)
     type(time_state_t), intent(in) :: time
     type(coef_t), pointer :: coef
@@ -831,9 +833,10 @@ contains
       n = s%size()
       call ensure_bmass_field(coef)
       if (mass0 .eq. 0.0_rp) mass0 = field_glsc2(s, bmass_f, n)
-      write(mess, '(A,I8,A,F8.4,3E12.4)') "  bnd", time%tstep, " t=", time%t, &
-           field_glmin(s, n), field_glmax(s, n), &
-           field_glsc2(s, bmass_f, n)/mass0 - 1.0_rp
+      write(mess, '(A,I8,A,F8.4,3(A,ES11.3))') "  bnd", time%tstep, &
+           " t=", time%t, " under=", -field_glmin(s, n), &
+           " over=", field_glmax(s, n) - 1.0_rp, &
+           " dmass=", field_glsc2(s, bmass_f, n)/mass0 - 1.0_rp
       call neko_log%message(mess)
       call band_grad_stats(coef, gmin, gmean, gmax, nband)
       write(mess, '(A,F9.4,A,I0,A,3(E11.4))') "  |grad psi| t=", time%t, &
