@@ -17,6 +17,7 @@
 #
 # NEKO_REPO: the repository root the sources come from (default: the checkout around this folder). The Neko
 # environment (makeneko, genmeshbox, mpirun) must be on PATH: source ../env/setup-env-cuda.sh or the machine's script.
+# LAUNCH: the launcher of one cell (default: mpirun --bind-to none -np 1); arrhenius.slurm sets an srun step.
 # PYTHON: the interpreter for measure and maps (default python3); it needs numpy, matplotlib and, for the maps, kthviz.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -77,7 +78,7 @@ case $cmd in
     d="$root/$c/$tag"
     t0=$(date +%s)
     # --bind-to none: Open MPI's default binds the rank to core 0, and every cell would share it.
-    (cd "$d" && mpirun --bind-to none -np 1 "$root/$c/neko" "$tag.case" > run.log 2>&1) \
+    (cd "$d" && ${LAUNCH:-mpirun --bind-to none -np 1} "$root/$c/neko" "$tag.case" > run.log 2>&1) \
       || echo "FAILED $tag" >> "$root/timing.txt"
     echo "$tag $t0 $(date +%s) $(( $(date +%s) - t0 )) $(hostname)" >> "$root/timing.txt"
     manifest_cell "$c" "$tag"
