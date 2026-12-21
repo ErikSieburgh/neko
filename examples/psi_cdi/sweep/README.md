@@ -142,11 +142,11 @@ r(N) at both N and both γ.
 - **The edge folds on ξ.** Every shift lies in 0.951 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 3!pick=5 -->–1.064 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 3!pick=5 -->, inside one ladder step (×1.2) of 1. The ε/H and
   $\varepsilon/h_{\mathrm{GLL,min}}$ predictions miss by ×1.30<!-- src: =a/b; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 7!pick=5; b=logs/fold/figs/drop_fold.txt#line:hypothesis eps/hmin!last -->–1.77 <!-- src: =a/0.6; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 3!pick=5 --> at every (N, γ). Both are out.
 - **The whole curve folds too, not only its 1e-6 crossing.** `lsq` agrees with `shift` to within 0.02. At γ/u_max 1
-  the N = 3 curve is steeper than N = 5's (rms 0.59 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 3!pick=7 --> decades),
+  the N = 3 curve is steeper than N = 5's (rms 0.77 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 3!pick=7 --> decades after the shift),
   but its edge sits at the same ξ.
 - **The 2D edge is below the 1D surrogate's**, by ×0.85 <!-- src: =a/b; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last --> at γ/u_max 1/8 and ×0.93 <!-- src: =a/b; a=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2; b=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last --> at 1 (N = 5). The surrogate gets
   the fold right and the level slightly conservative.
-- **Scope:** one case, the smooth drop, and boundedness only. Shape error still varies with N at fixed ξ (§ Why ξ).
+- **Scope:** one case, the smooth drop, and boundedness only. Shape error: § Shape above the t = 0 floor.
 - **Cost on egidius (RTX 3090):** 32 <!-- src: logs/fold/N3/timing.txt#line:drop_x0p8713_g0p12500!last -->–37 <!-- src: logs/fold/N3/timing.txt#line:drop_x1p2675_g1p00000!last --> s per cell at N = 3, 230 <!-- src: logs/fold/N5/timing.txt#line:drop_x0p9467_g0p12500!last -->–255 <!-- src: logs/fold/N5/timing.txt#line:drop_x1p3773_g1p00000!last --> s at N = 5, 1011 <!-- src: logs/fold/N7/timing.txt#line:drop_x0p9793_g0p12500!last -->–1139 <!-- src: logs/fold/N7/timing.txt#line:drop_x1p4246_g1p00000!last --> s at N = 7.
 
 ### Stage 2: Zalesak
@@ -170,8 +170,65 @@ drop. Γ = γ u_max uses the domain-corner speed, so the interface sees γ/|u| �
 
 The same reading as the drop: a hypothesis is kept if the measured shift is within ×1.2 of its r(N).
 
-If Zalesak folds as well, the Arrhenius design can be sparser: the full (ξ, γ/u_max) maps at one N, plus
-ξ-diagonals at the other N.
+**The result.** All 18 cells reached T.
+
+<!-- results: labels=1 -->
+| N | ξ* | bracket | shift | worst at the top rung |
+|---|---|---|---|---|
+| 3 | 1.15 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 3!pick=2 --> | 1.13 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 3!pick=3 -->–1.36 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 3!pick=4 --> | 1.035 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 3!pick=5 --> | 8.2e-07 <!-- src: logs/fold/Z3/results.csv#line:zalesak_x1p6315_g0p12500!pick=7 --> |
+| 5 | 1.11 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=2 --> | 1.03 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=3 -->–1.23 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=4 --> | 1.000 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=5 --> | 2.1e-08 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p7727_g0p12500!pick=7 --> |
+| 7 | 1.13 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 7!pick=2 --> | 1.06 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 7!pick=3 -->–1.27 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 7!pick=4 --> | 1.020 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 7!pick=5 --> | 5.3e-10 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p8337_g0p12500!pick=7 --> |
+
+![worst against ξ, a curve per N](figs/zalesak_fold.png)
+
+- **The edge folds on ξ.** The shifts are 1.035 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 3!pick=5 --> and 1.020 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 7!pick=5 -->, inside one ladder step. The ε/H and
+  $\varepsilon/h_{\mathrm{GLL,min}}$ predictions miss by ×1.33<!-- src: =a/b; a=logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 7!pick=5; b=logs/fold/figs/zalesak_fold.txt#line:hypothesis eps/hmin!last -->–1.72<!-- src: =a/0.6; a=logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 3!pick=5 -->.
+- **The level was predicted:** ξ*(5) is 1.11 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=2 -->, against the anchor 1.12 from the drop's edges at the disk's
+  fastest point.
+- **Above the edge the worst falls with N, to a floor set by the slot corners.** At the top rung it is
+  8.2e-7 <!-- src: logs/fold/Z3/results.csv#line:zalesak_x1p6315_g0p12500!pick=7 -->, 2.1e-8 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p7727_g0p12500!pick=7 --> and
+  5.3e-10 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p8337_g0p12500!pick=7 --> at N = 3, 5, 7; at N = 3 it rises with ξ above the edge and stays
+  within ×1.3 of the threshold. So the whole-curve fit does not apply here (rms 1.2 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 3!pick=7 --> and 1.8 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 7!pick=7 --> decades);
+  the edge crossing does.
+- **Cost on egidius:** 85 <!-- src: logs/fold/Z3/timing.txt#line:zalesak_x0p6557_g0p12500!last -->–94 <!-- src: logs/fold/Z3/timing.txt#line:zalesak_x1p6315_g0p12500!last --> s per cell at N = 3,
+  608 <!-- src: logs/fold/Z5/timing.txt#line:zalesak_x0p7124_g0p12500!last -->–991 <!-- src: logs/fold/Z5/timing.txt#line:zalesak_x1p7727_g0p12500!last --> s at N = 5,
+  2810 <!-- src: logs/fold/Z7/timing.txt#line:zalesak_x1p8337_g0p12500!last -->–3729 <!-- src: logs/fold/Z7/timing.txt#line:zalesak_x1p0612_g0p12500!last --> s at N = 7.
+
+### Shape above the t = 0 floor
+
+$d_{mean0}$, the contour error of the t = 0 field, is a floor that falls with N. $d_{mean}/d_{mean0}$ is the error above
+it. $E_r$ has no such floor: φ at t = 0 is the exact profile at the nodes, so $E_r(0)$ is round-off and $E_r/E_r(0)$
+is not plotted. `heatmap.py shape` fits each curve's log-ξ shift onto N = 5's, as for the edge; rms is in decades
+after the shift, rms0 without it.
+
+<!-- results: labels=3 -->
+| case | γ/u_max | N | $d_{mean}/H$: shift (rms; rms0) | $d_{mean}/d_{mean0}$: shift (rms; rms0) | $E_r$: shift (rms; rms0) |
+|---|---|---|---|---|---|
+| drop | 1/8 | 3 | 1.53 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 0.1250 N 3!pick=2 --> (0.02 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 0.1250 N 3!pick=3 -->; 0.13 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 0.1250 N 3!pick=4 -->) | 1.32 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 0.1250 N 3!pick=2 --> (0.021 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 0.1250 N 3!pick=3 -->; 0.029 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 0.1250 N 3!pick=4 -->) | 1.59 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 0.1250 N 3!pick=2 --> (0.083 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 0.1250 N 3!pick=3 -->; 0.93 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 0.1250 N 3!pick=4 -->) |
+| drop | 1/8 | 7 | 0.83 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 0.1250 N 7!pick=2 --> (0.0045 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 0.1250 N 7!pick=3 -->; 0.05 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 0.1250 N 7!pick=4 -->) | 0.95 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 0.1250 N 7!pick=2 --> (0.0003 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 0.1250 N 7!pick=3 -->; 0.0018 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 0.1250 N 7!pick=4 -->) | 0.82 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 0.1250 N 7!pick=2 --> (0.077 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 0.1250 N 7!pick=3 -->; 0.48 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 0.1250 N 7!pick=4 -->) |
+| drop | 1 | 3 | 1.28 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 1.0000 N 3!pick=2 --> (0.0066 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 1.0000 N 3!pick=3 -->; 0.11 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 1.0000 N 3!pick=4 -->) | 1.09 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 1.0000 N 3!pick=2 --> (0.0061 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 1.0000 N 3!pick=3 -->; 0.013 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 1.0000 N 3!pick=4 -->) | 1.28 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 1.0000 N 3!pick=2 --> (0.057 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 1.0000 N 3!pick=3 -->; 0.42 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 1.0000 N 3!pick=4 -->) |
+| drop | 1 | 7 | 0.82 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 1.0000 N 7!pick=2 --> (0.0079 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 1.0000 N 7!pick=3 -->; 0.08 <!-- src: logs/fold/figs/drop_shape.txt#line:d_mean gamma 1.0000 N 7!pick=4 -->) | 0.95 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 1.0000 N 7!pick=2 --> (0.0036 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 1.0000 N 7!pick=3 -->; 0.0073 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 1.0000 N 7!pick=4 -->) | 0.91 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 1.0000 N 7!pick=2 --> (0.033 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 1.0000 N 7!pick=3 -->; 0.18 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 1.0000 N 7!pick=4 -->) |
+| zalesak | 1/8 | 3 | 0.53 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d_mean gamma 0.1250 N 3!pick=2 --> (0.53 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d_mean gamma 0.1250 N 3!pick=3 -->; 0.68 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d_mean gamma 0.1250 N 3!pick=4 -->) | 0.53 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d/d0 gamma 0.1250 N 3!pick=2 --> (0.17 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d/d0 gamma 0.1250 N 3!pick=3 -->; 0.46 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d/d0 gamma 0.1250 N 3!pick=4 -->) | 0.53 <!-- src: logs/fold/figs/zalesak_shape.txt#line:E_r gamma 0.1250 N 3!pick=2 --> (0.54 <!-- src: logs/fold/figs/zalesak_shape.txt#line:E_r gamma 0.1250 N 3!pick=3 -->; 0.65 <!-- src: logs/fold/figs/zalesak_shape.txt#line:E_r gamma 0.1250 N 3!pick=4 -->) |
+| zalesak | 1/8 | 7 | 1.79 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d_mean gamma 0.1250 N 7!pick=2 --> (0.15 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d_mean gamma 0.1250 N 7!pick=3 -->; 0.24 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d_mean gamma 0.1250 N 7!pick=4 -->) | 1.59 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d/d0 gamma 0.1250 N 7!pick=2 --> (0.026 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d/d0 gamma 0.1250 N 7!pick=3 -->; 0.24 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d/d0 gamma 0.1250 N 7!pick=4 -->) | 1.49 <!-- src: logs/fold/figs/zalesak_shape.txt#line:E_r gamma 0.1250 N 7!pick=2 --> (0.19 <!-- src: logs/fold/figs/zalesak_shape.txt#line:E_r gamma 0.1250 N 7!pick=3 -->; 0.32 <!-- src: logs/fold/figs/zalesak_shape.txt#line:E_r gamma 0.1250 N 7!pick=4 -->) |
+
+![drop: shape error against ξ](figs/drop_shape.png)
+
+![Zalesak: shape error against ξ](figs/zalesak_shape.png)
+
+- **The drop's contour error is its floor.** $d_{mean}/d_{mean0}$ lies between 0.77 <!-- src: =a/b; a=logs/fold/N3/results.csv#line:drop_x0p6113_g1p00000!pick=9; b=logs/fold/N3/results.csv#line:drop_x0p6113_g1p00000!pick=11 --> and
+  1.07 <!-- src: =a/b; a=logs/fold/N3/results.csv#line:drop_x1p2547_g0p12500!pick=9; b=logs/fold/N3/results.csv#line:drop_x1p2547_g0p12500!pick=11 --> in every cell, so raw $d_{mean}$ differs with N because the floor does.
+  Above the floor, N = 5 and 7 line up on ξ (shift 0.95 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 0.1250 N 7!pick=2 --> at both γ). N = 3 does at γ/u_max 1
+  (shift 1.09 <!-- src: logs/fold/figs/drop_shape.txt#line:d/d0 gamma 1.0000 N 3!pick=2 -->), not at 1/8: there it rises above its floor and returns, while
+  N = 5 and 7 approach theirs from below.
+- **Raw $d_{mean}$ and $E_r$ do not line up on ξ** on either case. The drop needs shifts of ×1.28 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 1.0000 N 3!pick=2 -->–1.59 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 0.1250 N 3!pick=2 --> at N = 3 and
+  ×0.82 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 0.1250 N 7!pick=2 -->–0.91 <!-- src: logs/fold/figs/drop_shape.txt#line:E_r gamma 1.0000 N 7!pick=2 --> at N = 7, the direction of $\varepsilon/h_{\mathrm{GLL,min}}$; $E_r$'s slope also steepens with N.
+- **Zalesak's error is far above its floor and does not line up on ξ there either.** $d_{mean}/d_{mean0}$ spans
+  4.2 <!-- src: =a/b; a=logs/fold/Z3/results.csv#line:zalesak_x0p6557_g0p12500!pick=9; b=logs/fold/Z3/results.csv#line:zalesak_x0p6557_g0p12500!pick=11 -->–11 <!-- src: =a/b; a=logs/fold/Z3/results.csv#line:zalesak_x1p6315_g0p12500!pick=9; b=logs/fold/Z3/results.csv#line:zalesak_x1p6315_g0p12500!pick=11 --> at N = 3,
+  1.8 <!-- src: =a/b; a=logs/fold/Z5/results.csv#line:zalesak_x0p7124_g0p12500!pick=9; b=logs/fold/Z5/results.csv#line:zalesak_x0p7124_g0p12500!pick=11 -->–4.4 <!-- src: =a/b; a=logs/fold/Z5/results.csv#line:zalesak_x1p7727_g0p12500!pick=9; b=logs/fold/Z5/results.csv#line:zalesak_x1p7727_g0p12500!pick=11 --> at N = 5 and
+  1.1 <!-- src: =a/b; a=logs/fold/Z7/results.csv#line:zalesak_x0p7369_g0p12500!pick=9; b=logs/fold/Z7/results.csv#line:zalesak_x0p7369_g0p12500!pick=11 -->–3.1 <!-- src: =a/b; a=logs/fold/Z7/results.csv#line:zalesak_x1p8337_g0p12500!pick=9; b=logs/fold/Z7/results.csv#line:zalesak_x1p8337_g0p12500!pick=11 --> at N = 7 over the same ξ range.
+  N = 7 lines up with N = 5 only at ξ ×1.59 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d/d0 gamma 0.1250 N 7!pick=2 -->; N = 3 lines up at no shift. Its best fit
+  still leaves 0.17 <!-- src: logs/fold/figs/zalesak_shape.txt#line:d/d0 gamma 0.1250 N 3!pick=3 --> decades (×1.5) and sits at the end of the range with three points of overlap.
+- **Zalesak's $d_{mean}$ is smallest just below the edge** at N = 5 and 7 (ξ 0.85 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x0p8549_g0p12500!pick=2 --> and 1.06 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p0612_g0p12500!pick=2 -->) and grows with ξ above it.
 
 ## Measures
 
