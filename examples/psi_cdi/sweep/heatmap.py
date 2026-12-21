@@ -3,10 +3,16 @@
 usage: heatmap.py sweep <results.csv> <tag> [case] [--label TEXT] [--axis xi|eps]
                                                    -> <csv dir>/figs/<tag>_<case>_{bounded,shape,more}.*
        heatmap.py edge <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_<case>_edge.*
+       heatmap.py fold <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_fold.{png,pdf,svg,txt}
 
 --axis: the vertical axis, xi (default) or eps/H (the pilots' committed figures).
 edge: one map per case of the bounded edge of every csv (one N each) on the shared (xi, gamma/u_max) plane: per
       gamma column, the smallest xi bounded at every xi above it (worst <= 1e-6), drawn as a step line per N.
+fold: the fold test (README, § The fold test), one csv per N of `gen_sweep.py ladder` cells: worst against xi, one
+      curve per N, a panel per gamma/u_max, the 1D surrogate's curve (surrogate_curve_N<N>.npz) dashed where it
+      exists. Per gamma and N, the edge xi* (worst <= 1e-6 from there up; log-log interpolated between the two rungs
+      that bracket it) and the shift xi*(N)/xi*(5); also the least-squares log-xi shift of the whole curve onto
+      N = 5's (worst clipped at FOLD_FLOOR, at least 3 points in N = 5's range). <tag>_fold.txt holds the numbers.
 
 Every map prints its value in each cell; files are .png, .pdf and .svg.
 Per case in the csv (or only [case]: zalesak | drop), repeat cells (rep = 1) left out:
@@ -260,6 +266,110 @@ def edge(out, tag, fns):
         save(fig, f"{tag}_{case}_edge", out)
 
 
+FOLD_FLOOR = 1e-13                      # fold: worst below this is round-off (and 0 prints as 0)
+
+
+def fold_edge(x, w):
+    """xi* on one ladder: (value, lo, hi). lo, hi bracket it; nan where the ladder does not."""
+    bad = np.where(~(w <= BOUND))[0]
+    if not bad.size:
+        return np.nan, np.nan, x[0]                   # bounded at every rung: xi* <= x[0]
+    i = bad[-1]
+    if i == len(x) - 1:
+        return np.nan, x[-1], np.nan                  # unbounded at the top rung
+    la, lb = np.log10(max(w[i], FOLD_FLOOR)), np.log10(max(w[i + 1], FOLD_FLOOR))
+    f = (la - np.log10(BOUND)) / (la - lb) if la > lb else 0.5
+    return float(np.exp(np.log(x[i]) + f * (np.log(x[i + 1]) - np.log(x[i])))), x[i], x[i + 1]
+
+
+def fold_lsq(x5, w5, x, w):
+    """The log-xi shift s that puts (x / s, w) on N = 5's curve, least squares in log10 worst; nan if < 3 points."""
+    l5, v5 = np.log(x5), np.log10(np.maximum(w5, FOLD_FLOOR))
+    v = np.log10(np.maximum(w, FOLD_FLOOR))
+    best, arg = np.inf, np.nan
+    for ls in np.linspace(np.log(0.3), np.log(3.0), 4001):
+        lx = np.log(x) - ls
+        m = (lx >= l5[0]) & (lx <= l5[-1])
+        if m.sum() < 3:
+            continue
+        r = np.mean((v[m] - np.interp(lx[m], l5, v5)) ** 2)
+        if r < best:
+            best, arg = r, float(np.exp(ls))
+    return arg, best
+
+
+def fold(out, tag, fns):
+    from numpy.polynomial import legendre as L
+
+    def hmin(n):
+        return (1 + np.sort(L.Legendre.basis(n).deriv().roots().real)[0]) / 2
+
+    data = {}
+    for fn in fns:
+        rows = [r for r in csv.DictReader(open(fn)) if r.get("rep", "0") in ("0", "") and r["case"] == "drop"]
+        n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
+        for g in sorted({float(r["gamma"]) for r in rows}):
+            col = sorted((float(r["xi"]), num(r, "worst") if r.get("status", "ok") == "ok" else np.inf)
+                         for r in rows if float(r["gamma"]) == g)
+            data[(g, n)] = (np.array([c[0] for c in col]), np.array([c[1] for c in col]))
+    gams = sorted({g for g, _ in data})
+    ns = sorted({n for _, n in data})
+    hyp = {"xi": lambda n: 1.0, "eps/H": lambda n: n / 5, "eps/hmin": lambda n: n * hmin(n) / (5 * hmin(5))}
+    lines = [f"# heatmap.py fold: {' '.join(fns)}", "# per gamma/u_max and N: xi* (bracket lo hi), shift = xi*(N)/xi*(5), "
+             "lsq = the least-squares shift of the curve (rms log10 worst)"]
+    fig, axs = plt.subplots(1, len(gams), figsize=(6.4 * len(gams), 5.6), sharey=True)
+    axs = np.atleast_1d(axs)
+    for a, g in zip(axs, gams):
+        x5, w5 = data[(g, 5)]
+        e5 = fold_edge(x5, w5)[0]
+        for k, n in enumerate(ns):
+            x, w = data[(g, n)]
+            col = PALETTE[f"phase{k + 1}"]
+            wp = np.where(np.isfinite(w), np.maximum(w, FOLD_FLOOR), np.nan)
+            a.plot(x, wp, "o-", color=col, lw=2.0, ms=6, label=f"$N={n}$")
+            div = ~np.isfinite(w)
+            if div.any():
+                a.plot(x[div], np.full(div.sum(), 0.3), "x", color=col, ms=9, mew=2.2)
+            sf = os.path.join(HERE, f"surrogate_curve_N{n}.npz")
+            if os.path.exists(sf):
+                S = np.load(sf)
+                j = list(np.round(S["gamma"], 5)).index(round(g, 5))
+                a.plot(S["xi"], np.maximum(S["worst"][:, j], FOLD_FLOOR), ls=(0, (4, 3)), color=col, lw=1.1, alpha=0.8)
+            e, lo, hi = fold_edge(x, w)
+            sh = e / e5 if n != 5 else 1.0
+            ls, rms = fold_lsq(x5, w5, x, w) if n != 5 else (1.0, 0.0)
+            lines.append(f"gamma {g:6.4f} N {n} xi* {e:7.4f} bracket {lo:7.4f} {hi:7.4f} shift {sh:6.3f} "
+                         f"lsq {ls:6.3f} rms {rms:6.3f}")
+            if np.isfinite(e):
+                a.plot([e], [BOUND], "D", color=col, ms=7, mec="white", mew=1.0, zorder=4)
+        a.axhline(BOUND, color=INK, lw=0.9, ls=(0, (1, 2)))
+        a.set_xscale("log")
+        a.set_yscale("log")
+        xa = np.concatenate([data[(g, n)][0] for n in ns])
+        a.set_xlim(xa.min() / 1.08, xa.max() * 1.08)
+        tk = [t for t in (0.4, 0.5, 0.6, 0.7, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0) if xa.min() / 1.08 <= t <= xa.max() * 1.08]
+        a.set_xticks(tk, [f"{t:g}" for t in tk])
+        a.minorticks_off()
+        a.set_ylim(FOLD_FLOOR / 3, 1.0)
+        a.set_xlabel("$\\xi=N\\varepsilon/H$")
+        a.set_title(f"$\\gamma/u_{{\\max}}={'1/8' if g == 0.125 else f'{g:g}'}$", fontsize=13, loc="left")
+        a.grid(True, color=PALETTE["guide"], lw=0.6)
+    axs[0].set_ylabel("worst overshoot of $\\phi$ outside $[0,1]$")
+    h, l = axs[0].get_legend_handles_labels()
+    h += [Line2D([], [], color=INK, ls=(0, (4, 3)), lw=1.1), Line2D([], [], marker="D", ls="", color=INK, ms=7)]
+    l += ["1D surrogate", "edge $\\xi^*$ (worst $=10^{-6}$)"]
+    fig.legend(h, l, loc="lower center", ncol=len(h), frameon=False, fontsize=10)
+    fig.suptitle(f"{CASE['drop']}: the bounded edge against $\\xi$ (zeros drawn at $10^{{-13}}$)", fontsize=14,
+                 x=0.01, y=0.98, ha="left")
+    fig.subplots_adjust(top=0.86, bottom=0.2, left=0.08, right=0.99, wspace=0.06)
+    for name, f in hyp.items():
+        r = {n: f(n) for n in ns}
+        lines.append(f"hypothesis {name} " + " ".join(f"r({n}) {r[n]:.4f}" for n in ns))
+    open(os.path.join(out, f"{tag}_fold.txt"), "w").write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    save(fig, f"{tag}_fold", out)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     label = None
@@ -276,5 +386,8 @@ if __name__ == "__main__":
         sweep(args[1], args[2], args[3] if len(args) > 3 else None, label, axis)
     elif args and args[0] == "edge" and len(args) >= 4:
         edge(args[1], args[2], args[3:])
+    elif args and args[0] == "fold" and len(args) >= 4:
+        os.makedirs(args[1], exist_ok=True)
+        fold(args[1], args[2], args[3:])
     else:
         sys.exit(__doc__)
