@@ -10,7 +10,7 @@ edge: one map per case of the bounded edge of every csv (one N each) on the shar
       gamma column, the smallest xi bounded at every xi above it (worst <= 1e-6), drawn as a step line per N.
 fold: the fold test (README, § The fold test), one csv per N of `gen_sweep.py ladder` cells: worst against xi, one
       curve per N, a panel per gamma/u_max, the 1D surrogate's curve (surrogate_curve_N<N>.npz) dashed where it
-      exists. Per gamma and N, the edge xi* (worst <= 1e-6 from there up; log-log interpolated between the two rungs
+      exists (the drop only). Per gamma and N, the edge xi* (worst <= 1e-6 from there up; log-log interpolated between the two rungs
       that bracket it) and the shift xi*(N)/xi*(5); also the least-squares log-xi shift of the whole curve onto
       N = 5's (worst clipped at FOLD_FLOOR, at least 3 points in N = 5's range). <tag>_fold.txt holds the numbers.
 
@@ -306,7 +306,9 @@ def fold(out, tag, fns):
 
     data = {}
     for fn in fns:
-        rows = [r for r in csv.DictReader(open(fn)) if r.get("rep", "0") in ("0", "") and r["case"] == "drop"]
+        rows = [r for r in csv.DictReader(open(fn)) if r.get("rep", "0") in ("0", "")]
+        case = rows[0]["case"]                        # one case per ladder csv
+        rows = [r for r in rows if r["case"] == case]
         n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
         for g in sorted({float(r["gamma"]) for r in rows}):
             col = sorted((float(r["xi"]), num(r, "worst") if r.get("status", "ok") == "ok" else np.inf)
@@ -331,7 +333,7 @@ def fold(out, tag, fns):
             if div.any():
                 a.plot(x[div], np.full(div.sum(), 0.3), "x", color=col, ms=9, mew=2.2)
             sf = os.path.join(HERE, f"surrogate_curve_N{n}.npz")
-            if os.path.exists(sf):
+            if case == "drop" and os.path.exists(sf):          # the surrogate is the 1D translated slab
                 S = np.load(sf)
                 j = list(np.round(S["gamma"], 5)).index(round(g, 5))
                 a.plot(S["xi"], np.maximum(S["worst"][:, j], FOLD_FLOOR), ls=(0, (4, 3)), color=col, lw=1.1, alpha=0.8)
@@ -356,10 +358,11 @@ def fold(out, tag, fns):
         a.grid(True, color=PALETTE["guide"], lw=0.6)
     axs[0].set_ylabel("worst overshoot of $\\phi$ outside $[0,1]$")
     h, l = axs[0].get_legend_handles_labels()
-    h += [Line2D([], [], color=INK, ls=(0, (4, 3)), lw=1.1), Line2D([], [], marker="D", ls="", color=INK, ms=7)]
-    l += ["1D surrogate", "edge $\\xi^*$ (worst $=10^{-6}$)"]
+    h += ([Line2D([], [], color=INK, ls=(0, (4, 3)), lw=1.1)] if case == "drop" else []) + \
+        [Line2D([], [], marker="D", ls="", color=INK, ms=7)]
+    l += (["1D surrogate"] if case == "drop" else []) + ["edge $\\xi^*$ (worst $=10^{-6}$)"]
     fig.legend(h, l, loc="lower center", ncol=len(h), frameon=False, fontsize=10)
-    fig.suptitle(f"{CASE['drop']}: the bounded edge against $\\xi$ (zeros drawn at $10^{{-13}}$)", fontsize=14,
+    fig.suptitle(f"{CASE[case]}: the bounded edge against $\\xi$ (zeros drawn at $10^{{-13}}$)", fontsize=14,
                  x=0.01, y=0.98, ha="left")
     fig.subplots_adjust(top=0.86, bottom=0.2, left=0.08, right=0.99, wspace=0.06)
     for name, f in hyp.items():
