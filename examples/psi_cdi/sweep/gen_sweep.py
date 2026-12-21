@@ -1,11 +1,15 @@
 """gen_sweep.py: the (xi, gamma/u_max) sweep at one N for Zalesak's disk and the diagonal drop.
 
-usage: gen_sweep.py <grid> <out_root> --N N [--c0 C]     grid: pilot (3x3) | full (7x7 plus repeats)
+usage: gen_sweep.py <grid> <out_root> --N N [--c0 C]     grid: pilot (3x3) | full (7x7 plus repeats) | ladder
   xi = N eps/H = eps/(H/N), eps over the mean GLL spacing: 7 log-spaced in [0.5, 3], the same at every N, so
   eps = xi H/N; gamma/u_max: 7 in [1/32, 2], a factor 2 apart. At N = 5 the grid is eps/H in [0.1, 0.6].
   full adds repeat cells (rep = 1, tag suffix _r, dt x 0.99875): per gamma column the first xi row at or above
   the smallest xi the 1D surrogate at this N predicts bounded (7 per case); surrogate_map_N<N>.npz must exist
   (surrogate1d.py map; its rows are eps/H, read here as xi = N eps/H).
+  ladder (the fold test, README): the drop only, gamma/u_max 1/8 and 1, six xi x1.2 apart per gamma, centred
+  (geometric mean) on the extremes of three predictions of the bounded edge xi*(N) = xi*_5 r(N), r = 1 (fold on xi),
+  N/5 (on eps/H), N h_min(N) / (5 h_min(5)) (on eps/h_GLL,min); xi*_5 is the 1D surrogate's N = 5 edge
+  (surrogate_curve_N5.npz, surrogate1d.py curve). No repeat cells.
   writes <out_root>/<case>/<tag>/<tag>.case for case in {zalesak, drop}, and <out_root>/manifest.csv
   (one row per cell: case, tag, eps/H, xi, gamma, eps, dt, end time, steps, C_comp, c0, git hash, source hashes,
   base .case). run_sweep.sh builds one binary per case and records its hash in <out_root>/binaries.txt.
@@ -50,6 +54,8 @@ def nsteps_for(n5):
 XI = np.round(5 * np.round(np.geomspace(0.1, 0.6, 7), 4), 4)   # xi = N eps/H; at N = 5 the old eps/H grid exactly
 GAM = np.round(np.geomspace(0.03125, 2.0, 7), 5)
 PILOT = ([0, 3, 6], [2, 4, 6])           # indices into XI, GAM (pilots/pilot_N*.csv ran eps/H 0.1, 0.2449, 0.6 at every N)
+LADDER_GAM = (0.125, 1.0)                  # ladder: gamma/u_max columns
+LADDER_STEP = 1.2                          # ladder: ratio of neighbouring xi
 REP_DT = 0.99875                           # repeat cells: dt x 0.99875 (T/dt kept an integer), the noise floor
 
 
@@ -65,6 +71,20 @@ def repeat_cells():
         up = np.where(XI >= xs[ok[0]] * (1 - 1e-9))[0] if ok.size else []
         out.append((int(up[0]) if len(up) else len(XI) - 1, j))
     return out
+
+
+def ladder_ratios(n):
+    """xi*(n) / xi*(5) under each fold hypothesis: xi, eps/H, eps/h_GLL,min."""
+    return {"xi": 1.0, "eps/H": n / 5, "eps/hmin": n * hmin_gll(n) / (5 * hmin_gll(5))}
+
+
+def ladder_xi(g):
+    """Six xi x LADDER_STEP apart, centred on the extremes of the three predicted xi* at this N and gamma."""
+    S = np.load(os.path.join(HERE, "surrogate_curve_N5.npz"))
+    a = float(S["xi_star"][list(np.round(S["gamma"], 5)).index(g)])
+    r = ladder_ratios(N).values()
+    c = a * np.sqrt(min(r) * max(r))
+    return np.round(c * LADDER_STEP ** (np.arange(6) - 2.5), 4)
 
 
 CASES = {
@@ -84,8 +104,8 @@ def sha(path):
 
 def main():
     grid, root = sys.argv[1], os.path.abspath(sys.argv[2])
-    if grid not in ("pilot", "full"):
-        sys.exit(f"grid must be pilot or full, not {grid}")
+    if grid not in ("pilot", "full", "ladder"):
+        sys.exit(f"grid must be pilot, full or ladder, not {grid}")
     c0 = float(sys.argv[sys.argv.index("--c0") + 1]) if "--c0" in sys.argv else 0.1
     ii, jj = PILOT if grid == "pilot" else (range(7), range(7))
     git = subprocess.run(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
@@ -93,15 +113,20 @@ def main():
                            capture_output=True, text=True).stdout.strip()
     rows = []
     for name, (base, f90, umax, T, nsteps) in CASES.items():
+        if grid == "ladder" and name != "drop":
+            continue
         dt = T / nsteps
         ccomp = GAM.max() * umax * dt / HMIN
         assert ccomp <= 0.05, (name, ccomp)
         cfg0 = json.load(open(base))
-        cells = [(i, j, 0) for i in ii for j in jj] + ([(i, j, 1) for i, j in repeat_cells()] if grid == "full" else [])
-        for i, j, rep in cells:
+        if grid == "ladder":
+            cells = [(float(x), g, 0) for g in LADDER_GAM for x in ladder_xi(g)]
+        else:
+            cells = [(float(XI[i]), float(GAM[j]), 0) for i in ii for j in jj] + \
+                ([(float(XI[i]), float(GAM[j]), 1) for i, j in repeat_cells()] if grid == "full" else [])
+        for xi, g, rep in cells:
             ns = nsteps if not rep else int(round(nsteps / REP_DT))
             dt = T / ns
-            xi, g = float(XI[i]), float(GAM[j])
             xh = round(xi / N, 10)                # eps/H; rounded so N = 5 gives the old eps/H bit for bit
             tag = f"{name}_x{xi:.4f}_g{g:.5f}".replace(".", "p") + ("_r" if rep else "")
             d = os.path.join(root, name, tag)
@@ -128,6 +153,8 @@ def main():
         w.writeheader()
         w.writerows(rows)
     for name, (_, _, umax, T, ns) in CASES.items():
+        if grid == "ladder" and name != "drop":
+            continue
         print(f"{name}: N {N} steps {ns} dt {T/ns:.4e} C_comp_max {GAM.max()*umax*(T/ns)/HMIN:.4f} "
               f"adv CFL u_max dt/hmin {umax*(T/ns)/HMIN:.4f}")
     print(f"wrote {len(rows)} cells under {root}")
