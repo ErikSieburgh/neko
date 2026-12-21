@@ -323,7 +323,7 @@ def fold(out, tag, fns):
     ns = sorted({n for _, n in data})
     hyp = {"xi": lambda n: 1.0, "eps/H": lambda n: n / 5, "eps/hmin": lambda n: n * hmin(n) / (5 * hmin(5))}
     lines = [f"# heatmap.py fold: {' '.join(fns)}", "# per gamma/u_max and N: xi* (bracket lo hi), shift = xi*(N)/xi*(5), "
-             "lsq = the least-squares shift of the curve (rms log10 worst)"]
+             "lsq = the least-squares shift of the curve (rms in log10 worst after it)"]
     fig, axs = plt.subplots(1, len(gams), figsize=(6.4 * len(gams), 5.6), sharey=True)
     axs = np.atleast_1d(axs)
     for a, g in zip(axs, gams):
@@ -346,7 +346,7 @@ def fold(out, tag, fns):
             sh = e / e5 if n != 5 else 1.0
             ls, rms = fold_lsq(x5, w5, x, w) if n != 5 else (1.0, 0.0)
             lines.append(f"gamma {g:6.4f} N {n} xi* {e:7.4f} bracket {lo:7.4f} {hi:7.4f} shift {sh:6.3f} "
-                         f"lsq {ls:6.3f} rms {rms:6.3f}")
+                         f"lsq {ls:6.3f} rms {np.sqrt(rms):6.3f}")
             if np.isfinite(e):
                 a.plot([e], [BOUND], "D", color=col, ms=7, mec="white", mew=1.0, zorder=4)
         a.axhline(BOUND, color=INK, lw=0.9, ls=(0, (1, 2)))
