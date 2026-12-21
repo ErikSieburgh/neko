@@ -5,7 +5,7 @@ $t=\sqrt2$, with the CDI compression normal taken from the transported $\psi$. N
 second geometry of our $(\varepsilon/H,\gamma)$ pilot map, a smooth shape against Zalesak's corners, and it advects
 across the element grid at 45°.
 
-**Status: one return at $N=5$, $E_r$ $4.7\times10^{-5}$ <!-- src: logs/gate/stageB/scores/dev/drop_e0p2449_g0p5.json#atT.E_r --> to $8.2\times10^{-5}$<!-- src: logs/gate/stageB/scores/dev/drop_e0p2449_g0p125.json#atT.E_r -->; at $H=1/50$, $\varepsilon=H/N$ our $E_r$
+**Status: one return at $N=5$, $E_r$ $4.7\times10^{-5}$ <!-- src: logs/gate/inplane/scores/drop_e0p2449_g0p5.json#atT.E_r --> to $8.2\times10^{-5}$<!-- src: logs/gate/inplane/scores/drop_e0p2449_g0p125.json#atT.E_r -->; at $H=1/50$, $\varepsilon=H/N$ our $E_r$
 is 26 <!-- src: =b/a; a=advecting_drop/logs/saini_cmp/scores.json#drop_h50_n3_g0p125.E_r; b=advecting_drop/logs/saini/scores.json#dr50n3.E_r --> to 92 <!-- src: =b/a; a=advecting_drop/logs/saini_cmp/scores.json#drop_h50_n5_g0p5.E_r; b=advecting_drop/logs/saini/scores.json#dr50n5.E_r --> times below Saini's code.** Uniform advection is an isometry, so this case cannot show whether $\psi$
 needs maintaining.
 
@@ -31,18 +31,21 @@ needs maintaining.
 ## 3. Results
 
 At $T$, against the exact drop; worst violation over every frame (`../METHOD.md` §9).
+"develop" is this branch. "v1.1.0" is the code before the in-plane compression normal (`../METHOD.md` §2), on Neko
+v1.1.0. The in-plane normal changes $E_r$ and $E_s$ here by less than $10^{-12}$ relative: this case's $\phi$ and $\psi$
+do not vary across the $z$-layers (layer-to-layer spread about $10^{-10}$), so $n_z$ was round-off.
 
 <!-- results: labels=2 -->
 | `.case` | metric | develop | v1.1.0 |
 |---|---|---|---|
-| `drop_e0p2449_g0p125` | $E_r$ | 8.20e-5 <!-- src: logs/gate/stageB/scores/dev/drop_e0p2449_g0p125.json#atT.E_r --> | 8.20e-5 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p125.json#atT.E_r --> |
-| | $E_s$ | 1.36e-4 <!-- src: logs/gate/stageB/scores/dev/drop_e0p2449_g0p125.json#atT.E_s --> | 1.36e-4 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p125.json#atT.E_s --> |
-| | $\lvert E_v\rvert$ | 2.24e-12 <!-- src: logs/gate/stageB/scores/dev/drop_e0p2449_g0p125.json#atT.E_v!abs --> | 2.24e-12 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p125.json#atT.E_v!abs --> |
-| | worst violation | 3.57e-6 <!-- src: logs/gate/stageB/scores/dev/drop_e0p2449_g0p125.json#worst --> | 3.57e-6 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p125.json#worst --> |
-| `drop_e0p2449_g0p5` | $E_r$ | 4.73e-5 <!-- src: logs/gate/stageB/scores/dev/drop_e0p2449_g0p5.json#atT.E_r --> | 4.73e-5 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p5.json#atT.E_r --> |
-| | $E_s$ | 2.72e-4 <!-- src: logs/gate/stageB/scores/dev/drop_e0p2449_g0p5.json#atT.E_s --> | 2.72e-4 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p5.json#atT.E_s --> |
-| | $\lvert E_v\rvert$ | 2.26e-12 <!-- src: logs/gate/stageB/scores/dev/drop_e0p2449_g0p5.json#atT.E_v!abs --> | 2.26e-12 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p5.json#atT.E_v!abs --> |
-| | worst violation | 0 <!-- src: logs/gate/stageB/scores/dev/drop_e0p2449_g0p5.json#worst --> | 0 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p5.json#worst --> |
+| `drop_e0p2449_g0p125` | $E_r$ | 8.20e-5 <!-- src: logs/gate/inplane/scores/drop_e0p2449_g0p125.json#atT.E_r --> | 8.20e-5 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p125.json#atT.E_r --> |
+| | $E_s$ | 1.36e-4 <!-- src: logs/gate/inplane/scores/drop_e0p2449_g0p125.json#atT.E_s --> | 1.36e-4 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p125.json#atT.E_s --> |
+| | $\lvert E_v\rvert$ | 2.24e-12 <!-- src: logs/gate/inplane/scores/drop_e0p2449_g0p125.json#atT.E_v!abs --> | 2.24e-12 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p125.json#atT.E_v!abs --> |
+| | worst violation | 3.57e-6 <!-- src: logs/gate/inplane/scores/drop_e0p2449_g0p125.json#worst --> | 3.57e-6 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p125.json#worst --> |
+| `drop_e0p2449_g0p5` | $E_r$ | 4.73e-5 <!-- src: logs/gate/inplane/scores/drop_e0p2449_g0p5.json#atT.E_r --> | 4.73e-5 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p5.json#atT.E_r --> |
+| | $E_s$ | 2.72e-4 <!-- src: logs/gate/inplane/scores/drop_e0p2449_g0p5.json#atT.E_s --> | 2.72e-4 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p5.json#atT.E_s --> |
+| | $\lvert E_v\rvert$ | 2.26e-12 <!-- src: logs/gate/inplane/scores/drop_e0p2449_g0p5.json#atT.E_v!abs --> | 2.26e-12 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p5.json#atT.E_v!abs --> |
+| | worst violation | 0 <!-- src: logs/gate/inplane/scores/drop_e0p2449_g0p5.json#worst --> | 0 <!-- src: logs/gate/envelope/scores/v110/drop_e0p2449_g0p5.json#worst --> |
 
 - **The map gives the exact-distance start.** The old branch's pilots started from the exact periodic distance. The
   shipped cells reproduce them: $E_r$ ratio 1.00003 <!-- src: =a/b; a=logs/gate/envelope/scores/v110/drop_e0p2449_g0p125.json#atT.E_r; b=logs/gate/refs/drop_pilot_g0p1250.json#E_r -->

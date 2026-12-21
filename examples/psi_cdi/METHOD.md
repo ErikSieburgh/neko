@@ -32,7 +32,7 @@ maps them to the paper.
 
 $$\frac{\partial\phi}{\partial t}+\mathbf u\cdot\nabla\phi
 =\nabla\cdot(\varepsilon\Gamma\nabla\phi)+\Gamma\,\nabla\cdot\big(-\phi(1-\phi)\,\mathbf n\big),
-\qquad \mathbf n=\frac{\nabla\psi}{\max(|\nabla\psi|,\,10^{-6})}$$
+\qquad \mathbf n=\frac{\nabla\psi}{\max(|\nabla\psi|,\,10^{-6})},\ \text{in-plane components only}$$
 
 - **Compression** is a user source term (`compression_rhs`), explicit.
 - **Diffusion** $\varepsilon\Gamma$ is the scalar's conductivity (`cdi_material_properties`), implicit. It is
@@ -43,6 +43,16 @@ $$\frac{\partial\phi}{\partial t}+\mathbf u\cdot\nabla\phi
   multiplicity), then normalised. The floor $10^{-6}$ <!-- src: common/psi_cdi.f90#line:GRAD_FLOOR = --> is load-bearing: a flat $\psi$ has a round-off gradient
   ($1.8\times10^{-14}$ in U3<!-- src: common/psi_cdi.f90#line:round-off gradient of a flat field -->), and dividing by it gives a unit vector in a random direction, whose divergence is an
   exponential source on $\phi$. Do not lower it.
+- **The compression's normal is in-plane.** Every case is one element thick in $z$ (the slab also in $y$), and each
+  user file declares its in-plane directions (`ndir`, 2; the slab 1). `compression_rhs` keeps only those components of
+  $\mathbf n$, cut after the 3D normalisation (U9). With $n_z$ kept, Rider–Kothe left $[0,1]$ on the middle
+  $z$-layer late in the run at $H=1/32$ and diverged at $N=6$. The mechanism has three steps:
+  1. $\phi$'s loose solve leaves a $z$-dependent error, and the under-resolved tail amplifies it into layer-to-layer
+     differences.
+  2. Each reseed copies them into $\psi$. Nothing damps $\psi$ in $z$: its SVV is in-plane and its diffusion is $10^{-16}$.
+  3. $n_z$ then turns them into over- and undershoots of $\phi$ (`rider_kothe/README.md` §3).
+
+  The re-distancing keeps the 3D normal: zeroing $n_z$ in the compression alone was enough.
 - **No SVV on $\phi$.** SVV is a $\psi$-only knob. In the sibling repo, SVV on $\phi$ only delayed the $\phi$
   normal's growth, which lives in Legendre modes 0–2, where SVV cannot act.
 - **No re-initialization phase for $\phi$:** the compression lives inside $\phi$'s transport. The $\psi$ normal adds
@@ -218,6 +228,7 @@ Case values (meshes, $\Delta t$) are in each case README.
 | $\Delta t$ | advective CFL | the compression limit (§2) |
 | `svv_psi` | $N/2$, $c_0=0.1$, local $\lvert\mathbf u\rvert$, implicit | the same, explicit |
 | $\nu$'s length | $\mathbb H=2J_e^{1/d}$, local | the element edge, one value; equal on these uniform one-element-thick meshes |
+| compression normal | 2D (his meshes are 2D) | in-plane components of the 3D unit normal (`ndir`); the re-distancing's $\mathbf w$ stays 3D (§2) |
 | SVV directions | all, full $G$ | in-plane only (`ndir` 2; 1 on the slab); off-diagonal $G$ dropped. The fields are $z$-invariant; the build stops if $G_{12},G_{13},G_{23}\ne0$ |
 | mass matrix | "consistent" (p. 8) | the diagonal GLL mass $\mathbf B$, as Neko |
 | $\psi$ at $t=0$ | re-distancing from the reseed (Algorithm 1, line 2; "including at the initial step", p. 21) | the inverse tanh map (§3) |
@@ -239,7 +250,7 @@ the index.
 
 **Unit tests** (`tests/psi_cdi_tests.f90`, `tests/run_tests.sh unit`; all PASS at `8661457484f` on v1.1.0 and at
 `747749f3226` on develop, with the same values to the digits shown except U8 and the U1 symmetry defect, $1.1\times10^{-17}$
-<!-- src: logs/gate/tests_747749f3226.txt#line:S_vv symmetry defect --> on develop):
+<!-- src: logs/gate/tests_747749f3226.txt#line:S_vv symmetry defect --> on develop; all PASS again at `1f2cb0bd137`, which added U9):
 
 <!-- results: labels=2 -->
 | test | what is exact | measured |
@@ -252,6 +263,9 @@ the index.
 | U3 | zero field gives $\mathbf n=0$ | 0 <!-- src: logs/gate/tests_8661457484f.txt#line:zero field: n = 0 --> |
 | U3 | constant field: $\lvert\mathbf n\rvert$ under the floor | 1.8e-8 <!-- src: logs/gate/tests_8661457484f.txt#line:constant field --> |
 | U3 | linear field: $\mathbf n$ exact | 1.7e-14 <!-- src: logs/gate/tests_8661457484f.txt#line:linear field --> |
+| U9 | compression, $\psi=z$: no out-of-plane part (main's module fails by 1.6) | 3.1e-15 <!-- src: logs/gate/inplane/tests_1f2cb0bd137.txt#line:psi = z: no out-of-plane part --> |
+| U9 | compression, tilted $\psi$: in-plane part kept, scaled by $1/\lvert\nabla\psi\rvert$ | 2.9e-14 <!-- src: logs/gate/inplane/tests_1f2cb0bd137.txt#line:tilted psi: in-plane part kept --> |
+| U9 | compression, `ndir` 1, $\psi=y$: no $n_y$ (a cut of $n_z$ only fails by 0.21) | 1.2e-14 <!-- src: logs/gate/inplane/tests_1f2cb0bd137.txt#line:ndir = 1, psi = y --> |
 | U4 | `smoothed_sign` $=\tanh(\psi/2w_s)$ | 0 <!-- src: logs/gate/tests_8661457484f.txt#line:U4 smoothed_sign --> |
 | U5 | BDF2/EXT2 exact on $d\psi/d\tau=c$ | 7.8e-16 <!-- src: logs/gate/tests_8661457484f.txt#line:BDF2/EXT2 exact --> |
 | U5 | BDF2/EXT2 exact on $d\psi/d\tau=c+k\tau$ from exact history (an EXT1 mutant fails by 3.3e-3) | 2.2e-16 <!-- src: logs/gate/coverage_dev/run_tests_unit/run.log#line:d psi/d tau = c + k tau -->† |
@@ -285,10 +299,11 @@ develop's to the digits shown, which bridges the two:
   error is about $e^{-0.2/\varepsilon}=2\times10^{-9}$<!-- src: =exp(-0.2/e); e=tests/slab_v1_n8.case#case.cdi.epsilon -->. **It stays a FAIL.**
 - **V2** (`tests/slab_v2_*.case`, $u=1$, one period): the exact solution is the translated tanh; $E_r$ falls with
   $N$.
-- **V3** (mass, `logs/gate/V3.md` by `v3.py`): $\lvert E_v\rvert$ at $T$ within 10× $\phi$'s solver tolerance. 18 of 19
-  runs pass. **`slab_e0p10_g1` fails:** $\lvert E_v\rvert=2.26\times10^{-9}$ <!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#atT.E_v!abs --> against 10× its tolerance $10^{-10}$<!-- src: advecting_slab_1d/slab_e0p10_g1.case#case.scalars.0.solver.absolute_tolerance -->. It
-  was $-1.4\times10^{-9}$ <!-- src: logs/gate/REVIEW.md#line:slab_e0p10_g1 E_v: -1.4e-9 !pick=-2 --> at $\delta=10^{-100}$ too, so the map's plateau is not the cause; the old run from the exact
-  distance had $1.9\times10^{-11}$<!-- src: logs/gate/refs/slab_e0p10_g1.json#E_v -->. Not diagnosed. $\lvert E_v\rvert$ is also in every case README.
+- **V3** (mass, `logs/gate/V3.md` by `v3.py`, on `747749f3226`): $\lvert E_v\rvert$ at $T$ within 10× $\phi$'s solver
+  tolerance. 18 of 19 runs passed. **`slab_e0p10_g1` failed** with $\lvert E_v\rvert=2.26\times10^{-9}$ <!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#atT.E_v!abs --> against 10× its
+  tolerance $10^{-10}$<!-- src: advecting_slab_1d/slab_e0p10_g1.case#case.scalars.0.solver.absolute_tolerance -->. With the in-plane normal (no $n_y$, $n_z$ on the slab) it is $6.8\times10^{-12}$<!-- src: logs/gate/inplane/scores/slab_e0p10_g1.json#atT.E_v!abs -->, a pass;
+  why those round-off-sized components cost mass is not diagnosed. V3 has not been rerun as a whole on
+  `1f2cb0bd137`. $\lvert E_v\rvert$ is also in every case README.
 
 **Regression against the old branch** (`eriksie/psi-transport/clean-setup`):
 - **Stage A, bit for bit on v1.1.0:** every shipped `.case` against the old user file run with the same values
@@ -312,13 +327,18 @@ develop's to the digits shown, which bridges the two:
   `rk_h32_g0p5`'s $E_s$ (band $1.3\times10^{-3}$<!-- src: logs/gate/stageB/RESULT.md#line:| rk_h32_g0p5 | E_s !pick=3 -->).
 - **After the CG stop** (`e7a7ff2d02b`): `rk_h32_g0p5` (16 events) and the circles ×4 are byte-identical to their
   stage B output (`logs/gate/review/bitcheck_e7a7ff2.log`).
+- **The in-plane normal** (`1f2cb0bd137`, `logs/gate/inplane/`) against stage B, same `.case` and mesh:
+  - The circles ×4 are byte-identical in every frame: they have no $\phi$ equation.
+  - The slab, Zalesak and the drop move $E_r$ by at most $3\times10^{-6}$ relative and $E_s$ not at all.
+  - $\lvert E_v\rvert$ moves at round-off, except on `slab_e0p10_g1` (V3 above).
+  - Rider–Kothe changes where the $z$-mode grew (`rider_kothe/README.md` §3).
 
-**Coverage** (`gcovr`, `-O0 --coverage`, develop's CPU build of the export `1b38d29a0a9`, `logs/gate/coverage_dev/`:
+**Coverage** (`gcovr`, `-O0 --coverage`, develop's CPU build of the export `1f2cb0bd137`, `logs/gate/inplane/coverage/`:
 circles $H=1/5$, $N=7$ to $\tau=0.5$, the three slabs, Zalesak ×2 and the drop ×2 for 300 steps, RK $H=1/32$ to
 $t=1.1$ with two events, the unit and line tests, all with rc 0, and the eleven guards, each stopping with its own
-message): 604<!-- src: logs/gate/coverage_dev/module_uncovered.txt#line:common/psi_cdi.f90 !pick=1 --> of 606<!-- src: logs/gate/coverage_dev/module_uncovered.txt#line:common/psi_cdi.f90 !pick=0 --> module lines, 256<!-- src: logs/gate/coverage_dev/module_summary.txt#line:common/psi_cdi.f90 !pick=1 --> of
-310<!-- src: logs/gate/coverage_dev/module_summary.txt#line:common/psi_cdi.f90 !pick=0 --> branches. The two lines left are the SVV self-checks (constants, symmetry), which no
-input reaches; U1 tests the operator directly. Device branches are compiled out on the CPU build; the GPU stage A runs
+message): 606<!-- src: logs/gate/inplane/coverage/module_uncovered.txt#line:common/psi_cdi.f90 !pick=1 --> of 608<!-- src: logs/gate/inplane/coverage/module_uncovered.txt#line:common/psi_cdi.f90 !pick=0 --> module lines, 259<!-- src: logs/gate/inplane/coverage/module_summary.txt#line:common/psi_cdi.f90 !pick=1 --> of
+314<!-- src: logs/gate/inplane/coverage/module_summary.txt#line:common/psi_cdi.f90 !pick=0 --> branches. The two lines left are the SVV self-checks (constants, symmetry), which no
+input reaches; U1 tests the operator directly. The in-plane cut's `ndir` = 3 side is never taken: no case is 3D. Device branches are compiled out on the CPU build; the GPU stage A runs
 exercise them.
 
 **Debug build** (`-O0 -g -fcheck=all,no-bounds -ffpe-trap=invalid,zero,overflow -Wall`): circles, the three slabs,

@@ -4,8 +4,8 @@ A tanh slab carried by a uniform flow through a periodic 1D domain for twenty fl
 the $\psi$ normal. It is the cheap regression case for the module, and its user file also runs the verification
 cases V1 and V2 (`../METHOD.md` §8).
 
-**Status: $E_r$ $7\times10^{-6}$ <!-- src: logs/gate/stageB/scores/dev/slab_e0p15_g1.json#atT.E_r --> to
-$6\times10^{-5}$ <!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#atT.E_r --> after twenty flow-throughs;
+**Status: $E_r$ $7\times10^{-6}$ <!-- src: logs/gate/inplane/scores/slab_e0p15_g1.json#atT.E_r --> to
+$6\times10^{-5}$ <!-- src: logs/gate/inplane/scores/slab_e0p10_g1.json#atT.E_r --> after twenty flow-throughs;
 bounded to round-off at $\varepsilon/H=0.15$.** Uniform advection is an isometry, so this case cannot show whether
 $\psi$ needs maintaining.
 
@@ -37,24 +37,25 @@ $\psi$ needs maintaining.
 ## 3. Results
 
 At the frame nearest $T=20$, against the exact slab at that frame's time; worst violation over every frame
-(`../METHOD.md` §9). "v1.1.0" is this code on Neko v1.1.0; "develop" is this branch.
+(`../METHOD.md` §9). "develop" is this branch. "v1.1.0" is the code before the in-plane compression normal
+(`../METHOD.md` §2), on Neko v1.1.0. The in-plane normal moves no printed digit here except $\lvert E_v\rvert$.
 
 <!-- results: labels=2 -->
 | `.case` | metric | develop | v1.1.0 |
 |---|---|---|---|
-| `slab_e0p10_g1` | $E_r$ | 5.99e-5 <!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#atT.E_r --> | 5.99e-5 <!-- src: logs/gate/envelope/scores/v110/slab_e0p10_g1.json#atT.E_r --> |
-| | $\lvert E_v\rvert$ | 2.26e-9 <!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#atT.E_v!abs --> | 2.28e-9 <!-- src: logs/gate/envelope/scores/v110/slab_e0p10_g1.json#atT.E_v!abs --> |
-| | worst violation | 4.20e-13 <!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#worst --> | 1.19e-10 <!-- src: logs/gate/envelope/scores/v110/slab_e0p10_g1.json#worst --> |
-| `slab_e0p15_g1` | $E_r$ | 6.51e-6 <!-- src: logs/gate/stageB/scores/dev/slab_e0p15_g1.json#atT.E_r --> | 6.51e-6 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g1.json#atT.E_r --> |
-| | $\lvert E_v\rvert$ | 3.08e-12 <!-- src: logs/gate/stageB/scores/dev/slab_e0p15_g1.json#atT.E_v!abs --> | 1.95e-11 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g1.json#atT.E_v!abs --> |
-| | worst violation | 0 <!-- src: logs/gate/stageB/scores/dev/slab_e0p15_g1.json#worst --> | 0 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g1.json#worst --> |
-| `slab_e0p15_g0p25` | $E_r$ | 9.41e-6 <!-- src: logs/gate/stageB/scores/dev/slab_e0p15_g0p25.json#atT.E_r --> | 9.41e-6 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g0p25.json#atT.E_r --> |
-| | $\lvert E_v\rvert$ | 6.07e-12 <!-- src: logs/gate/stageB/scores/dev/slab_e0p15_g0p25.json#atT.E_v!abs --> | 1.01e-11 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g0p25.json#atT.E_v!abs --> |
-| | worst violation | 0 <!-- src: logs/gate/stageB/scores/dev/slab_e0p15_g0p25.json#worst --> | 0 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g0p25.json#worst --> |
+| `slab_e0p10_g1` | $E_r$ | 5.99e-5 <!-- src: logs/gate/inplane/scores/slab_e0p10_g1.json#atT.E_r --> | 5.99e-5 <!-- src: logs/gate/envelope/scores/v110/slab_e0p10_g1.json#atT.E_r --> |
+| | $\lvert E_v\rvert$ | 6.84e-12 <!-- src: logs/gate/inplane/scores/slab_e0p10_g1.json#atT.E_v!abs --> | 2.28e-9 <!-- src: logs/gate/envelope/scores/v110/slab_e0p10_g1.json#atT.E_v!abs --> |
+| | worst violation | 4.20e-13 <!-- src: logs/gate/inplane/scores/slab_e0p10_g1.json#worst --> | 1.19e-10 <!-- src: logs/gate/envelope/scores/v110/slab_e0p10_g1.json#worst --> |
+| `slab_e0p15_g1` | $E_r$ | 6.51e-6 <!-- src: logs/gate/inplane/scores/slab_e0p15_g1.json#atT.E_r --> | 6.51e-6 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g1.json#atT.E_r --> |
+| | $\lvert E_v\rvert$ | 7.05e-12 <!-- src: logs/gate/inplane/scores/slab_e0p15_g1.json#atT.E_v!abs --> | 1.95e-11 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g1.json#atT.E_v!abs --> |
+| | worst violation | 0 <!-- src: logs/gate/inplane/scores/slab_e0p15_g1.json#worst --> | 0 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g1.json#worst --> |
+| `slab_e0p15_g0p25` | $E_r$ | 9.41e-6 <!-- src: logs/gate/inplane/scores/slab_e0p15_g0p25.json#atT.E_r --> | 9.41e-6 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g0p25.json#atT.E_r --> |
+| | $\lvert E_v\rvert$ | 7.06e-12 <!-- src: logs/gate/inplane/scores/slab_e0p15_g0p25.json#atT.E_v!abs --> | 1.01e-11 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g0p25.json#atT.E_v!abs --> |
+| | worst violation | 0 <!-- src: logs/gate/inplane/scores/slab_e0p15_g0p25.json#worst --> | 0 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g0p25.json#worst --> |
 
 - **$\varepsilon/H=0.15$ is bounded to round-off** at $\gamma=1$ and 0.25. At 0.10, $\phi$ leaves $[0,1]$ by
   $1.2\times10^{-10}$ <!-- src: logs/gate/envelope/scores/v110/slab_e0p10_g1.json#worst --> on v1.1.0 and
-  $4.2\times10^{-13}$ <!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#worst --> on develop.
+  $4.2\times10^{-13}$ <!-- src: logs/gate/inplane/scores/slab_e0p10_g1.json#worst --> on develop.
 - **$E_s$ is not reported.** Both interfaces ($x=0.3$, 0.7) sit on element-boundary nodes, so $E_s$ counts
   round-off sign flips there: 0 <!-- src: logs/gate/envelope/scores/v110/slab_e0p10_g1.json#atT.E_s --> at
   $\varepsilon/H=0.10$, 0.0227 <!-- src: logs/gate/envelope/scores/v110/slab_e0p15_g1.json#atT.E_s --> at 0.15.
@@ -69,9 +70,9 @@ At the frame nearest $T=20$, against the exact slab at that frame's time; worst 
 ## 4. Limitations
 
 - **No strain**, and the normal carries only a sign: what this case picks out has to be checked on Rider–Kothe.
-- **Mass at $\varepsilon/H=0.10$ fails V3** (`../METHOD.md` §8): $\lvert E_v\rvert=2.26\times10^{-9}$<!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#atT.E_v!abs -->, above 10×
-  $\phi$'s tolerance; the old branch's run from the exact distance had $1.9\times10^{-11}$<!-- src: logs/gate/refs/slab_e0p10_g1.json#E_v -->. It was as large at
-  $\delta=10^{-100}$, so the map's plateau is not the cause. Not diagnosed.
+- **Mass at $\varepsilon/H=0.10$ took the out-of-plane normal.** With $n_y$ and $n_z$ in the compression,
+  $\lvert E_v\rvert$ was $2.26\times10^{-9}$<!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#atT.E_v!abs -->, above 10× $\phi$'s tolerance (V3, `../METHOD.md` §8); without them it is
+  $6.8\times10^{-12}$<!-- src: logs/gate/inplane/scores/slab_e0p10_g1.json#atT.E_v!abs -->. Why those round-off-sized components cost mass is not diagnosed.
 - **Re-distancing from the reseed fails here at $N=10$**, which is why $\psi$ at $t=0$ comes from the inverse map
   in every case (`../NEXT_SESSION.md`).
 

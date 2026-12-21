@@ -3,7 +3,7 @@
 The slotted disk in solid-body rotation for one turn, with the CDI compression normal taken from the transported
 $\psi$. Saini's §4.3 geometry and flow; the cells are two of our $(\varepsilon/H,\gamma)$ pilot map's.
 
-**Status: one turn at $N=5$, $E_r$ $3.6\times10^{-3}$ <!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p125.json#atT.E_r --> and $5.3\times10^{-3}$<!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p5.json#atT.E_r -->, $\phi$ within $5.4\times10^{-11}$ <!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p5.json#worst --> of
+**Status: one turn at $N=5$, $E_r$ $3.6\times10^{-3}$ <!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p125.json#atT.E_r --> and $5.3\times10^{-3}$<!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p5.json#atT.E_r -->, $\phi$ within $5.4\times10^{-11}$ <!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p5.json#worst --> of
 $[0,1]$; at $H=1/50$, $\varepsilon=H/N$ our $E_r$ is 0.086 <!-- src: =a/b; a=zalesak_disk/logs/saini_cmp/scores.json#zalesak_h50_n5_g0p125.E_r; b=zalesak_disk/logs/saini/scores.json#zs50n5.E_r --> to 0.24 <!-- src: =a/b; a=zalesak_disk/logs/saini_cmp/scores.json#zalesak_h50_n3_g0p5.E_r; b=zalesak_disk/logs/saini/scores.json#zs50n3.E_r --> of Saini's code.** Rigid rotation is an isometry,
 so this case cannot show whether $\psi$ needs maintaining.
 
@@ -35,18 +35,21 @@ so this case cannot show whether $\psi$ needs maintaining.
 
 At the frame nearest $T=2$, against the exact shape at that frame's time; worst violation over every frame
 (`../METHOD.md` §9).
+"develop" is this branch. "v1.1.0" is the code before the in-plane compression normal (`../METHOD.md` §2), on Neko
+v1.1.0. The in-plane normal changes $E_r$ and $E_s$ here by less than $10^{-12}$ relative: this case's $\phi$ and $\psi$
+do not vary across the $z$-layers (layer-to-layer spread about $10^{-10}$), so $n_z$ was round-off.
 
 <!-- results: labels=2 -->
 | `.case` | metric | develop | v1.1.0 |
 |---|---|---|---|
-| `zalesak_e0p2449_g0p125` | $E_r$ | 3.55e-3 <!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p125.json#atT.E_r --> | 3.55e-3 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p125.json#atT.E_r --> |
-| | $E_s$ | 9.17e-5 <!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p125.json#atT.E_s --> | 9.17e-5 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p125.json#atT.E_s --> |
-| | $\lvert E_v\rvert$ | 6.21e-12 <!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p125.json#atT.E_v!abs --> | 6.21e-12 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p125.json#atT.E_v!abs --> |
-| | worst violation | 4.81e-11 <!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p125.json#worst --> | 4.81e-11 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p125.json#worst --> |
-| `zalesak_e0p2449_g0p5` | $E_r$ | 5.31e-3 <!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p5.json#atT.E_r --> | 5.31e-3 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p5.json#atT.E_r --> |
-| | $E_s$ | 4.29e-4 <!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p5.json#atT.E_s --> | 4.29e-4 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p5.json#atT.E_s --> |
-| | $\lvert E_v\rvert$ | 6.22e-12 <!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p5.json#atT.E_v!abs --> | 6.21e-12 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p5.json#atT.E_v!abs --> |
-| | worst violation | 5.42e-11 <!-- src: logs/gate/stageB/scores/dev/zalesak_e0p2449_g0p5.json#worst --> | 5.42e-11 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p5.json#worst --> |
+| `zalesak_e0p2449_g0p125` | $E_r$ | 3.55e-3 <!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p125.json#atT.E_r --> | 3.55e-3 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p125.json#atT.E_r --> |
+| | $E_s$ | 9.17e-5 <!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p125.json#atT.E_s --> | 9.17e-5 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p125.json#atT.E_s --> |
+| | $\lvert E_v\rvert$ | 6.21e-12 <!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p125.json#atT.E_v!abs --> | 6.21e-12 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p125.json#atT.E_v!abs --> |
+| | worst violation | 4.81e-11 <!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p125.json#worst --> | 4.81e-11 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p125.json#worst --> |
+| `zalesak_e0p2449_g0p5` | $E_r$ | 5.31e-3 <!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p5.json#atT.E_r --> | 5.31e-3 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p5.json#atT.E_r --> |
+| | $E_s$ | 4.29e-4 <!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p5.json#atT.E_s --> | 4.29e-4 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p5.json#atT.E_s --> |
+| | $\lvert E_v\rvert$ | 6.22e-12 <!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p5.json#atT.E_v!abs --> | 6.21e-12 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p5.json#atT.E_v!abs --> |
+| | worst violation | 5.42e-11 <!-- src: logs/gate/inplane/scores/zalesak_e0p2449_g0p5.json#worst --> | 5.42e-11 <!-- src: logs/gate/envelope/scores/v110/zalesak_e0p2449_g0p5.json#worst --> |
 
 **The same cells on the old branch** (the pilots: uniform $u_{\max}$ in `svv_psi`, $\psi_0$ the exact distance),
 rescored by `post/`:

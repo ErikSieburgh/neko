@@ -8,11 +8,11 @@ Records: `logs/gate/STATUS.md` (this branch); the old branch's are under
 ## 1. After the $\psi(0)$ offset $\delta=e^{-25}$
 
 The map is settled (`METHOD.md` §3). Left open by that work (`logs/t0_investigation/STAGE4.md`):
-- **Rider–Kothe $z$-spread** is higher than the old build's: 0.20 <!-- src: logs/gate/stageB/scores/dev/rk_h64_g0p5.json#atT.zspread --> against
-  0.13 <!-- src: logs/gate/refs/rk_h64_g0p5.json#zspread --> at $H=1/64$, $\gamma=0.5$; 0.055 <!-- src: logs/gate/stageB/scores/dev/rk_h128_g1.json#atT.zspread -->
-  against 0.034 <!-- src: logs/gate/refs/rk_h128_g1.json#zspread --> at $H=1/128$, $\gamma=1$. $\phi$'s solver tolerance
-  ($10^{-6}$ absolute, two Jacobi CG iterations) sets it; why the map raises it is not explained. Tightening the
-  tolerance changes committed `.case` files: ask the user.
+- **Rider–Kothe $z$-spread:** with the in-plane compression normal it is 0.013 <!-- src: logs/gate/inplane/scores/rk_h64_g0p5.json#atT.zspread --> at $H=1/64$,
+  $\gamma=0.5$, against 0.20 <!-- src: logs/gate/stageB/scores/dev/rk_h64_g0p5.json#atT.zspread --> before it and the old build's 0.13 <!-- src: logs/gate/refs/rk_h64_g0p5.json#zspread -->; at $H=1/32$ it is still
+  0.18 <!-- src: logs/gate/inplane/scores/rk_h32_g0p5.json#atT.zspread -->, now without leaving $[0,1]$. $\phi$'s solver tolerance ($10^{-6}$ absolute, two Jacobi CG
+  iterations) seeds it. $H=1/128$ is not rerun on the in-plane normal. Tightening the tolerance changes committed
+  `.case` files: ask the user.
 - **The reseed's far-field floor:** an event's $\psi$ levels off at about $\pm47\varepsilon$
   <!-- src: logs/t0_investigation/STAGE1.md#line:Measured: 34.73ε and 47.32ε !last --> at $H=1/128$, with
   $\nabla\psi=0$. The $\delta=10^{-100}$ map grew a $\phi<0$ pocket on it and diverged at $H=1/128$, $\gamma=1$. With
@@ -28,17 +28,12 @@ Why every case starts from the map. Building $\psi_0$ by the reseed and Eq. (44)
   pseudo-step 69<!-- src: logs/gate/STATUS.md#line:2.6e-2 by pseudo-step -->, then the interior flips sign at about step 73<!-- src: logs/gate/STATUS.md#line:2.6e-2 by pseudo-step -->, and the guard keeps the flipped nodes;
 - ruled out, one change each: the step size, the normal's $y$/$z$ parts, an off-node interface, a broader SVV;
 - the same slab at $N=5$, $H=0.05$ <!-- src: logs/gate/STATUS.md#line:the same slab at N = 5 on H = 0.05 --> (same node spacing) builds cleanly. The order is what matters.
-- **Untested:** whether the same growth is behind Rider–Kothe's loss of boundedness at $N=6$ (item 3).
 - Record: `logs/gate/STATUS.md`, "Diagnosis"; the instrumented copy was a session scratch file.
 
 ## 3. Rider–Kothe
 
-- **$\phi$ leaves what $\psi$ implies at $N=4$ and 6, and at $H=1/32$** (`rider_kothe/README.md` §3, against his code).
-  $N=6$ at $\gamma=0.5$ diverges at $H=1/32$ and 1/64; $\beta=32/\pi$ leaves $[0,1]$ by 1.3 <!-- src: rider_kothe/logs/saini_cmp/scores.json#rk_h64_n6_b10.worst --> to 2.2<!-- src: rider_kothe/logs/saini_cmp/scores.json#rk_h32_n6_b10.worst -->; $H=1/32$, $N=4$
-  reaches 0.55 <!-- src: rider_kothe/logs/saini_cmp/scores.json#rk_h32_n4_g0p5.worst --> on the retracting tail. At the bad nodes $\phi$ is far from what $\psi$ implies. At $H=1/128$ every $N$
-  stays within $6.4\times10^{-3}$<!-- src: rider_kothe/logs/saini_cmp/scores.json#rk_h128_n6_b10.worst -->. Not diagnosed. On the old branch no single change fixed $N=6$: EXT3, $\gamma=1$, half
-  the $\Delta t$, the Eq. (44) SVV at $N/6$. Not yet looked at: the compression with a sixth-order normal; the first
-  event; $\phi$'s solver tolerance ($10^{-6}$ here, §1).
+- **$H=1/128$ on the in-plane normal:** its four $N=5$ rows and four $N=4$, 6 cells still run the code before it
+  (`rider_kothe/README.md` §3). About 10 h of GPU for the rows; they were bounded before it.
 - **The $E_s$ rate gap** from $H=1/64$ to 1/128, rechecked on develop (`rider_kothe/README.md` §3): at fixed
   $\gamma=0.5$ ours falls 3.5×<!-- src: =a/b; a=logs/gate/stageB/scores/dev/rk_h64_g0p5.json#atT.E_s; b=logs/gate/stageB/scores/dev/rk_h128_g0p5.json#atT.E_s -->, his 7.4×<!-- src: =a/b; a=logs/gate/validation/validation.json#rk.cv64n5.his.E_s; b=logs/gate/validation/validation.json#rk.cv128n5.his.E_s -->; at $\beta\approx10$ ours falls 6.7×<!-- src: =a/b; a=logs/gate/stageB/scores/dev/rk_h64_g0p1.json#atT.E_s; b=logs/gate/stageB/scores/dev/rk_h128_g0p05.json#atT.E_s -->. Whether $\beta\approx10$ should replace
   $\gamma=0.5$ as the shipped rule is the user's call.
@@ -61,9 +56,9 @@ Why every case starts from the map. Building $\psi_0$ by the reseed and Eq. (44)
   (`git show e5275e4898d:REDISTANCING.md`, §5.7).
 - **V1 fails its preregistered bar** (`METHOD.md` §8): about 5.5× <!-- src: =(a/b)**0.25; a=logs/gate/v1_ext_8661457484f.txt#line:N=8 !last; b=logs/gate/v1_ext_8661457484f.txt#line:N=16 !last --> per step of 2 in $N$, not 10×. The reference is not
   the limit. Why the rate is slower than predicted is open.
-- **V3 fails on `slab_e0p10_g1`** (`METHOD.md` §8): $\lvert E_v\rvert=2.26\times10^{-9}$<!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#atT.E_v!abs -->, above 10× $\phi$'s tolerance,
-  and over 100× the old exact-distance run's $1.9\times10^{-11}$<!-- src: logs/gate/refs/slab_e0p10_g1.json#E_v -->. Not the map's plateau: it was as large at
-  $\delta=10^{-100}$. The other two slabs pass.
+- **Why the slab's out-of-plane normal cost mass** (`METHOD.md` §8, V3): with $n_y$, $n_z$ in the compression
+  `slab_e0p10_g1` had $\lvert E_v\rvert=2.26\times10^{-9}$<!-- src: logs/gate/stageB/scores/dev/slab_e0p10_g1.json#atT.E_v!abs -->; without them $6.8\times10^{-12}$<!-- src: logs/gate/inplane/scores/slab_e0p10_g1.json#atT.E_v!abs -->. The divergence form
+  should conserve either way. V3 is not yet rerun as a whole on the in-plane code.
 
 ## 5. The $(\varepsilon/H,\gamma)$ map on Arrhenius
 
