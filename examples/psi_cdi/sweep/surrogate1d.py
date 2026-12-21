@@ -4,6 +4,9 @@ usage (N from --N, default 5): surrogate1d.py check                 mass, dt and
        surrogate1d.py mmatrix               the M-matrix (Z-sign) test of the linearised operator, N = 1 and N = 5
        surrogate1d.py map [-j J]            the 7x7 surrogate map -> surrogate_map_N<N>.npz, .txt (next to this file,
                                             where gen_sweep.py reads it); mmatrix writes ./mmatrix.txt
+       surrogate1d.py curve [-j J]          worst against xi = N eps/H, x1.05 apart in [0.4, 3.6], at gamma/u_max 1/8
+                                            and 1, and the bounded edge xi* (worst <= 1e-6 from there up)
+                                            -> surrogate_curve_N<N>.npz, .txt (the fold test's anchor, README)
 
 The scheme is the one `common/psi_cdi.f90` hands Neko's scalar solver, in 1D:
   - GLL spectral elements, order N, K elements of size H on a periodic [0, 1]; the global mass B is diagonal.
@@ -204,6 +207,29 @@ def main():
         txt = "\n".join(lines)
         print(txt)
         open(os.path.join(HERE, f"surrogate_map_N{N_}.txt"), "w").write(txt + "\n")
+    elif cmd == "curve":
+        from multiprocessing import Pool
+        J = int(sys.argv[sys.argv.index("-j") + 1]) if "-j" in sys.argv else 8
+        dt = map_dt()
+        xi = np.round(0.4 * 1.05 ** np.arange(46), 4)            # 0.4 .. 3.6
+        gc = np.array([0.125, 1.0])
+        with Pool(J) as p:
+            res = p.map(cell, [(x / N_, g, dt) for x in xi for g in gc])
+        W = np.array([r["worst"] for r in res]).reshape(len(xi), len(gc))
+        star = []
+        for j in range(len(gc)):
+            bad = np.where(~(W[:, j] <= 1e-6))[0]
+            star.append(xi[bad[-1] + 1] if bad.size and bad[-1] + 1 < len(xi) else (xi[0] if not bad.size else np.nan))
+        np.savez(os.path.join(HERE, f"surrogate_curve_N{N_}.npz"), N=N_, xi=xi, gamma=gc, worst=W, xi_star=star, dt=dt)
+        lines = [f"# surrogate1d.py curve: N={N_}, H=1/{K_}, T=1, dt={dt:.4e}; rows xi = N eps/H, cols gamma/u_max",
+                 f"h_min/H {Mesh(N_, K_).hmin * K_:.6f}",
+                 "# gamma: " + " ".join(f"{g:8.4f}" for g in gc)]
+        lines += [f"xi* gamma {g:6.4f} {s:6.4f}" for g, s in zip(gc, star)]
+        lines.append("## worst")
+        lines += [f"xi {x:6.4f} " + " ".join(f"{v:8.1e}" for v in W[i]) for i, x in enumerate(xi)]
+        txt = "\n".join(lines)
+        print(txt)
+        open(os.path.join(HERE, f"surrogate_curve_N{N_}.txt"), "w").write(txt + "\n")
 
 
 if __name__ == "__main__":
