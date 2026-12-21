@@ -1,6 +1,12 @@
-"""heatmap.py: the (eps/H, gamma/u_max) heatmaps of a Neko sweep, in post/style.py.
+"""heatmap.py: the (xi, gamma/u_max) heatmaps of a Neko sweep, in post/style.py; xi = N eps/H.
 
-usage: heatmap.py sweep <results.csv> <tag> [case] [--label TEXT] -> <csv dir>/figs/<tag>_<case>_{bounded,shape,more}.*
+usage: heatmap.py sweep <results.csv> <tag> [case] [--label TEXT] [--axis xi|eps]
+                                                   -> <csv dir>/figs/<tag>_<case>_{bounded,shape,more}.*
+       heatmap.py edge <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_<case>_edge.*
+
+--axis: the vertical axis, xi (default) or eps/H (the pilots' committed figures).
+edge: one map per case of the bounded edge of every csv (one N each) on the shared (xi, gamma/u_max) plane: per
+      gamma column, the smallest xi bounded at every xi above it (worst <= 1e-6), drawn as a step line per N.
 
 Every map prints its value in each cell; files are .png, .pdf and .svg.
 Per case in the csv (or only [case]: zalesak | drop), repeat cells (rep = 1) left out:
@@ -46,6 +52,7 @@ BOUND = 1e-6                            # bounded: worst overshoot <= 1e-6
 DIV_WORST = 0.5                         # a run that stopped early with worst above this blew up
 EV_ROUNDOFF = 1e-9                      # |E_v| below this everywhere: round-off, not coloured
 MIR = dict(color=INK, ls=(0, (5, 3)), lw=1.4)
+AXIS = {"xi": ("xi", "$\\xi=N\\varepsilon/H$"), "eps": ("xi_h", "$\\varepsilon/H$")}
 
 
 def edges(v):
@@ -61,7 +68,7 @@ def short(v):
     return f"{m}e{int(e)}"
 
 
-def axes(ax, x, y, title, ylabel=True):
+def axes(ax, x, y, title, ylabel="$\\xi=N\\varepsilon/H$"):
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xticks(x, [f"{v:.3g}" for v in x])
@@ -71,7 +78,7 @@ def axes(ax, x, y, title, ylabel=True):
     ax.set_ylim(edges(y)[0], edges(y)[-1])
     ax.set_xlabel("$\\gamma/u_{\\max}$")
     if ylabel:
-        ax.set_ylabel("$\\varepsilon/H$")
+        ax.set_ylabel(ylabel)
     ax.set_title(title, fontsize=13, loc="left")
     ax.tick_params(length=0)
     for s in ax.spines.values():
@@ -142,14 +149,15 @@ def num(r, k):
     return float(v) if v not in ("", "nan", None) else np.nan
 
 
-def sweep_case(rows, case, tag, label, out):
+def sweep_case(rows, case, tag, label, out, axis="xi"):
     n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
+    key, ylab = AXIS[axis]
     x = np.array(sorted({float(r["gamma"]) for r in rows}))
-    y = np.array(sorted({float(r["xi_h"]) for r in rows}))
+    y = np.array(sorted({float(r[key]) for r in rows}))
     W, Er, Es, Ev, D = (np.full((len(y), len(x)), np.nan) for _ in range(5))
     fail = {}
     for r in rows:
-        ij = (list(y).index(float(r["xi_h"])), list(x).index(float(r["gamma"])))
+        ij = (list(y).index(float(r[key])), list(x).index(float(r["gamma"])))
         w = num(r, "worst")
         if r.get("status", "ok") != "ok":
             div = r["status"] == "diverged" or w > DIV_WORST            # inf > DIV_WORST; nan (no log) is not
@@ -163,9 +171,9 @@ def sweep_case(rows, case, tag, label, out):
     fig, ax = plt.subplots(figsize=(8.6, 6.6))
     bound_map(fig, ax, x, y, W, fail)
     g = np.geomspace(edges(x)[0], edges(x)[-1], 200)
-    ax.plot(g, (1 / g + 1) / (2 * n), **MIR)
+    ax.plot(g, (1 / g + 1) / (2 * (n if axis == "eps" else 1)), **MIR)
     h, l = [Line2D([], [], **MIR)], ["Mirjalili et al. (2020), central FD at $\\Delta x=H/N$"]
-    axes(ax, x, y, f"{head}: worst overshoot")
+    axes(ax, x, y, f"{head}: worst overshoot", ylab)
     ax.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False, fontsize=10)
     fig.tight_layout()
     save(fig, f"{stem}_bounded", out)
@@ -173,7 +181,7 @@ def sweep_case(rows, case, tag, label, out):
     fig, ax = plt.subplots(figsize=(7.6, 6.6))
     error_map(ax, x, y, Es, fail)
     unbounded_marks(ax, x, y, W)
-    axes(ax, x, y, f"{head}: shape error $E_s$")
+    axes(ax, x, y, f"{head}: shape error $E_s$", ylab)
     ax.legend(*unb, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False, fontsize=10)
     fig.tight_layout()
     save(fig, f"{stem}_shape", out)
@@ -183,21 +191,73 @@ def sweep_case(rows, case, tag, label, out):
     for k, (Z, t) in enumerate([(Er, "$E_r$"), (Ev, "$|E_v|$"), (D, "$d_{\\mathrm{mean}}/H$")]):
         error_map(axs[k], x, y, Z, fail, neutral=k == 1 and fin.size and fin.max() < EV_ROUNDOFF)
         unbounded_marks(axs[k], x, y, W)
-        axes(axs[k], x, y, t, ylabel=k == 0)
+        axes(axs[k], x, y, t, ylabel=ylab if k == 0 else None)
     fig.suptitle(head, fontsize=14, x=0.01, y=0.97, ha="left")
     fig.legend(*unb, loc="lower center", frameon=False, fontsize=10)
     fig.subplots_adjust(top=0.85, bottom=0.2, left=0.05, right=0.99)
     save(fig, f"{stem}_more", out)
 
 
-def sweep(fn, tag, case=None, label=None):
+def sweep(fn, tag, case=None, label=None, axis="xi"):
     rows = [r for r in csv.DictReader(open(fn)) if r.get("rep", "0") in ("0", "")]
     cases = sorted({r["case"] for r in rows}) if case is None else [case]
     if not rows or not all(any(r["case"] == c for r in rows) for c in cases):
         sys.exit(f"{fn}: no rows for {cases}")
     for c in cases:
         sweep_case([r for r in rows if r["case"] == c], c, tag, label,
-                   os.path.join(os.path.dirname(os.path.abspath(fn)), "figs"))
+                   os.path.join(os.path.dirname(os.path.abspath(fn)), "figs"), axis)
+
+
+def bounded_edge(rows):
+    """Per gamma, the smallest xi such that every completed cell at xi and above is bounded (nan: none)."""
+    out = {}
+    for g in sorted({float(r["gamma"]) for r in rows}):
+        col = sorted((float(r["xi"]), r) for r in rows if float(r["gamma"]) == g)
+        edge = np.nan
+        for xi, r in reversed(col):
+            if r.get("status", "ok") != "ok" or not num(r, "worst") <= BOUND:
+                break
+            edge = xi
+        out[g] = edge
+    return out
+
+
+def edge(out, tag, fns):
+    sets = []
+    for fn in fns:
+        rows = [r for r in csv.DictReader(open(fn)) if r.get("rep", "0") in ("0", "")]
+        n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
+        sets.append((n, rows))
+    sets.sort(key=lambda t: t[0])
+    for case in sorted({r["case"] for _, rows in sets for r in rows}):
+        allr = [r for _, rows in sets for r in rows if r["case"] == case]
+        x = np.array(sorted({float(r["gamma"]) for r in allr}))
+        y = np.array(sorted({float(r["xi"]) for r in allr}))
+        ex, ey = edges(x), edges(y)
+        fig, ax = plt.subplots(figsize=(8.0, 6.2))
+        h, l = [], []
+        for k, (n, rows) in enumerate(sets):
+            e = bounded_edge([r for r in rows if r["case"] == case])
+            # step line on the cell edges below each column's lowest bounded xi
+            xs, ys = [], []
+            for j, g in enumerate(x):
+                v = e.get(g, np.nan)
+                yv = ey[list(y).index(v)] if np.isfinite(v) else ey[-1]
+                xs += [ex[j], ex[j + 1]]
+                ys += [yv, yv]
+            col = PALETTE[f"phase{k + 1}"]
+            ax.plot(xs, ys, color=col, lw=2.2)
+            h.append(Line2D([], [], color=col, lw=2.2))
+            l.append(f"$N={n}$")
+        g = np.geomspace(ex[0], ex[-1], 200)
+        ax.plot(g, (1 / g + 1) / 2, **MIR)
+        h.append(Line2D([], [], **MIR))
+        l.append("Mirjalili et al. (2020), central FD at $\\Delta x=H/N$")
+        axes(ax, x, y, f"{CASE.get(case, case)}: bounded above each line (worst $\\leq 10^{{-6}}$)")
+        ax.grid(True, color=PALETTE["guide"], lw=0.6)
+        ax.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False, fontsize=10, ncol=len(h))
+        fig.tight_layout()
+        save(fig, f"{tag}_{case}_edge", out)
 
 
 if __name__ == "__main__":
@@ -207,7 +267,14 @@ if __name__ == "__main__":
         k = args.index("--label")
         label = args[k + 1]
         del args[k:k + 2]
+    axis = "xi"
+    if "--axis" in args:
+        k = args.index("--axis")
+        axis = args[k + 1]
+        del args[k:k + 2]
     if args and args[0] == "sweep" and len(args) >= 3:
-        sweep(args[1], args[2], args[3] if len(args) > 3 else None, label)
+        sweep(args[1], args[2], args[3] if len(args) > 3 else None, label, axis)
+    elif args and args[0] == "edge" and len(args) >= 4:
+        edge(args[1], args[2], args[3:])
     else:
         sys.exit(__doc__)
