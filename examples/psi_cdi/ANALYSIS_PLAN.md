@@ -29,7 +29,7 @@ Order:
 
 ---
 
-## Item 0 — The full (ε/H, γ/u_max) parameter sweep (first task)
+## Item 0 — The full (ξ = Nε/H, γ/u_max) parameter sweep (first task)
 **Decided.** First task, before surface tension. It runs on Arrhenius from a clone of the sweep branch. N = 5 first, then 6 and 7. No local pilot rerun. The old branch's small sweep (pilots at N = 5, 6, 7) must be on the new branch with clean docs.
 
 ### Todos
@@ -48,7 +48,7 @@ A second H (constant γ against constant β) and a strained case are item 4's qu
 
 ### What exists (branch `eriksie/psi-transport/sweep`, 2 commits on `e2258c851b9`)
 - `47d6484f91a` `sweep/` tooling: `gen_sweep.py`, `run_sweep.sh`, `measure_sweep.py`, `heatmap.py`, `surrogate1d.py`, `measure.slurm`, `pilots/`, `surrogate_map_N{5,6,7}.txt`; `6fcbac1f801` `env/arrhenius-cuda.sh` (untested). README: `sweep/README.md` on that branch.
-- Grid (README "The grid"): Zalesak (T = 2) and the diagonal drop (T = √2); H = 1/50, 50×50×1; ε/H ∈ {0.1, 0.1348, 0.1817, 0.2449, 0.3302, 0.4451, 0.6}; γ/u_max ∈ {1/32 … 2} (7 values, ×2); 7 repeat cells per case at Δt × 0.99875; 112 cells per N. BDF3, dealias, `reinitialize` false, `svv_psi` c0 0.1, φ tolerance 1e-12. One Δt per N, compression number ≤ 0.0473 < `C_COMP_MAX` 0.05.
+- Grid (README "The grid"): Zalesak (T = 2) and the diagonal drop (T = √2); H = 1/50, 50×50×1; ξ = Nε/H ∈ {0.5, 0.674, 0.9085, 1.2245, 1.651, 2.2255, 3.0} at every N (ε/H 0.1–0.6 at N = 5; why: `sweep/README.md` § Why ξ); γ/u_max ∈ {1/32 … 2} (7 values, ×2); 7 repeat cells per case at Δt × 0.99875; 112 cells per N. BDF3, dealias, `reinitialize` false, `svv_psi` c0 0.1, φ tolerance 1e-12. One Δt per N, compression number ≤ 0.0473 < `C_COMP_MAX` 0.05.
 - Measures: $E_r,E_s,E_v$ (Eqs. 79–81, `post/norms.py`), worst overshoot, zspread, $d_{mean},d_{max}$ (in H), $d_{mean0}$ (the t = 0 floor). $E_s$ is quantised at even N (memory `even-n-es-node-count`): use $d_{mean}$ across N.
 - **Prediction already written:** `surrogate_map_N5.txt` (1D model): worst ≤ 1e-6 needs ε/H ≥ 0.2449 at γ/u_max ≥ 1/4, ε/H ≥ 0.3302 at γ ≥ 1/8, ε/H ≥ 0.4451 everywhere; ε/H = 0.1 is never bounded (worst 1.1e-2–7.9e-2).
 - Old 3×3 pilots (`pilots/pilot_N5.csv`): **ran with the exact ψ(0)** (old user file default `psi_init = exact`). They are obsolete as a reference for main. Against the surrogate, Zalesak N = 5: ε/H 0.1 unbounded as predicted (worst 0.031 at γ 1/8; γ 2 diverged at t = 0.31); ε/H 0.2449 more bounded than predicted (3.9e-9 vs 3.7e-5 at γ 1/8).

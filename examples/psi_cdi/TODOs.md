@@ -4,16 +4,17 @@ The ordered checklist for [`ANALYSIS_PLAN.md`](ANALYSIS_PLAN.md). Each line name
 
 Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 3090 equivalent, from the gate timers).
 
-## Phase 1: the (ε/H, γ/u_max) sweep (item 0)
+## Phase 1: the (ξ, γ/u_max) sweep (item 0)
 
 - [x] 0.1 **code**: rebase `eriksie/psi-transport/sweep` onto main; fix the base-case paths; score through main's `post/`.
 - [x] 0.2 **code**: write the old branch's pilots (N = 5, 6, 7) into `sweep/README.md`, marked as old code with the exact ψ(0).
 - [ ] The user pushes the sweep branch and clones it on Arrhenius.
 - [ ] 0.3 **run**, optional: two gate cells on Arrhenius, inside `logs/gate/envelope/BANDS.md` (~15 min).
-- [ ] 0.4 **run**: the N = 5 grid, 112 cells (≈ 14 GPU-h).
+- [x] 0.25 **code**: the ε axis is ξ = Nε/H, shared by every N; `heatmap.py edge`; `arrhenius.slurm`, 4 cells per task (`sweep/README.md` § Why ξ).
+- [ ] 0.4 **run**: the N = 5 grid, 112 cells (≈ 14 GPU-h); first `arrhenius.slurm --array=0` alone, to test the script.
 - [ ] 0.5 **desk**: heatmaps, results into the Zalesak and drop READMEs.
-- [ ] 0.6 **run**: N = 6 and 7 (≈ 30 + 67 GPU-h); compare across N by $d_{mean}$.
-- [ ] 0.7 **desk**: edge against the prediction, mass, z-variation.
+- [ ] 0.6 **run**: N = 6 and 7 on the same ξ grid (≈ 30 + 67 GPU-h); decide from the N = 5 timings whether N = 6 needs only a ξ-diagonal; compare across N by $d_{mean}$.
+- [ ] 0.7 **desk**: the edge map of all three N (`heatmap.py edge`) against the prediction, mass, z-variation.
 
 ## Phase 2: surface tension (items 5, 6)
 
