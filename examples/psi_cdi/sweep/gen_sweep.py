@@ -1,11 +1,13 @@
-"""gen_sweep.py: the (eps/H, gamma/u_max) sweep at one N for Zalesak's disk and the diagonal drop.
+"""gen_sweep.py: the (xi, gamma/u_max) sweep at one N for Zalesak's disk and the diagonal drop.
 
 usage: gen_sweep.py <grid> <out_root> --N N [--c0 C]     grid: pilot (3x3) | full (7x7 plus repeats)
-  eps/H: 7 log-spaced in [0.1, 0.6]; gamma/u_max: 7 in [1/32, 2], a factor 2 apart.
-  full adds repeat cells (rep = 1, tag suffix _r, dt x 0.99875): per gamma column the first eps/H row the 1D
-  surrogate at this N predicts bounded (7 per case); surrogate_map_N<N>.npz must exist (surrogate1d.py map).
+  xi = N eps/H = eps/(H/N), eps over the mean GLL spacing: 7 log-spaced in [0.5, 3], the same at every N, so
+  eps = xi H/N; gamma/u_max: 7 in [1/32, 2], a factor 2 apart. At N = 5 the grid is eps/H in [0.1, 0.6].
+  full adds repeat cells (rep = 1, tag suffix _r, dt x 0.99875): per gamma column the first xi row at or above
+  the smallest xi the 1D surrogate at this N predicts bounded (7 per case); surrogate_map_N<N>.npz must exist
+  (surrogate1d.py map; its rows are eps/H, read here as xi = N eps/H).
   writes <out_root>/<case>/<tag>/<tag>.case for case in {zalesak, drop}, and <out_root>/manifest.csv
-  (one row per cell: case, tag, eps/H, gamma, eps, dt, end time, steps, C_comp, c0, git hash, source hashes,
+  (one row per cell: case, tag, eps/H, xi, gamma, eps, dt, end time, steps, C_comp, c0, git hash, source hashes,
   base .case). run_sweep.sh builds one binary per case and records its hash in <out_root>/binaries.txt.
 
 Held fixed in every cell:
@@ -45,22 +47,23 @@ def nsteps_for(n5):
     return int(np.ceil(n5 * hmin_gll(5) / HMIN / 100) * 100)
 
 
-XI_H = np.round(np.geomspace(0.1, 0.6, 7), 4)
+XI = np.round(5 * np.round(np.geomspace(0.1, 0.6, 7), 4), 4)   # xi = N eps/H; at N = 5 the old eps/H grid exactly
 GAM = np.round(np.geomspace(0.03125, 2.0, 7), 5)
-PILOT = ([0, 3, 6], [2, 4, 6])           # indices into XI_H, GAM: the cells of pilots/pilot_N*.csv
+PILOT = ([0, 3, 6], [2, 4, 6])           # indices into XI, GAM (pilots/pilot_N*.csv ran eps/H 0.1, 0.2449, 0.6 at every N)
 REP_DT = 0.99875                           # repeat cells: dt x 0.99875 (T/dt kept an integer), the noise floor
 
 
 def repeat_cells():
-    """Per gamma column, the first eps/H row the 1D surrogate at this N predicts bounded (worst <= 1e-6): one cell
-    per column at the predicted edge."""
+    """Per gamma column, the first xi row at or above the smallest xi the 1D surrogate at this N predicts bounded
+    (worst <= 1e-6): one cell per column at the predicted edge."""
     S = np.load(os.path.join(HERE, f"surrogate_map_N{N}.npz"))
-    assert np.allclose(S["gamma"], GAM) and np.allclose(S["xi_h"], XI_H), "surrogate grid differs from the sweep grid"
+    assert np.allclose(S["gamma"], GAM), "surrogate gamma grid differs from the sweep grid"
+    xs = N * S["xi_h"]
     out = []
     for j in range(len(GAM)):
         ok = np.where(S["worst"][:, j] <= 1e-6)[0]
-        i = int(ok[0]) if ok.size else len(XI_H) - 1
-        out.append((i, j))
+        up = np.where(XI >= xs[ok[0]] * (1 - 1e-9))[0] if ok.size else []
+        out.append((int(up[0]) if len(up) else len(XI) - 1, j))
     return out
 
 
@@ -98,8 +101,9 @@ def main():
         for i, j, rep in cells:
             ns = nsteps if not rep else int(round(nsteps / REP_DT))
             dt = T / ns
-            xh, g = float(XI_H[i]), float(GAM[j])
-            tag = f"{name}_x{xh:.4f}_g{g:.5f}".replace(".", "p") + ("_r" if rep else "")
+            xi, g = float(XI[i]), float(GAM[j])
+            xh = round(xi / N, 10)                # eps/H; rounded so N = 5 gives the old eps/H bit for bit
+            tag = f"{name}_x{xi:.4f}_g{g:.5f}".replace(".", "p") + ("_r" if rep else "")
             d = os.path.join(root, name, tag)
             os.makedirs(d, exist_ok=True)
             cfg = copy.deepcopy(cfg0)
@@ -115,7 +119,7 @@ def main():
                 if s["name"] == "s":
                     s["solver"]["absolute_tolerance"] = 1e-12
             json.dump(cfg, open(os.path.join(d, tag + ".case"), "w"), indent=4)
-            rows.append(dict(case=name, tag=tag, N=N, rep=rep, xi_h=xh, xi=round(N * xh, 4), gamma=g, eps=xh * H, dt=dt,
+            rows.append(dict(case=name, tag=tag, N=N, rep=rep, xi_h=round(xh, 6), xi=xi, gamma=g, eps=xh * H, dt=dt,
                              T=T, steps=ns, C_comp_max=round(ccomp, 4), C_comp=round(g * umax * dt / HMIN, 4), c0=c0,
                              git=git + ("+dirty" if dirty else ""), src_sha=sha(f90), common_sha=sha(COMMON),
                              base=os.path.relpath(base, REPO)))
