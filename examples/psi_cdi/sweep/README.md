@@ -63,7 +63,7 @@ N-ratios, one grid of 112 cells is about 14 GPU-hours at N = 5, 30 at N = 6 and 
 
 ## Why ξ, and N as a sampled third axis
 
-- **ξ lines up the bounded edge across N.** In the 1D surrogate the smallest bounded row moves little with N on ξ;
+- **ξ lines up the bounded edge across N.** On the drop at N = 3, 5 and 7 it does to within ×1.07 (§ The fold test). In the 1D surrogate the smallest bounded row moves little with N on ξ;
   on ε/H it falls with N, and on $\varepsilon/h_{\mathrm{GLL,min}}$ it rises with N:
 
 | γ/u_max | smallest bounded ξ, N = 5 | N = 6 | N = 7 |
@@ -122,6 +122,35 @@ other key are the full grid's (§ The grid).
 **The reading.** Per γ, each N's curve of log worst against log ξ is shifted in log ξ onto N = 5's; the shift is
 $\xi^*(N)/\xi^*(5)$. The ladder step, ×1.2, is the resolution: a hypothesis is kept if the shift is within ×1.2 of its
 r(N) at both N and both γ.
+
+**The result.** All 36 cells reached T. ξ* is log-log interpolated between the two rungs that bracket it;
+`shift` is ξ*(N)/ξ*(5); `lsq` is the least-squares log-ξ shift of the whole curve onto N = 5's (`heatmap.py fold`):
+
+<!-- results: labels=2 -->
+| γ/u_max | N | ξ* | bracket | shift | lsq |
+|---|---|---|---|---|---|
+| 1/8 | 3 | 1.35 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 3!pick=2 --> | 1.25 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 3!pick=3 -->–1.51 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 3!pick=4 --> | 1.064 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 3!pick=5 --> | 1.073 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 3!pick=6 --> |
+| 1/8 | 5 | 1.27 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2 --> | 1.14 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=3 -->–1.36 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=4 --> | 1.000 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=5 --> | 1.000 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=6 --> |
+| 1/8 | 7 | 1.26 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 7!pick=2 --> | 1.18 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 7!pick=3 -->–1.41 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 7!pick=4 --> | 0.994 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 7!pick=5 --> | 1.008 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 7!pick=6 --> |
+| 1 | 3 | 0.771 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 3!pick=2 --> | 0.734 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 3!pick=3 -->–0.88 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 3!pick=4 --> | 0.951 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 3!pick=5 --> | 0.933 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 3!pick=6 --> |
+| 1 | 5 | 0.811 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2 --> | 0.797 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=3 -->–0.956 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=4 --> | 1.000 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=5 --> | 1.000 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=6 --> |
+| 1 | 7 | 0.862 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 7!pick=2 --> | 0.824 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 7!pick=3 -->–0.989 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 7!pick=4 --> | 1.064 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 7!pick=5 --> | 1.053 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 7!pick=6 --> |
+
+![worst against ξ, a curve per N](figs/drop_fold.png)
+
+- **The edge folds on ξ.** Every shift lies in 0.951 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 3!pick=5 -->–1.064 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 3!pick=5 -->, inside one ladder step (×1.2) of 1. The ε/H and
+  $\varepsilon/h_{\mathrm{GLL,min}}$ predictions miss by ×1.30<!-- src: =a/b; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 7!pick=5; b=logs/fold/figs/drop_fold.txt#line:hypothesis eps/hmin!last -->–1.77 <!-- src: =a/0.6; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 3!pick=5 --> at every (N, γ). Both are out.
+- **The whole curve folds too, not only its 1e-6 crossing.** `lsq` agrees with `shift` to within 0.02. At γ/u_max 1
+  the N = 3 curve is steeper than N = 5's (rms 0.59 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 3!pick=7 --> decades),
+  but its edge sits at the same ξ.
+- **The 2D edge is below the 1D surrogate's**, by ×0.85 <!-- src: =a/b; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last --> at γ/u_max 1/8 and ×0.93 <!-- src: =a/b; a=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2; b=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last --> at 1 (N = 5). The surrogate gets
+  the fold right and the level slightly conservative.
+- **Scope:** one case, the smooth drop, and boundedness only. Shape error still varies with N at fixed ξ (§ Why ξ).
+- **Cost on egidius (RTX 3090):** 32 <!-- src: logs/fold/N3/timing.txt#line:drop_x0p8713_g0p12500!last -->–37 <!-- src: logs/fold/N3/timing.txt#line:drop_x1p2675_g1p00000!last --> s per cell at N = 3, 230 <!-- src: logs/fold/N5/timing.txt#line:drop_x0p9467_g0p12500!last -->–255 <!-- src: logs/fold/N5/timing.txt#line:drop_x1p3773_g1p00000!last --> s at N = 5, 1011 <!-- src: logs/fold/N7/timing.txt#line:drop_x0p9793_g0p12500!last -->–1139 <!-- src: logs/fold/N7/timing.txt#line:drop_x1p4246_g1p00000!last --> s at N = 7.
+
+**Next.** Stage 2, if approved: Zalesak at γ/u_max 1/8, N = 3, 5, 7, six ξ each (18 cells, about 7 GPU-h). Its slot
+corners set its worst, so it tests the fold where the drop cannot. If Zalesak folds as well, the Arrhenius design can
+be sparser: the full (ξ, γ/u_max) maps at one N, plus ξ-diagonals at the other N.
 
 ## Measures
 
