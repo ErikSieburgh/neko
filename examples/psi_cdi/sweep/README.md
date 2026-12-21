@@ -9,7 +9,7 @@ disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell
 
 | file | what it does |
 |---|---|
-| `gen_sweep.py pilot\|full\|ladder <root> --N n [--c0 c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12, the drop only, § The fold test) |
+| `gen_sweep.py pilot\|full\|ladder <root> --N n [--c0 c] [--case c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test) |
 | `run_sweep.sh build <root>` | writes `<root>/box.nmsh` with genmeshbox, makeneko each case from `common/psi_cdi.f90` and its `.f90`, links `./neko` into every cell, writes `<root>/dirlist.txt` |
 | `run_sweep.sh cell <root> <k>` / `all <root>` | runs manifest row k (or every row, then `measure`) with `$LAUNCH` (default `mpirun --bind-to none -np 1`), then writes the cell's `output/MANIFEST` |
 | `run_sweep.sh measure <root>` / `maps <root>` | `measure_sweep.py <root>` (scores, then maps) / only the maps from `<root>/results.csv`; `$PYTHON` (default `python3`) runs both |
@@ -148,9 +148,29 @@ r(N) at both N and both γ.
 - **Scope:** one case, the smooth drop, and boundedness only. Shape error still varies with N at fixed ξ (§ Why ξ).
 - **Cost on egidius (RTX 3090):** 32 <!-- src: logs/fold/N3/timing.txt#line:drop_x0p8713_g0p12500!last -->–37 <!-- src: logs/fold/N3/timing.txt#line:drop_x1p2675_g1p00000!last --> s per cell at N = 3, 230 <!-- src: logs/fold/N5/timing.txt#line:drop_x0p9467_g0p12500!last -->–255 <!-- src: logs/fold/N5/timing.txt#line:drop_x1p3773_g1p00000!last --> s at N = 5, 1011 <!-- src: logs/fold/N7/timing.txt#line:drop_x0p9793_g0p12500!last -->–1139 <!-- src: logs/fold/N7/timing.txt#line:drop_x1p4246_g1p00000!last --> s at N = 7.
 
-**Next.** Stage 2, if approved: Zalesak at γ/u_max 1/8, N = 3, 5, 7, six ξ each (18 cells, about 7 GPU-h). Its slot
-corners set its worst, so it tests the fold where the drop cannot. If Zalesak folds as well, the Arrhenius design can
-be sparser: the full (ξ, γ/u_max) maps at one N, plus ξ-diagonals at the other N.
+### Stage 2: Zalesak
+
+Zalesak's disk at γ/u_max 1/8, N = 3, 5, 7, six ξ ×1.2 apart (`gen_sweep.py ladder --case zalesak`, 18 cells).
+It tests the fold under a nonuniform rotation and with slot corners. In the old-code pilots its worst at large ξ is a
+floor of 2–4e-7 that the slot corners set (§ The pilots), below the 1e-6 edge.
+
+**The predictions, written before the runs.** The 1D surrogate has no geometry, so the anchor ξ*(5) comes from the
+drop. Γ = γ u_max uses the domain-corner speed, so the interface sees γ/|u| ≥ (1/8) u_max/(0.4π) =
+0.221, at the disk's fastest point
+(r = 0.4 from the rotation centre). The drop's N = 5 edges, log-interpolated in γ to that value, give the anchor
+(`ZALESAK_XI5` in `gen_sweep.py`). It is a guess at the level only; the ladders span ×2.5 around it.
+
+<!-- results: labels=1 -->
+| N | ξ* if ξ | if ε/H | if $\varepsilon/h_{\mathrm{GLL,min}}$ | ladder |
+|---|---|---|---|---|
+| 3 | 1.12 <!-- src: =a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)); a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2 --> | 0.674 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*3/5; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2 --> | 1.59 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*3*c/(5*d); a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2; c=sweep/surrogate_curve_N3.txt#line:h_min/H!last; d=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> | 0.656 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*sqrt(3/5*3*c/(5*d))*1.2**-2.5; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2; c=sweep/surrogate_curve_N3.txt#line:h_min/H!last; d=sweep/surrogate_curve_N5.txt#line:h_min/H!last -->–1.63 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*sqrt(3/5*3*c/(5*d))*1.2**2.5; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2; c=sweep/surrogate_curve_N3.txt#line:h_min/H!last; d=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+| 5 | 1.12 <!-- src: =a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)); a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2 --> | 1.12 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*5/5; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2 --> | 1.12 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*5*c/(5*d); a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last; d=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> | 0.712 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*1*1.2**-2.5; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2 -->–1.77 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*1*1.2**2.5; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2 --> |
+| 7 | 1.12 <!-- src: =a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)); a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2 --> | 1.57 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*7/5; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2 --> | 0.859 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*7*c/(5*d); a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2; c=sweep/surrogate_curve_N7.txt#line:h_min/H!last; d=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> | 0.737 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*sqrt(7/5*7*c/(5*d))*1.2**-2.5; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2; c=sweep/surrogate_curve_N7.txt#line:h_min/H!last; d=sweep/surrogate_curve_N5.txt#line:h_min/H!last -->–1.83 <!-- src: =(a*(b/a)**(log(1/(0.4*sqrt(2)))/log(8)))*sqrt(7/5*7*c/(5*d))*1.2**2.5; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2; b=logs/fold/figs/drop_fold.txt#line:gamma 1.0000 N 5!pick=2; c=sweep/surrogate_curve_N7.txt#line:h_min/H!last; d=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+
+The same reading as the drop: a hypothesis is kept if the measured shift is within ×1.2 of its r(N).
+
+If Zalesak folds as well, the Arrhenius design can be sparser: the full (ξ, γ/u_max) maps at one N, plus
+ξ-diagonals at the other N.
 
 ## Measures
 
