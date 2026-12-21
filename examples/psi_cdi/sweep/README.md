@@ -9,7 +9,7 @@ disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell
 
 | file | what it does |
 |---|---|
-| `gen_sweep.py pilot\|full <root> --N n [--c0 c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112) |
+| `gen_sweep.py pilot\|full\|ladder <root> --N n [--c0 c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12, the drop only, § The fold test) |
 | `run_sweep.sh build <root>` | writes `<root>/box.nmsh` with genmeshbox, makeneko each case from `common/psi_cdi.f90` and its `.f90`, links `./neko` into every cell, writes `<root>/dirlist.txt` |
 | `run_sweep.sh cell <root> <k>` / `all <root>` | runs manifest row k (or every row, then `measure`) with `$LAUNCH` (default `mpirun --bind-to none -np 1`), then writes the cell's `output/MANIFEST` |
 | `run_sweep.sh measure <root>` / `maps <root>` | `measure_sweep.py <root>` (scores, then maps) / only the maps from `<root>/results.csv`; `$PYTHON` (default `python3`) runs both |
@@ -20,6 +20,7 @@ disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell
 | `heatmap.py sweep <csv> <tag> [case] [--label TEXT] [--axis xi\|eps]` | per case, next to the csv in `figs/`: `<tag>_<case>_bounded` (worst overshoot), `_shape` ($E_s$), `_more` ($E_r$, $\lvert E_v\rvert$, $d_{mean}/H$) |
 | `heatmap.py edge <dir> <tag> <csv>...` | per case, the bounded edge of every csv (one N each) as a step line on the shared (ξ, γ/u_max) plane |
 | `surrogate1d.py map --N n` | the 1D prediction → `surrogate_map_N<n>.{npz,txt}`; `gen_sweep.py full` places the repeat cells from it |
+| `surrogate1d.py curve --N n` | worst against ξ (×1.05 apart) at γ/u_max 1/8 and 1, and its edge ξ* → `surrogate_curve_N<n>.{npz,txt}`; `gen_sweep.py ladder` centres on the N = 5 edge |
 | `pilots/pilot_N{5,6,7}.csv`, `timing_N*.txt`, `manifest_N*.csv` | the 3×3 pilot cells of both cases, their timings and generator manifests, from the old branch (§ The pilots (old code)) |
 | `pilots/figs/` | the pilots' maps (§ The pilots (old code)) |
 
@@ -79,6 +80,47 @@ N-ratios, one grid of 112 cells is about 14 GPU-hours at N = 5, 30 at N = 6 and 
 - **N = 5, 6, 7 all run the full grid:** 112 cells each, 336 in all, about 14 + 30 + 67 GPU-h at RTX 3090 speed
   (§ The grid). N = 6's $E_s$ counts nodes (§ The pilots), so its map is read through $d_{mean}$. Whether a ξ-diagonal
   at N = 6 is enough is decided from the N = 5 timings on Arrhenius.
+
+## The fold test
+
+Which ε axis carries the bounded edge from one N to another: $\xi=N\varepsilon/H$, $\varepsilon/H$ or
+$\varepsilon/h_{\mathrm{GLL,min}}$. N = 5 to 7 alone spans ×1.4, about one grid row, so the test adds N = 3. Stage 1 is
+the drop; Zalesak waits for its verdict.
+
+**The edge.** ξ*(N) is the smallest ξ at which the worst overshoot is ≤ 1e-6, at a fixed γ/u_max. Each hypothesis
+predicts $\xi^*(N)=\xi^*(5)\,r(N)$:
+
+| fold on | r(N) | r(3) | r(7) |
+|---|---|---|---|
+| ξ | 1 | 1 | 1 |
+| ε/H | N/5 | 0.6 | 1.4 |
+| $\varepsilon/h_{\mathrm{GLL,min}}$ | $N h_{\min}(N)/(5h_{\min}(5))$ | 1.41 <!-- src: =3*a/(5*b); a=sweep/surrogate_curve_N3.txt#line:h_min/H!last; b=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> | 0.764 <!-- src: =7*a/(5*b); a=sweep/surrogate_curve_N7.txt#line:h_min/H!last; b=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+
+$h_{\min}/H$ is 0.2764 <!-- src: sweep/surrogate_curve_N3.txt#line:h_min/H!last -->,
+0.1175 <!-- src: sweep/surrogate_curve_N5.txt#line:h_min/H!last --> and 0.0641 <!-- src: sweep/surrogate_curve_N7.txt#line:h_min/H!last -->
+at N = 3, 5, 7.
+
+**The predictions, written before the runs.** The anchor ξ*(5) is the 1D surrogate's N = 5 edge
+(`surrogate1d.py curve`, ξ ×1.05 apart). The surrogate's own edge at N = 3 and 7 is a fourth prediction: it folds on ξ
+within 10 %.
+
+<!-- results: labels=2 -->
+| γ/u_max | N | ξ* if ξ | if ε/H | if $\varepsilon/h_{\mathrm{GLL,min}}$ | 1D surrogate | ladder |
+|---|---|---|---|---|---|---|
+| 1/8 | 3 | 1.49 <!-- src: =a; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last --> | 0.896 <!-- src: =a*3/5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last --> | 2.11 <!-- src: =a*3*b/(5*c); a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last; b=sweep/surrogate_curve_N3.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> | 1.65 <!-- src: sweep/surrogate_curve_N3.txt#line:xi* gamma 0.1250!last --> | 0.871 <!-- src: =a*sqrt(3/5*3*b/(5*c))*1.2**-2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last; b=sweep/surrogate_curve_N3.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last -->–2.17 <!-- src: =a*sqrt(3/5*3*b/(5*c))*1.2**2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last; b=sweep/surrogate_curve_N3.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+| 1/8 | 5 | 1.49 <!-- src: =a; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last --> | 1.49 <!-- src: =a*5/5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last --> | 1.49 <!-- src: =a*5*b/(5*c); a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last; b=sweep/surrogate_curve_N5.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> | 1.49 <!-- src: sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last --> | 0.947 <!-- src: =a*1.2**-2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last -->–2.36 <!-- src: =a*1.2**2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last --> |
+| 1/8 | 7 | 1.49 <!-- src: =a; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last --> | 2.09 <!-- src: =a*7/5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last --> | 1.14 <!-- src: =a*7*b/(5*c); a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last; b=sweep/surrogate_curve_N7.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> | 1.42 <!-- src: sweep/surrogate_curve_N7.txt#line:xi* gamma 0.1250!last --> | 0.979 <!-- src: =a*sqrt(7/5*7*b/(5*c))*1.2**-2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last; b=sweep/surrogate_curve_N7.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last -->–2.44 <!-- src: =a*sqrt(7/5*7*b/(5*c))*1.2**2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 0.1250!last; b=sweep/surrogate_curve_N7.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+| 1 | 3 | 0.873 <!-- src: =a; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last --> | 0.524 <!-- src: =a*3/5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last --> | 1.23 <!-- src: =a*3*b/(5*c); a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last; b=sweep/surrogate_curve_N3.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> | 0.832 <!-- src: sweep/surrogate_curve_N3.txt#line:xi* gamma 1.0000!last --> | 0.509 <!-- src: =a*sqrt(3/5*3*b/(5*c))*1.2**-2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last; b=sweep/surrogate_curve_N3.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last -->–1.27 <!-- src: =a*sqrt(3/5*3*b/(5*c))*1.2**2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last; b=sweep/surrogate_curve_N3.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+| 1 | 5 | 0.873 <!-- src: =a; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last --> | 0.873 <!-- src: =a*5/5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last --> | 0.873 <!-- src: =a*5*b/(5*c); a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last; b=sweep/surrogate_curve_N5.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> | 0.873 <!-- src: sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last --> | 0.553 <!-- src: =a*1.2**-2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last -->–1.38 <!-- src: =a*1.2**2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last --> |
+| 1 | 7 | 0.873 <!-- src: =a; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last --> | 1.22 <!-- src: =a*7/5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last --> | 0.667 <!-- src: =a*7*b/(5*c); a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last; b=sweep/surrogate_curve_N7.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> | 0.917 <!-- src: sweep/surrogate_curve_N7.txt#line:xi* gamma 1.0000!last --> | 0.573 <!-- src: =a*sqrt(7/5*7*b/(5*c))*1.2**-2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last; b=sweep/surrogate_curve_N7.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last -->–1.42 <!-- src: =a*sqrt(7/5*7*b/(5*c))*1.2**2.5; a=sweep/surrogate_curve_N5.txt#line:xi* gamma 1.0000!last; b=sweep/surrogate_curve_N7.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+
+**The ladder** (`gen_sweep.py ladder`): the drop, γ/u_max 1/8 and 1, six ξ ×1.2 apart per (N, γ), centred
+(geometric mean) on the two extreme predictions. 12 cells per N, at N = 3, 5, 7. Δt, the compression number and every
+other key are the full grid's (§ The grid).
+
+**The reading.** Per γ, each N's curve of log worst against log ξ is shifted in log ξ onto N = 5's; the shift is
+$\xi^*(N)/\xi^*(5)$. The ladder step, ×1.2, is the resolution: a hypothesis is kept if the shift is within ×1.2 of its
+r(N) at both N and both γ.
 
 ## Measures
 
