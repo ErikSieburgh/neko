@@ -127,7 +127,7 @@ A second H (constant γ against constant β) and a strained case are item 4's qu
 ### Facts
 - Trigger now: `time%t >= reinit_next`, then `reinit_next += reinit.interval` (`psi_cdi.f90:822-826`); RK 0.5 (paper p21).
 - Already logged per event (`psi_cdi.f90:767-795`): band $|\nabla\psi|$ before/after, and $\|\delta\mathbf n\|$ = un-normalised $\ell^2$ sum over nodes with $\phi(1-\phi)>10^{-4}$ (~35k nodes at H=1/32). Gate H=1/32: grows 52 → 171 over events 1–16; not a per-node or per-area measure.
-- `post/norms.py:96` `contour_distance`: $(d_{mean},d_{max})$ in units of H between two resampled curves (host, matplotlib contours); scoring only.
+- `post/norms.py` `contour_distance`: $(d_{mean},d_{max})$ in units of H between two curves (host; the element polynomials' contour); scoring only.
 
 ### Eq. (19) (from `references/satheeshchandran_2026.md`)
 - $E=\int_\Omega(\Psi-\psi)^2\,\delta_\epsilon(\psi)\,d\Omega$ (p5). Their ψ = log map of φ (Eq. 12, = our t = 0 map); their Ψ = level set from an advected reference map (our transported ψ plays that role). $\delta_\epsilon$: cosine delta, support $|\psi|\le1.5\Delta x$ (Eq. 14, p4).
