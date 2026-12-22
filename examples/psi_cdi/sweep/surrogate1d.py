@@ -14,7 +14,12 @@ usage (N from --N, default 5): surrogate1d.py check                 mass, dt and
        surrogate1d.py fit [--out DIR]       edge = a + b (u_max/gamma)^p over surrogate_curve_N{3,5,7}, p free and
                                             p = 1/2, per edge; the edges' spread over N and, with DIR's curves at
                                             H = 1/25 and 1/100, over H; N = 1 at H = 1/250 -> surrogate_fit.txt.
-                                            1e-11 stands beside 1e-12 because round-off can pass 1e-12 above the edge
+                                            1e-11 stands beside 1e-12 because round-off can pass 1e-12 above the edge.
+                                            gain: N = 1's edge over N's; halfH: the edge at H = 1/100 over 1/50's
+       surrogate1d.py settle [-j J]         has the 1e-6 edge settled at T = 1? N = 3 and 5 run to T = 2, N = 1 at
+                                            H = 1/250 to T = 2 and 4, and N = 1 at the node counts of N = 3 and 7
+                                            (H = 1/150, 1/350), on the curve's xi round the known edge
+                                            -> surrogate_settle.txt
 
 The scheme is the one `common/psi_cdi.f90` hands Neko's scalar solver, in 1D:
   - GLL spectral elements, order N, K elements of size H on a periodic [0, 1]; the global mass B is diagonal.
@@ -170,6 +175,12 @@ def map_dt():
     return 0.05 * m.hmin / GAM.max()
 
 
+def settle_cell(a):
+    N, K, T, j, xi = a
+    dt = 0.05 * Mesh(N, K).hmin / GAM.max()
+    return a, run(N, K, xi / N, GAM[j], dt, T=float(T), every=10)["worst"]
+
+
 def cell(args):
     xh, g, dt = args
     t0 = time.time()
@@ -283,11 +294,14 @@ def main():
             for n in (3, 5, 7):
                 A = np.array([D[(n, K)] for K in Hs])
                 lines.append(f"overH {b:.0e} N {n} max/min over H: " + row(A.max(0) / A.min(0)))
+                if 100 in Hs:
+                    lines.append(f"halfH {b:.0e} N {n} 1/100 over 1/50: " + row(D[(n, 100)] / D[(n, 50)]))
             if os.path.exists(n1):
                 q = np.load(n1)
                 e1 = np.array([edge(q["xi"], w, b) for w in q["worst"].T])
                 lines.append(f"N1 {b:.0e} edge: " + row(e1))
                 lines.append(f"N1 {b:.0e} edge over (1 + u_max/gamma)/2: " + row(e1 / ((1 + x) / 2)))
+                lines += [f"gain {b:.0e} N {n} edge of N = 1 over it: " + row(e1 / D[(n, 50)]) for n in (3, 5, 7)]
             for name, free in (("free", True), ("half", False)):
                 f = lambda p: p[0] + p[1] * x ** (p[2] if free else 0.5)
                 m = np.isfinite(E)
@@ -297,6 +311,27 @@ def main():
         txt = "\n".join(lines)
         print(txt)
         open(os.path.join(HERE, "surrogate_fit.txt"), "w").write(txt + "\n")
+    elif cmd == "settle":
+        from multiprocessing import Pool
+        J = int(sys.argv[sys.argv.index("-j") + 1]) if "-j" in sys.argv else 8
+        ref = {(n, K): np.load(curve_file(n, K) + ".npz") for n, K in ((1, 250), (3, 50), (5, 50), (7, 50))}
+        e6 = {k: q["edge"][list(q["bounds"]).index(1e-6)] for k, q in ref.items()}
+        conf = [(3, 50, 2), (5, 50, 2), (1, 250, 2), (1, 250, 4), (1, 150, 1), (1, 350, 1)]
+        jobs = [(n, K, T, j, float(x)) for n, K, T in conf for j in range(len(GAM))
+                for x in ref[(1, 250)]["xi"] if 0.93 <= x / e6[(1, 250) if n == 1 else (n, K)][j] <= 1.32]
+        jobs.sort(key=lambda a: -(a[0] * a[1]) ** 2 * a[2])
+        with Pool(J) as p:
+            res = p.map(settle_cell, jobs, chunksize=1)
+        row = lambda v: " ".join(f"{a:.3f}" for a in v)
+        lines = ["# surrogate1d.py settle: the 1e-6 edge xi; nan: not bracketed by the xi run (0.93 to 1.32 of the T = 1 edge)",
+                 "# gamma: " + " ".join(f"{g:.4f}" for g in GAM)]
+        lines += [f"N {n} H 1/{K} T 1 (curve): " + row(e) for (n, K), e in e6.items()]
+        for c in conf:
+            col = [sorted((a[4], w) for a, w in res if a[:4] == (*c, j)) for j in range(len(GAM))]
+            lines.append("N {} H 1/{} T {}: ".format(*c) + row([edge(*np.array(r).T, 1e-6) for r in col]))
+        txt = "\n".join(lines)
+        print(txt)
+        open(os.path.join(HERE, "surrogate_settle.txt"), "w").write(txt + "\n")
 
 
 if __name__ == "__main__":
