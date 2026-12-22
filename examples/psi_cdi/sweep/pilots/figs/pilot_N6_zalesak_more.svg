@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-11T14:40:25.820927</dc:date>
+    <dc:date>2026-12-22T09:19:40.872792</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -43,55 +43,55 @@ L 175.577143 357.696
 L 175.577143 257.878284 
 L 54.72 257.878284 
 L 54.72 357.696 
-" clip-path="url(#p40384c1590)" style="fill: #699dd5; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfc15610a13)" style="fill: #699dd5; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 175.577143 357.696 
 L 296.434286 357.696 
 L 296.434286 257.878284 
 L 175.577143 257.878284 
 L 175.577143 357.696 
-" clip-path="url(#p40384c1590)" style="fill: #91b9e3; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfc15610a13)" style="fill: #91b9e3; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 296.434286 357.696 
 L 417.291429 357.696 
 L 417.291429 257.878284 
 L 296.434286 257.878284 
 L 296.434286 357.696 
-" clip-path="url(#p40384c1590)" style="fill: none; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfc15610a13)" style="fill: none; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 54.72 257.878284 
 L 175.577143 257.878284 
 L 175.577143 158.038284 
 L 54.72 158.038284 
 L 54.72 257.878284 
-" clip-path="url(#p40384c1590)" style="fill: #97bde5; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfc15610a13)" style="fill: #97bde5; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 175.577143 257.878284 
 L 296.434286 257.878284 
 L 296.434286 158.038284 
 L 175.577143 158.038284 
 L 175.577143 257.878284 
-" clip-path="url(#p40384c1590)" style="fill: #306fb1; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfc15610a13)" style="fill: #306fb1; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 296.434286 257.878284 
 L 417.291429 257.878284 
 L 417.291429 158.038284 
 L 296.434286 158.038284 
 L 296.434286 257.878284 
-" clip-path="url(#p40384c1590)" style="fill: #00297d; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfc15610a13)" style="fill: #00297d; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 54.72 158.038284 
 L 175.577143 158.038284 
 L 175.577143 58.176 
 L 54.72 58.176 
 L 54.72 158.038284 
-" clip-path="url(#p40384c1590)" style="fill: #2c6bae; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfc15610a13)" style="fill: #2c6bae; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 175.577143 158.038284 
 L 296.434286 158.038284 
 L 296.434286 58.176 
 L 175.577143 58.176 
 L 175.577143 158.038284 
-" clip-path="url(#p40384c1590)" style="fill: #003d8a; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfc15610a13)" style="fill: #003d8a; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 296.434286 158.038284 
 L 417.291429 158.038284 
 L 417.291429 58.176 
 L 296.434286 58.176 
 L 296.434286 158.038284 
-" clip-path="url(#p40384c1590)" style="fill: #003182; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pfc15610a13)" style="fill: #003182; stroke: #ffffff; stroke-width: 1.5"/>
    </g>
    <g id="FillBetweenPolyCollection_1">
     <path d="M 296.434286 257.878284 
@@ -101,7 +101,7 @@ L 417.291429 257.878284
 L 417.291429 257.878284 
 L 296.434286 257.878284 
 z
-" clip-path="url(#p40384c1590)" style="fill: url(#h7d682a2a5d)"/>
+" clip-path="url(#pfc15610a13)" style="fill: url(#h8a4a74b569)"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
@@ -959,14 +959,14 @@ z
 L 151.405714 257.878284 
 L 175.577143 277.841827 
 z
-" clip-path="url(#p40384c1590)" style="fill: #78001a"/>
+" clip-path="url(#pfc15610a13)" style="fill: #78001a"/>
    </g>
    <g id="patch_4">
     <path d="M 296.434286 257.878284 
 L 272.262857 257.878284 
 L 296.434286 277.841827 
 z
-" clip-path="url(#p40384c1590)" style="fill: #78001a"/>
+" clip-path="url(#pfc15610a13)" style="fill: #78001a"/>
    </g>
    <g id="text_18">
     <!-- $E_r$ -->
@@ -1055,55 +1055,55 @@ L 603.411429 357.696
 L 603.411429 257.878284 
 L 482.554286 257.878284 
 L 482.554286 357.696 
-" clip-path="url(#p9702645b6b)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pba72af94ea)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 603.411429 357.696 
 L 724.268571 357.696 
 L 724.268571 257.878284 
 L 603.411429 257.878284 
 L 603.411429 357.696 
-" clip-path="url(#p9702645b6b)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pba72af94ea)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 724.268571 357.696 
 L 845.125714 357.696 
 L 845.125714 257.878284 
 L 724.268571 257.878284 
 L 724.268571 357.696 
-" clip-path="url(#p9702645b6b)" style="fill: none; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pba72af94ea)" style="fill: none; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 482.554286 257.878284 
 L 603.411429 257.878284 
 L 603.411429 158.038284 
 L 482.554286 158.038284 
 L 482.554286 257.878284 
-" clip-path="url(#p9702645b6b)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pba72af94ea)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 603.411429 257.878284 
 L 724.268571 257.878284 
 L 724.268571 158.038284 
 L 603.411429 158.038284 
 L 603.411429 257.878284 
-" clip-path="url(#p9702645b6b)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pba72af94ea)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 724.268571 257.878284 
 L 845.125714 257.878284 
 L 845.125714 158.038284 
 L 724.268571 158.038284 
 L 724.268571 257.878284 
-" clip-path="url(#p9702645b6b)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pba72af94ea)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 482.554286 158.038284 
 L 603.411429 158.038284 
 L 603.411429 58.176 
 L 482.554286 58.176 
 L 482.554286 158.038284 
-" clip-path="url(#p9702645b6b)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pba72af94ea)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 603.411429 158.038284 
 L 724.268571 158.038284 
 L 724.268571 58.176 
 L 603.411429 58.176 
 L 603.411429 158.038284 
-" clip-path="url(#p9702645b6b)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pba72af94ea)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 724.268571 158.038284 
 L 845.125714 158.038284 
 L 845.125714 58.176 
 L 724.268571 58.176 
 L 724.268571 158.038284 
-" clip-path="url(#p9702645b6b)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#pba72af94ea)" style="fill: #f2f2f2; stroke: #ffffff; stroke-width: 1.5"/>
    </g>
    <g id="FillBetweenPolyCollection_2">
     <path d="M 724.268571 257.878284 
@@ -1113,7 +1113,7 @@ L 845.125714 257.878284
 L 845.125714 257.878284 
 L 724.268571 257.878284 
 z
-" clip-path="url(#p9702645b6b)" style="fill: url(#h7d682a2a5d)"/>
+" clip-path="url(#pba72af94ea)" style="fill: url(#h8a4a74b569)"/>
    </g>
    <g id="matplotlib.axis_3">
     <g id="xtick_4">
@@ -1290,14 +1290,14 @@ z
 L 579.24 257.878284 
 L 603.411429 277.841827 
 z
-" clip-path="url(#p9702645b6b)" style="fill: #78001a"/>
+" clip-path="url(#pba72af94ea)" style="fill: #78001a"/>
    </g>
    <g id="patch_7">
     <path d="M 724.268571 257.878284 
 L 700.097143 257.878284 
 L 724.268571 277.841827 
 z
-" clip-path="url(#p9702645b6b)" style="fill: #78001a"/>
+" clip-path="url(#pba72af94ea)" style="fill: #78001a"/>
    </g>
    <g id="text_35">
     <!-- $|E_v|$ -->
@@ -1366,55 +1366,55 @@ L 1031.245714 357.696
 L 1031.245714 257.878284 
 L 910.388571 257.878284 
 L 910.388571 357.696 
-" clip-path="url(#pe2eec5cc87)" style="fill: #74a4d8; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#p77553b4539)" style="fill: #75a5d9; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 1031.245714 357.696 
 L 1152.102857 357.696 
 L 1152.102857 257.878284 
 L 1031.245714 257.878284 
 L 1031.245714 357.696 
-" clip-path="url(#pe2eec5cc87)" style="fill: #9cc1e7; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#p77553b4539)" style="fill: #abccec; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 1152.102857 357.696 
 L 1272.96 357.696 
 L 1272.96 257.878284 
 L 1152.102857 257.878284 
 L 1152.102857 357.696 
-" clip-path="url(#pe2eec5cc87)" style="fill: none; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#p77553b4539)" style="fill: none; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 910.388571 257.878284 
 L 1031.245714 257.878284 
 L 1031.245714 158.038284 
 L 910.388571 158.038284 
 L 910.388571 257.878284 
-" clip-path="url(#pe2eec5cc87)" style="fill: #84b0de; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#p77553b4539)" style="fill: #5b92cd; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 1031.245714 257.878284 
 L 1152.102857 257.878284 
 L 1152.102857 158.038284 
 L 1031.245714 158.038284 
 L 1031.245714 257.878284 
-" clip-path="url(#pe2eec5cc87)" style="fill: #2e6db0; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#p77553b4539)" style="fill: #0f539b; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 1152.102857 257.878284 
 L 1272.96 257.878284 
 L 1272.96 158.038284 
 L 1152.102857 158.038284 
 L 1152.102857 257.878284 
-" clip-path="url(#pe2eec5cc87)" style="fill: #00267a; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#p77553b4539)" style="fill: #001d75; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 910.388571 158.038284 
 L 1031.245714 158.038284 
 L 1031.245714 58.176 
 L 910.388571 58.176 
 L 910.388571 158.038284 
-" clip-path="url(#pe2eec5cc87)" style="fill: #3270b2; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#p77553b4539)" style="fill: #14579e; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 1031.245714 158.038284 
 L 1152.102857 158.038284 
 L 1152.102857 58.176 
 L 1031.245714 58.176 
 L 1031.245714 158.038284 
-" clip-path="url(#pe2eec5cc87)" style="fill: #00408c; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#p77553b4539)" style="fill: #003383; stroke: #ffffff; stroke-width: 1.5"/>
     <path d="M 1152.102857 158.038284 
 L 1272.96 158.038284 
 L 1272.96 58.176 
 L 1152.102857 58.176 
 L 1152.102857 158.038284 
-" clip-path="url(#pe2eec5cc87)" style="fill: #003484; stroke: #ffffff; stroke-width: 1.5"/>
+" clip-path="url(#p77553b4539)" style="fill: #00297d; stroke: #ffffff; stroke-width: 1.5"/>
    </g>
    <g id="FillBetweenPolyCollection_3">
     <path d="M 1152.102857 257.878284 
@@ -1424,7 +1424,7 @@ L 1272.96 257.878284
 L 1272.96 257.878284 
 L 1152.102857 257.878284 
 z
-" clip-path="url(#pe2eec5cc87)" style="fill: url(#h7d682a2a5d)"/>
+" clip-path="url(#p77553b4539)" style="fill: url(#h8a4a74b569)"/>
    </g>
    <g id="matplotlib.axis_5">
     <g id="xtick_7">
@@ -1510,90 +1510,47 @@ z
     </g>
    </g>
    <g id="text_43">
-    <!-- 6.4e-3 -->
-    <g style="fill: #212121" transform="translate(957.758705 310.037142) scale(0.09 -0.09)">
-     <use xlink:href="#Figtree-Regular-36"/>
-     <use xlink:href="#Figtree-Regular-2e" transform="translate(56.599991 0)"/>
-     <use xlink:href="#Figtree-Regular-34" transform="translate(77.399979 0)"/>
-     <use xlink:href="#Figtree-Regular-65" transform="translate(139.499969 0)"/>
-     <use xlink:href="#Figtree-Regular-2d" transform="translate(194.09996 0)"/>
-     <use xlink:href="#Figtree-Regular-33" transform="translate(235.799957 0)"/>
+    <!-- 4.5e-3 -->
+    <g style="fill: #212121" transform="translate(957.717924 310.037142) scale(0.09 -0.09)">
+     <use xlink:href="#Figtree-Regular-34"/>
+     <use xlink:href="#Figtree-Regular-2e" transform="translate(62.099991 0)"/>
+     <use xlink:href="#Figtree-Regular-35" transform="translate(82.899979 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(140.399963 0)"/>
+     <use xlink:href="#Figtree-Regular-2d" transform="translate(194.999954 0)"/>
+     <use xlink:href="#Figtree-Regular-33" transform="translate(236.699951 0)"/>
     </g>
    </g>
    <g id="text_44">
-    <!-- 5.5e-3 -->
-    <g style="fill: #212121" transform="translate(1078.781786 310.037142) scale(0.09 -0.09)">
-     <use xlink:href="#Figtree-Regular-35"/>
-     <use xlink:href="#Figtree-Regular-2e" transform="translate(57.499985 0)"/>
-     <use xlink:href="#Figtree-Regular-35" transform="translate(78.299973 0)"/>
-     <use xlink:href="#Figtree-Regular-65" transform="translate(135.799957 0)"/>
-     <use xlink:href="#Figtree-Regular-2d" transform="translate(190.399948 0)"/>
-     <use xlink:href="#Figtree-Regular-33" transform="translate(232.099945 0)"/>
+    <!-- 3.4e-3 -->
+    <g style="fill: #212121" transform="translate(1078.714286 310.037142) scale(0.09 -0.09)">
+     <use xlink:href="#Figtree-Regular-33"/>
+     <use xlink:href="#Figtree-Regular-2e" transform="translate(54.399994 0)"/>
+     <use xlink:href="#Figtree-Regular-34" transform="translate(75.199982 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(137.299973 0)"/>
+     <use xlink:href="#Figtree-Regular-2d" transform="translate(191.899963 0)"/>
+     <use xlink:href="#Figtree-Regular-33" transform="translate(233.59996 0)"/>
     </g>
    </g>
    <g id="text_45">
-    <!-- 6.0e-3 -->
-    <g style="fill: #212121" transform="translate(957.668705 210.219426) scale(0.09 -0.09)">
-     <use xlink:href="#Figtree-Regular-36"/>
-     <use xlink:href="#Figtree-Regular-2e" transform="translate(56.599991 0)"/>
-     <use xlink:href="#Figtree-Regular-30" transform="translate(77.399979 0)"/>
-     <use xlink:href="#Figtree-Regular-65" transform="translate(141.499969 0)"/>
-     <use xlink:href="#Figtree-Regular-2d" transform="translate(196.09996 0)"/>
-     <use xlink:href="#Figtree-Regular-33" transform="translate(237.799957 0)"/>
+    <!-- 5.2e-3 -->
+    <g style="fill: #212121" transform="translate(957.996362 210.219426) scale(0.09 -0.09)">
+     <use xlink:href="#Figtree-Regular-35"/>
+     <use xlink:href="#Figtree-Regular-2e" transform="translate(57.499985 0)"/>
+     <use xlink:href="#Figtree-Regular-32" transform="translate(78.299973 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(134.199966 0)"/>
+     <use xlink:href="#Figtree-Regular-2d" transform="translate(188.799957 0)"/>
+     <use xlink:href="#Figtree-Regular-33" transform="translate(230.499954 0)"/>
     </g>
    </g>
    <g id="text_46">
-    <!-- 8.9e-3 -->
-    <g style="fill: #212121" transform="translate(1078.646786 210.219426) scale(0.09 -0.09)">
-     <defs>
-      <path id="Figtree-Regular-39" d="M 1709 4557 
-Q 2182 4557 2489 4381 
-Q 2797 4205 2985 3904 
-Q 3174 3603 3254 3209 
-Q 3334 2816 3334 2374 
-Q 3334 1798 3212 1344 
-Q 3091 890 2867 573 
-Q 2643 256 2326 89 
-Q 2010 -77 1606 -77 
-Q 1274 -77 944 28 
-Q 614 134 352 320 
-L 653 704 
-Q 858 563 1098 483 
-Q 1338 403 1555 403 
-Q 2208 403 2550 953 
-Q 2893 1504 2848 2618 
-L 2963 2509 
-Q 2810 2118 2470 1888 
-Q 2131 1658 1670 1658 
-Q 1235 1658 902 1846 
-Q 570 2035 381 2361 
-Q 192 2688 192 3117 
-Q 192 3539 384 3862 
-Q 576 4186 918 4371 
-Q 1261 4557 1709 4557 
-z
-M 1709 4083 
-Q 1427 4083 1203 3958 
-Q 979 3834 854 3613 
-Q 730 3392 730 3104 
-Q 730 2816 854 2595 
-Q 979 2374 1203 2249 
-Q 1427 2125 1709 2125 
-Q 2003 2125 2224 2249 
-Q 2445 2374 2569 2595 
-Q 2694 2816 2694 3104 
-Q 2694 3392 2569 3613 
-Q 2445 3834 2224 3958 
-Q 2003 4083 1709 4083 
-z
-" transform="scale(0.015625)"/>
-     </defs>
+    <!-- 8.5e-3 -->
+    <g style="fill: #ffffff" transform="translate(1078.606004 210.219426) scale(0.09 -0.09)">
      <use xlink:href="#Figtree-Regular-38"/>
      <use xlink:href="#Figtree-Regular-2e" transform="translate(61.399994 0)"/>
-     <use xlink:href="#Figtree-Regular-39" transform="translate(82.199982 0)"/>
-     <use xlink:href="#Figtree-Regular-65" transform="translate(138.799973 0)"/>
-     <use xlink:href="#Figtree-Regular-2d" transform="translate(193.399963 0)"/>
-     <use xlink:href="#Figtree-Regular-33" transform="translate(235.09996 0)"/>
+     <use xlink:href="#Figtree-Regular-35" transform="translate(82.199982 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(139.699966 0)"/>
+     <use xlink:href="#Figtree-Regular-2d" transform="translate(194.299957 0)"/>
+     <use xlink:href="#Figtree-Regular-33" transform="translate(235.999954 0)"/>
     </g>
    </g>
    <g id="text_47">
@@ -1608,36 +1565,36 @@ z
     </g>
    </g>
    <g id="text_48">
-    <!-- 8.8e-3 -->
-    <g style="fill: #212121" transform="translate(957.57308 110.357142) scale(0.09 -0.09)">
+    <!-- 8.2e-3 -->
+    <g style="fill: #ffffff" transform="translate(957.82058 110.357142) scale(0.09 -0.09)">
      <use xlink:href="#Figtree-Regular-38"/>
      <use xlink:href="#Figtree-Regular-2e" transform="translate(61.399994 0)"/>
-     <use xlink:href="#Figtree-Regular-38" transform="translate(82.199982 0)"/>
-     <use xlink:href="#Figtree-Regular-65" transform="translate(143.599976 0)"/>
-     <use xlink:href="#Figtree-Regular-2d" transform="translate(198.199966 0)"/>
-     <use xlink:href="#Figtree-Regular-33" transform="translate(239.899963 0)"/>
+     <use xlink:href="#Figtree-Regular-32" transform="translate(82.199982 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(138.099976 0)"/>
+     <use xlink:href="#Figtree-Regular-2d" transform="translate(192.699966 0)"/>
+     <use xlink:href="#Figtree-Regular-33" transform="translate(234.399963 0)"/>
     </g>
    </g>
    <g id="text_49">
+    <!-- 1.1e-2 -->
+    <g style="fill: #ffffff" transform="translate(1080.172567 110.357142) scale(0.09 -0.09)">
+     <use xlink:href="#Figtree-Regular-31"/>
+     <use xlink:href="#Figtree-Regular-2e" transform="translate(41.299988 0)"/>
+     <use xlink:href="#Figtree-Regular-31" transform="translate(62.099976 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(103.399963 0)"/>
+     <use xlink:href="#Figtree-Regular-2d" transform="translate(157.999954 0)"/>
+     <use xlink:href="#Figtree-Regular-32" transform="translate(199.699951 0)"/>
+    </g>
+   </g>
+   <g id="text_50">
     <!-- 1.2e-2 -->
-    <g style="fill: #ffffff" transform="translate(1079.515145 110.357142) scale(0.09 -0.09)">
+    <g style="fill: #ffffff" transform="translate(1200.372288 110.357142) scale(0.09 -0.09)">
      <use xlink:href="#Figtree-Regular-31"/>
      <use xlink:href="#Figtree-Regular-2e" transform="translate(41.299988 0)"/>
      <use xlink:href="#Figtree-Regular-32" transform="translate(62.099976 0)"/>
      <use xlink:href="#Figtree-Regular-65" transform="translate(117.999969 0)"/>
      <use xlink:href="#Figtree-Regular-2d" transform="translate(172.59996 0)"/>
      <use xlink:href="#Figtree-Regular-32" transform="translate(214.299957 0)"/>
-    </g>
-   </g>
-   <g id="text_50">
-    <!-- 1.3e-2 -->
-    <g style="fill: #ffffff" transform="translate(1200.439788 110.357142) scale(0.09 -0.09)">
-     <use xlink:href="#Figtree-Regular-31"/>
-     <use xlink:href="#Figtree-Regular-2e" transform="translate(41.299988 0)"/>
-     <use xlink:href="#Figtree-Regular-33" transform="translate(62.099976 0)"/>
-     <use xlink:href="#Figtree-Regular-65" transform="translate(116.499969 0)"/>
-     <use xlink:href="#Figtree-Regular-2d" transform="translate(171.09996 0)"/>
-     <use xlink:href="#Figtree-Regular-32" transform="translate(212.799957 0)"/>
     </g>
    </g>
    <g id="text_51">
@@ -1654,14 +1611,14 @@ z
 L 1007.074286 257.878284 
 L 1031.245714 277.841827 
 z
-" clip-path="url(#pe2eec5cc87)" style="fill: #78001a"/>
+" clip-path="url(#p77553b4539)" style="fill: #78001a"/>
    </g>
    <g id="patch_10">
     <path d="M 1152.102857 257.878284 
 L 1127.931429 257.878284 
 L 1152.102857 277.841827 
 z
-" clip-path="url(#pe2eec5cc87)" style="fill: #78001a"/>
+" clip-path="url(#p77553b4539)" style="fill: #78001a"/>
    </g>
    <g id="text_52">
     <!-- $d_{\mathrm{mean}}/H$ -->
@@ -2284,18 +2241,18 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p40384c1590">
+  <clipPath id="pfc15610a13">
    <rect x="54.72" y="58.176" width="362.571429" height="299.52"/>
   </clipPath>
-  <clipPath id="p9702645b6b">
+  <clipPath id="pba72af94ea">
    <rect x="482.554286" y="58.176" width="362.571429" height="299.52"/>
   </clipPath>
-  <clipPath id="pe2eec5cc87">
+  <clipPath id="p77553b4539">
    <rect x="910.388571" y="58.176" width="362.571429" height="299.52"/>
   </clipPath>
  </defs>
  <defs>
-  <pattern id="h7d682a2a5d" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+  <pattern id="h8a4a74b569" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
    <rect x="0" y="0" width="73" height="73" fill="#3a000c"/>
    <path d="M -36 36 
 L 36 -36 

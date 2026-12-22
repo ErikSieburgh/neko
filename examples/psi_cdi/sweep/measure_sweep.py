@@ -13,10 +13,10 @@ one round-off below T, so it takes one more step and the end frame is at T + dt.
   worst           max over the log's `bnd` lines (every 100 steps: under = -phi_min, over = phi_max - 1) and both
                   frames of max(-phi_min, phi_max - 1, 0)
   zspread         post.norms.zspread at the end frame
-  d_mean, d_max   contour error in units of H (post.norms.contour_distance): the computed phi = 0.5 contour (mid
-                  z-layer) against the zero contour of the exact distance on a 2001^2 grid. Unlike E_s it does not
-                  depend on eps and is not quantised by the GLL nodes.
-  d_mean0         d_mean of the t = 0 frame: the floor set by the initial condition on this mesh
+  d_mean, d_max   contour error in units of H (post.norms.contour_distance): the phi = 0.5 contour of the element
+                  polynomials (mid z-layer) against the exact shape. Unlike E_s it does not depend on eps and is not
+                  quantised by the GLL nodes.
+  d_mean0         d_mean of the t = 0 frame: how far the polynomial through the exact nodal profile is off
   status          ok (end frame within one step of T) | short | diverged (non-finite, or no end frame) |
                   incomplete | no_manifest (frames but no output/MANIFEST: run `run_sweep.sh manifest <root>`)
   sec             from <root>/timing.txt, else from the cell's manifest.tsv (a job array's record)
