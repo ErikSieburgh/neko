@@ -1,8 +1,8 @@
 #!/bin/bash
 # run_sweep.sh: build and run the sweep cells written by gen_sweep.py.
 #
-#   ./run_sweep.sh build <root>     write <root>/box.nmsh (genmeshbox, 50x50x1 on the unit square, as the cases'
-#                                   run.sh do), makeneko each case into <root>/<case>/neko from its two sources
+#   ./run_sweep.sh build <root>     write <root>/box.nmsh (genmeshbox, KxKx1 on the unit square, as the cases'
+#                                   run.sh do; K = 1/H from the manifest), makeneko each case into <root>/<case>/neko from its two sources
 #                                   (common/psi_cdi.f90 and the case's .f90, copied next to the binary), record the
 #                                   binary's hash in <root>/binaries.txt, link it as ./neko into every cell dir and
 #                                   write <root>/dirlist.txt (manifest order). Run it where the cells will run:
@@ -29,6 +29,13 @@ cmd=$1; root=$(cd "$2" && pwd)
 nrows() { echo $(( $(wc -l < "$root/manifest.csv") - 1 )); }
 cases() { tail -n +2 "$root/manifest.csv" | cut -d, -f1 | sort -u; }
 
+# elems: K = 1/H, the elements per side, from every manifest row as (eps/H)/eps; one root holds one H.
+elems() {
+  awk -F, 'NR == 1 { for (i = 1; i <= NF; i++) c[$i] = i; next }
+           { k = int($c["xi_h"] / $c["eps"] + 0.5); if (NR > 2 && k != K) { bad = 1; exit } K = k }
+           END { if (bad || K < 1) { print "manifest.csv: no single H" > "/dev/stderr"; exit 1 } print K }' "$root/manifest.csv"
+}
+
 f90_of() {
   case $1 in
     zalesak) echo "$PSI/zalesak_disk/zalesak_disk.f90";;
@@ -53,8 +60,9 @@ manifest_cell() {
 
 case $cmd in
   build)
+    K=$(elems)
     [ -f "$root/box.nmsh" ] || \
-      (cd "$root" && genmeshbox 0 1 0 1 -0.1 0 50 50 1 .true. .true. .true. > genmeshbox.log 2>&1)
+      (cd "$root" && genmeshbox 0 1 0 1 -0.1 0 "$K" "$K" 1 .true. .true. .true. > genmeshbox.log 2>&1)
     for c in $(cases); do
       f90=$(f90_of "$c")
       (cd "$root/$c" && cp "$PSI/common/psi_cdi.f90" "$f90" . && { [ -f neko ] && mv neko neko.prev || true; } \

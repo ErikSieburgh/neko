@@ -1,7 +1,7 @@
 """gen_sweep.py: the (xi, gamma/u_max) sweep at one N for Zalesak's disk and the diagonal drop.
 
-usage: gen_sweep.py <grid> <out_root> --N N [--c0 C] [--case drop|zalesak]
-                                                          grid: pilot (3x3) | full (7x7 plus repeats) | ladder
+usage: gen_sweep.py <grid> <out_root> --N N [--H 1/K] [--c0 C] [--case drop|zalesak]
+                                                 grid: pilot (3x3) | full (7x7 plus repeats) | ladder | hcheck
   xi = N eps/H = eps/(H/N), eps over the mean GLL spacing: 7 log-spaced in [0.5, 3], the same at every N, so
   eps = xi H/N; gamma/u_max: 7 in [1/32, 2], a factor 2 apart. At N = 5 the grid is eps/H in [0.1, 0.6].
   full adds repeat cells (rep = 1, tag suffix _r, dt x 0.99875): per gamma column the first xi row at or above
@@ -12,16 +12,22 @@ usage: gen_sweep.py <grid> <out_root> --N N [--c0 C] [--case drop|zalesak]
   N/5 (on eps/H), N h_min(N) / (5 h_min(5)) (on eps/h_GLL,min). LADDER gives the gamma/u_max columns and xi*_5:
   the drop (stage 1) at 1/8 and 1 from the 1D surrogate's N = 5 edge (surrogate_curve_N5.npz, surrogate1d.py curve);
   Zalesak (stage 2) at 1/8 from ZALESAK_XI5. No repeat cells.
+  hcheck (README, The H check): N = 5, gamma/u_max 1/8, at the --H given; both cases on rungs of the H = 1/50 ladder
+  (HCHECK), so every cell has its H = 1/50 partner. The drop runs only the first 5 % of its period: that sets its
+  worst overshoot, and measure_sweep.py gives such a cell no shape score.
   writes <out_root>/<case>/<tag>/<tag>.case for case in {zalesak, drop}, and <out_root>/manifest.csv
   (one row per cell: case, tag, eps/H, xi, gamma, eps, dt, end time, steps, C_comp, c0, git hash, source hashes,
   base .case). run_sweep.sh builds one binary per case and records its hash in <out_root>/binaries.txt.
 
 Held fixed in every cell:
-  N (--N), H = 1/50 (box.nmsh, 50x50x1 on the unit square, made by run_sweep.sh build), dealias on, BDF3/EXT3;
-  dt: the N = 5 step count scaled by h_GLL,min(5) / h_GLL,min(N) and rounded up to a multiple of 100, so the
+  N (--N), H (--H, default 1/50: box.nmsh, 50x50x1 on the unit square, made by run_sweep.sh build, which reads the
+    elements per side off the manifest as eps/H over eps), dealias on, BDF3/EXT3;
+  dt: the N = 5, H = 1/50 step count scaled by h_GLL,min(5) / h_GLL,min(N) and by (1/50) / H, rounded up to a
+    multiple of 100, so the
     advective CFL is at most N = 5's and the compression number at the largest gamma of the full grid stays
     gamma u_max dt / h_GLL,min <= 0.05 (the limit psi_cdi.f90 enforces); the pilot cells run at the full grid's dt;
-  end time: one rotation (Zalesak, t = 2) or one diagonal period (drop, t = sqrt(2)); frames at t = 0 and the end;
+  end time: one rotation (Zalesak, t = 2) or one diagonal period (drop, t = sqrt(2)), except hcheck's drop; frames
+    at t = 0 and the end;
   reinitialize false (psi at t = 0 is the inverse tanh map of phi, then transported); svv_psi c0 (--c0, default
   0.1) at N/2;
   phi's solver absolute tolerance 1e-12 (1e-6 leaves a z-dependent error in phi);
@@ -37,7 +43,8 @@ REPO = os.path.abspath(os.environ.get("NEKO_REPO", os.path.join(HERE, "../../.."
 PSI = os.path.join(REPO, "examples", "psi_cdi")
 COMMON = os.path.join(PSI, "common", "psi_cdi.f90")
 N = int(sys.argv[sys.argv.index("--N") + 1])
-H = 1 / 50
+K = int(sys.argv[sys.argv.index("--H") + 1].removeprefix("1/")) if "--H" in sys.argv else 50   # elements per side
+H = 1 / K
 
 
 def hmin_gll(n):
@@ -50,7 +57,8 @@ HMIN = hmin_gll(N)                       # N = 5: 0.11747233803526763 H
 
 
 def nsteps_for(n5):
-    return int(np.ceil(n5 * hmin_gll(5) / HMIN / 100) * 100)
+    """Steps of a full run, from the N = 5, H = 1/50 count."""
+    return int(np.ceil(n5 * K / 50 * hmin_gll(5) / HMIN / 100) * 100)
 
 
 XI = np.round(5 * np.round(np.geomspace(0.1, 0.6, 7), 4), 4)   # xi = N eps/H; at N = 5 the old eps/H grid exactly
@@ -63,6 +71,8 @@ ZALESAK_XI5 = round(1.2711 * (0.8108 / 1.2711) ** (np.log(1 / (0.4 * np.sqrt(2))
 LADDER = {"drop": {0.125: None, 1.0: None},       # ladder: gamma/u_max -> xi*_5 (None: the surrogate's)
           "zalesak": {0.125: ZALESAK_XI5}}
 LADDER_STEP = 1.2                          # ladder: ratio of neighbouring xi
+HCHECK = {"zalesak": (slice(1, 5), 1.0),   # hcheck: rungs of the N = 5 ladder at gamma/u_max 1/8, fraction of T run
+          "drop": (slice(0, 4), 0.05)}
 REP_DT = 0.99875                           # repeat cells: dt x 0.99875 (T/dt kept an integer), the noise floor
 
 
@@ -113,8 +123,10 @@ def sha(path):
 
 def main():
     grid, root = sys.argv[1], os.path.abspath(sys.argv[2])
-    if grid not in ("pilot", "full", "ladder"):
-        sys.exit(f"grid must be pilot, full or ladder, not {grid}")
+    if grid not in ("pilot", "full", "ladder", "hcheck"):
+        sys.exit(f"grid must be pilot, full, ladder or hcheck, not {grid}")
+    if grid == "hcheck" and (N != 5 or K == 50):
+        sys.exit("hcheck is N = 5 at an H other than 1/50 (the ladder's)")
     c0 = float(sys.argv[sys.argv.index("--c0") + 1]) if "--c0" in sys.argv else 0.1
     lcase = sys.argv[sys.argv.index("--case") + 1] if "--case" in sys.argv else "drop"
     ii, jj = PILOT if grid == "pilot" else (range(7), range(7))
@@ -129,7 +141,11 @@ def main():
         ccomp = GAM.max() * umax * dt / HMIN
         assert ccomp <= 0.05, (name, ccomp)
         cfg0 = json.load(open(base))
-        if grid == "ladder":
+        if grid == "hcheck":
+            rungs, part = HCHECK[name]
+            T, nsteps = T * part, int(round(nsteps * part))
+            cells = [(float(x), 0.125, 0) for x in ladder_xi(name, 0.125)[rungs]]
+        elif grid == "ladder":
             cells = [(float(x), g, 0) for g in LADDER[name] for x in ladder_xi(name, g)]
         else:
             cells = [(float(XI[i]), float(GAM[j]), 0) for i in ii for j in jj] + \
@@ -138,6 +154,7 @@ def main():
             ns = nsteps if not rep else int(round(nsteps / REP_DT))
             dt = T / ns
             xh = round(xi / N, 10)                # eps/H; rounded so N = 5 gives the old eps/H bit for bit
+            assert round(round(xh, 6) / (xh * H)) == K, (xi, K)   # what build and measure_sweep.py read back
             tag = f"{name}_x{xi:.4f}_g{g:.5f}".replace(".", "p") + ("_r" if rep else "")
             d = os.path.join(root, name, tag)
             os.makedirs(d, exist_ok=True)
@@ -165,6 +182,8 @@ def main():
     for name, (_, _, umax, T, ns) in CASES.items():
         if grid == "ladder" and name != lcase:
             continue
+        if grid == "hcheck":
+            T, ns = T * HCHECK[name][1], int(round(ns * HCHECK[name][1]))
         print(f"{name}: N {N} steps {ns} dt {T/ns:.4e} C_comp_max {GAM.max()*umax*(T/ns)/HMIN:.4f} "
               f"adv CFL u_max dt/hmin {umax*(T/ns)/HMIN:.4f}")
     print(f"wrote {len(rows)} cells under {root}")
