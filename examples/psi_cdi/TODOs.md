@@ -14,7 +14,7 @@ Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 309
 - [x] 0.26 **code**: `gen_sweep.py --H` and `hcheck`; both edges on `heatmap.py edge`; the rule under test and the H check's criterion (`sweep/README.md`).
 - [ ] 0.4 **run**, step 1: the full grids at N = 3 and N = 5, 112 cells each (≈ 2 + 16 GPU-h); on Arrhenius, first `arrhenius.slurm --array=0` alone, to test the script.
 - [ ] 0.5 **desk**: heatmaps, results into the Zalesak and drop READMEs.
-- [ ] 0.6 **run**, step 2: the H check, N = 5 at H = 1/25 and 1/100 (≈ 7 GPU-h), against the criterion in `sweep/README.md` § The H check: Zalesak's lowest-$E_r$ ξ and the 1e-3 and 1e-6 edges within ×1.2 of H = 1/50's.
+- [ ] 0.6 **run**, step 2: the H check, N = 5 at H = 1/25 and 1/100 (≈ 9 GPU-h), against the criterion in `sweep/README.md` § The H check: Zalesak's lowest-$E_r$ ξ and the 1e-3 and 1e-6 edges within ×1.2 of H = 1/50's.
 - [ ] 0.7 **run**, step 3, only if 0.6 passes: the full grid at N = 7 (≈ 68 GPU-h). If it does not, stop and ask the user.
 - [ ] 0.8 **desk**: the edge map of N = 3, 5, 7 (`heatmap.py edge`) against the prediction, mass, z-variation.
 - [ ] 0.9 **run**, optional: a full-length ξ ladder on Rider–Kothe at H = 1/32 (~40 min, estimate): does the rule hold under strain?

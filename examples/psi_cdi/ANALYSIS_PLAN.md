@@ -11,7 +11,7 @@ Investigations of the ψ-CDI method, each split into small todos. A todo has a q
 
 | item | todos | new code | GPU cost (known) | waits on |
 |---|---|---|---|---|
-| 0 parameter sweep | 0.1–0.9 | rebase + docs | ≈ 2 + 16 + 7 GPU-h, then 68 if the H check passes | user push |
+| 0 parameter sweep | 0.1–0.9 | rebase + docs | ≈ 2 + 16 + 9 GPU-h, then 68 if the H check passes | user push |
 | 4 γ vs β | 4.1–4.5 | none | ~10 min + 2.4 h | — |
 | 1 extent | 1.1–1.6 | none (keys exist) | ~10 min + 3 min + 19 min | blow-up diagnosis |
 | 3 map seed | 3.1–3.5 | small (seed option) | ~3 min (+ 20 min) | blow-up diagnosis |
@@ -41,7 +41,7 @@ Order:
 | 0.3 | Cross-machine check (two cells, optional) | Arrhenius: gate cells Zalesak ε/H 0.2449 γ 0.5 and drop ε/H 0.2449 γ 0.5 at N = 5 | inside `logs/gate/envelope/BANDS.md` | inside the bands | ~15 min GPU | 0.1, user push |
 | 0.4 | Step 1: the N = 3 and N = 5 maps | full grid, 112 cells per N, job array over `dirlist.txt`; `measure.slurm` on a CPU node | `results.csv`: $E_r,E_s,E_v$, worst, zspread, $d_{mean},d_{max},d_{mean0}$ | 1e-6 edge at or below `surrogate_map_N{3,5}.txt` (the ladders sit ×0.85–0.93 below it at N = 5), at the same ξ for both N; best bounded Zalesak cell on the first bounded row, γ/u_max ≤ 1/4 | ≈ 2 + 16 GPU-h (RTX 3090 equivalent) | 0.1, 0.3 |
 | 0.5 | Maps and results | `heatmap.py`: worst, $E_s$, $d_{mean}/H$ per case; results into `zalesak_disk/README.md` and `advecting_drop/README.md`, figures into `evidence/` (kthviz) | — | — | 0 | 0.4 |
-| 0.6 | Step 2: does the rule hold at another H? | `gen_sweep.py hcheck`, N = 5, γ/u_max 1/8, H = 1/25 and 1/100: Zalesak full length at ξ 0.8549, 1.0259, 1.2311, 1.4773; the drop's first 5 % at 0.9467, 1.1361, 1.3633, 1.6359 | $E_r$, worst, against the H = 1/50 ladder's cells | criterion (`sweep/README.md` § The H check): Zalesak's lowest-$E_r$ ξ and the 1e-3 and 1e-6 edges within ×1.2 of H = 1/50's; a minimum at the lowest rung is undecided until ξ 0.7124 has run | ≈ 7 GPU-h | ladders ✓ |
+| 0.6 | Step 2: does the rule hold at another H? | `gen_sweep.py hcheck`, N = 5, γ/u_max 1/8, H = 1/25 and 1/100: Zalesak full length at ξ 0.7124, 0.8549, 1.0259, 1.2311, 1.4773; the drop's first 5 % at 0.9467, 1.1361, 1.3633, 1.6359 | $E_r$, worst, against the H = 1/50 ladder's cells | criterion (`sweep/README.md` § The H check): Zalesak's lowest-$E_r$ ξ and the 1e-3 and 1e-6 edges within ×1.2 of H = 1/50's; a lowest $E_r$ at the lowest rung, 0.7124, does not pass | ≈ 9 GPU-h | ladders ✓ |
 | 0.7 | Step 3: the N = 7 map | full grid, only if 0.6 passes; otherwise stop and ask the user | as 0.4 | the same ξ edges as N = 3 and 5, a smaller error | ≈ 68 GPU-h | 0.6 |
 | 0.8 | External checks | desk: edge vs prediction; mass to round-off; no z-variation; diagonal vs axis-aligned drop | — | — | 0 | 0.7 |
 | 0.9 | Optional: does the rule hold under strain? | Rider–Kothe at H = 1/32, N = 5, a ξ ladder, full length (the violation comes late) | worst, $E_r,E_s$ | — | ~40 min (estimate) | — |

@@ -13,7 +13,7 @@ Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecti
 
 | file | what it does |
 |---|---|
-| `gen_sweep.py pilot\|full\|ladder\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test; hcheck: 8, § The H check) |
+| `gen_sweep.py pilot\|full\|ladder\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test; hcheck: 9, § The H check) |
 | `run_sweep.sh build <root>` | writes `<root>/box.nmsh` with genmeshbox, 1/H elements per side as the manifest has it, makeneko each case from `common/psi_cdi.f90` and its `.f90`, links `./neko` into every cell, writes `<root>/dirlist.txt` |
 | `run_sweep.sh cell <root> <k>` / `all <root>` | runs manifest row k (or every row, then `measure`) with `$LAUNCH` (default `mpirun --bind-to none -np 1`), then writes the cell's `output/MANIFEST` |
 | `run_sweep.sh measure <root>` / `maps <root>` | `measure_sweep.py <root>` (scores, then maps) / only the maps from `<root>/results.csv`; `$PYTHON` (default `python3`) runs both |
@@ -67,7 +67,7 @@ Steps, Δt and compression numbers: `gen_sweep.py` output. Seconds: the mean ove
 
 **The order:**
 1. The full grid at N = 3 and N = 5, about 18 GPU-h.
-2. § The H check, about 7 GPU-h.
+2. § The H check, about 9 GPU-h.
 3. The full grid at N = 7, about 68 GPU-h, only if step 2 passes its criterion. Otherwise stop and ask the user.
 
 **No N = 6.** It costs about 30 GPU-h, its $E_s$ counts nodes (§ The pilots), and with N = 5 and 7 it spans only ×1.4 in N;
@@ -277,10 +277,10 @@ its H = 1/50 partner (`gen_sweep.py hcheck <root> --N 5 --H 1/25`, one root per 
 
 | case | ξ | run | scored |
 |---|---|---|---|
-| Zalesak | 0.8549, 1.0259, 1.2311, 1.4773 | T = 2 | everything |
+| Zalesak | 0.7124, 0.8549, 1.0259, 1.2311, 1.4773 | T = 2 | everything |
 | drop | 0.9467, 1.1361, 1.3633, 1.6359 | the first 5 % of T | worst only: it is not back at its start |
 
-Cost: the H = 1/50 cells' seconds times elements × steps, ×8 at H = 1/100 and ×1/8 at 1/25: about 7 GPU-h, nearly all of it
+Cost: the H = 1/50 cells' seconds times elements × steps, ×8 at H = 1/100 and ×1/8 at 1/25: about 9 GPU-h, nearly all of it
 Zalesak at 1/100.
 
 **The criterion, written before the runs.** At both H, each of these stays within one ladder step (×1.2) of its value at
@@ -294,9 +294,8 @@ H = 1/50. Then N = 7 runs; otherwise stop and ask the user.
 | Zalesak, 1e-6 edge | 1.11 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=2 --> | 0.92 <!-- src: =a/1.2; a=logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=2 -->–1.33 <!-- src: =a*1.2; a=logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=2 --> |
 | drop, 1e-6 edge | 1.271 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2 --> | 1.06 <!-- src: =a/1.2; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2 -->–1.53 <!-- src: =a*1.2; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2 --> |
 
-- **The rungs cannot see the first two move down.** Zalesak's lowest rung is itself the H = 1/50 minimum, and both ranges reach
-  below it. If the lowest $E_r$ is again at 0.8549, or the worst there is already ≤ 1e-3, the check is undecided until ξ = 0.7124 has run
-  at that H (the ladder's next rung down, about 1.4 GPU-h at 1/100).
+- **Zalesak's lowest rung, 0.7124, is one step below the H = 1/50 minimum,** so a minimum or a 1e-3 edge that moves down
+  within the allowed range is seen. A lowest $E_r$ at 0.7124 itself does not pass: the minimum may lie lower still.
 - **The drop has no 1e-3 edge to compare:** at H = 1/50 it lies below the ladder, ξ < 0.9467.
 
 ## Measures
