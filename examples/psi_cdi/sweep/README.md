@@ -42,7 +42,7 @@ Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecti
 
 | file | what it does |
 |---|---|
-| `gen_sweep.py pilot\|full\|ladder\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test; hcheck: 9, § The H check) |
+| `gen_sweep.py pilot\|full\|ladder\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test; hcheck: 10, § The H check) |
 | `run_sweep.sh build <root>` | writes `<root>/box.nmsh` with genmeshbox, 1/H elements per side as the manifest has it, makeneko each case from `common/psi_cdi.f90` and its `.f90`, links `./neko` into every cell, writes `<root>/dirlist.txt` |
 | `run_sweep.sh cell <root> <k>` / `all <root>` | runs manifest row k (or every row, then `measure`) with `$LAUNCH` (default `mpirun --bind-to none -np 1`), then writes the cell's `output/MANIFEST` |
 | `run_sweep.sh measure <root>` / `maps <root>` | `measure_sweep.py <root>` (scores, then maps) / only the maps from `<root>/results.csv`; `$PYTHON` (default `python3`) runs both |
@@ -307,7 +307,7 @@ its H = 1/50 partner (`gen_sweep.py hcheck <root> --N 5 --H 1/25`, one root per 
 | case | ξ | run | scored |
 |---|---|---|---|
 | Zalesak | 0.7124, 0.8549, 1.0259, 1.2311, 1.4773 | T = 2 | everything |
-| drop | 0.9467, 1.1361, 1.3633, 1.6359 | the first 5 % of T | worst only: it is not back at its start |
+| drop | 0.9467, 1.1361, 1.3633, 1.6359, 1.9631 | the first 5 % of T | worst only: it is not back at its start |
 
 Cost: the H = 1/50 cells' seconds times elements × steps, ×8 at H = 1/100 and ×1/8 at 1/25: about 9 GPU-h, nearly all of it
 Zalesak at 1/100.
@@ -324,8 +324,8 @@ not part of pass or fail.
 | drop, 1e-6 | 1.27 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2 --> | 1.06 <!-- src: =a/1.2; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2 -->–1.53 <!-- src: =a*1.2; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2 --> |
 | drop, 1e-12 | 1.59 <!-- src: logs/fold/figs/drop_fold.txt#line:edge12 gamma 0.1250 N 5!pick=2 --> | 1.32 <!-- src: =a/1.2; a=logs/fold/figs/drop_fold.txt#line:edge12 gamma 0.1250 N 5!pick=2 -->–1.90 <!-- src: =a*1.2; a=logs/fold/figs/drop_fold.txt#line:edge12 gamma 0.1250 N 5!pick=2 --> |
 
-- **The drop's 1e-12 edge can only be seen moving down.** Its upper limit lies above the top rung, 1.6359. If that rung does not
-  reach 1e-12, the edge is undecided until the ladder's next rung, ξ = 1.9631, has run at that H (about 2 minutes at 1/100).
+- **The rungs cover every range.** The drop's top rung, 1.9631, is above the 1e-12 edge's upper limit; an edge not reached by
+  then has moved too far.
 - **Two edges have nothing to compare with at H = 1/50:** the drop's 1e-3 edge lies below its ladder, and Zalesak does not
   reach 1e-12. They are reported if they appear.
 - Zalesak's lowest rung, 0.7124, is one step below its lowest $E_r$ at H = 1/50, 0.8549, so a best shape that moves lower shows.
@@ -436,7 +436,7 @@ PYTHON=/lscratch/sieburgh/local/venv-neko/bin/python ./run_sweep.sh all /scratch
 
 On Arrhenius (`../env/arrhenius-cuda.sh`): build on a GPU node, because the GPU nodes are aarch64 and the login
 node is x86_64 (`Rostam/ARRHENIUS.md`). One root per N and H. Run its cells with `sbatch --array=0-27 --time=<limit>
-arrhenius.slurm <root>`: 28 tasks of 4 cells, each task one case, so its four cells take about the same time. An H-check root has 9 cells:
+arrhenius.slurm <root>`: 28 tasks of 4 cells, each task one case, so its four cells take about the same time. An H-check root has 10 cells:
 `--array=0-2`; at H = 1/100 a Zalesak cell takes about 8 times its H = 1/50 time. Then
 `./run_sweep.sh manifest <root>` and `sbatch measure.slurm <root>`. The maps need kthviz (`../post/style.py`):
 `measure.slurm` draws them if kthviz is on `KTHVIZ_PATH`; otherwise copy `results.csv` back and run

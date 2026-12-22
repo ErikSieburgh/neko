@@ -72,7 +72,7 @@ LADDER = {"drop": {0.125: None, 1.0: None},       # ladder: gamma/u_max -> xi*_5
           "zalesak": {0.125: ZALESAK_XI5}}
 LADDER_STEP = 1.2                          # ladder: ratio of neighbouring xi
 HCHECK = {"zalesak": (slice(0, 5), 1.0),   # hcheck: rungs of the N = 5 ladder at gamma/u_max 1/8, fraction of T run
-          "drop": (slice(0, 4), 0.05)}
+          "drop": (slice(0, 5), 0.05)}
 REP_DT = 0.99875                           # repeat cells: dt x 0.99875 (T/dt kept an integer), the noise floor
 
 
