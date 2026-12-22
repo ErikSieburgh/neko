@@ -6,6 +6,7 @@ usage: heatmap.py sweep <results.csv> <tag> [case] [--label TEXT] [--axis xi|eps
        heatmap.py fold <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_fold.{png,pdf,svg,txt}
        heatmap.py shape <out dir> <tag> <results.csv>... -> <out dir>/<tag>_shape.{png,pdf,svg,txt}
        heatmap.py level <out dir> <tag> <results.csv>... -> <out dir>/<tag>_level.{png,pdf,svg,txt}
+       heatmap.py collapse <out dir> <tag> <results.csv>... -> <out dir>/<tag>_collapse.{png,pdf,svg,txt}
 
 --axis: the vertical axis, xi (default) or eps/H (the pilots' committed figures).
 edge: one map per case of the three overshoot edges (EDGES) of every csv (one N each) on the shared (xi,
@@ -27,12 +28,19 @@ level: the same ladder csvs, E_r against xi, raw and over its value at xi = 1.2,
       1.3 over their ladder minimum, worst at xi = 1.0 and 1.3 (log-log interpolated), and the spread of log10 E_r and
       log10 d_mean about a common curve once each N has its own height, on xi, eps/H and eps/h_GLL,min, over the
       axis range all the N share.
+collapse: the 1e-12 edge against gamma/u_max, on eps/H (left) and on xi (right), one colour per N: the 1D surrogate's
+      (surrogate_curve_N<N>.npz, lines) and the drop's in 2D (the csvs of `gen_sweep.py edge` or `ladder`; a bar from
+      the last rung above 1e-12 to the first from which every rung is below, a dot at the log-log interpolated edge).
+      Several csvs of one N are pooled. On xi also the central-difference line (1 + u_max/gamma)/2, a sufficient
+      condition, the edge measured at N = 1, where the 1D model is central differences, and the fit of
+      surrogate_fit.txt. A column whose rungs do not bracket the edge has no bar; the note under the figure lists it.
+      <tag>_collapse.txt: per gamma and N, the 1D and the 2D edge, the bracket, and the ratios to the 1D edge and the fit.
 
 Every map prints its value in each cell; files are .png, .pdf and .svg.
 Per case in the csv (or only [case]: zalesak | drop), repeat cells (rep = 1) left out:
-         bounded  the worst violation of [0, 1] in classes, with the crossover line of Mirjalili, Ivey & Mani
-                  (2020), eps/dx >= (1 + u_max/gamma)/2: their boundedness condition for second-order central
-                  differences on a uniform mesh (proved with explicit Euler, tested with RK2-RK4). It is drawn at
+         bounded  the worst violation of [0, 1] in classes, with the line eps/dx = (1 + u_max/gamma)/2: above it
+                  second-order central differences on a uniform mesh are bounded (proved with explicit Euler, tested
+                  with RK2-RK4); a sufficient condition. It is drawn at
                   dx = H/N, the mean GLL spacing, as a reference only: it is not a bound for GLL with BDF3/EXT3.
          shape    the shape error E_s
          more     the secondary measures: E_r, |E_v| (left uncoloured when every value is below EV_ROUNDOFF) and
@@ -71,7 +79,8 @@ ERR_CMAP = style.cmap("kth_blues")
 BOUND = 1e-6                            # bounded: worst overshoot <= 1e-6
 DIV_WORST = 0.5                         # a run that stopped early with worst above this blew up
 EV_ROUNDOFF = 1e-9                      # |E_v| below this everywhere: round-off, not coloured
-MIR = dict(color=INK, ls=(0, (5, 3)), lw=1.4)
+CDL = dict(color=INK, ls=(0, (5, 3)), lw=1.4)
+N1_COL = "#8A8A8A"
 AXIS = {"xi": ("xi", "$\\xi=N\\varepsilon/H$"), "eps": ("xi_h", "$\\varepsilon/H$")}
 
 
@@ -191,8 +200,8 @@ def sweep_case(rows, case, tag, label, out, axis="xi"):
     fig, ax = plt.subplots(figsize=(8.6, 6.6))
     bound_map(fig, ax, x, y, W, fail)
     g = np.geomspace(edges(x)[0], edges(x)[-1], 200)
-    ax.plot(g, (1 / g + 1) / (2 * (n if axis == "eps" else 1)), **MIR)
-    h, l = [Line2D([], [], **MIR)], ["Mirjalili et al. (2020), central FD at $\\Delta x=H/N$"]
+    ax.plot(g, (1 / g + 1) / (2 * (n if axis == "eps" else 1)), **CDL)
+    h, l = [Line2D([], [], **CDL)], ["$(1+u_{\\max}/\\gamma)/2$: central differences at $\\Delta x=H/N$"]
     axes(ax, x, y, f"{head}: worst overshoot", ylab)
     ax.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False, fontsize=10)
     fig.tight_layout()
@@ -284,14 +293,14 @@ def edge(out, tag, fns):
                         "$\\gamma/u_{\\max}$ " + ", ".join(f"{g:.3g}" for g in off)
                     miss.setdefault((name, where), []).append(str(n))
         g = np.geomspace(ex[0], ex[-1], 200)
-        ax.plot(g, (1 / g + 1) / 2, **MIR)
+        ax.plot(g, (1 / g + 1) / 2, **CDL)
         axes(ax, x, y, f"{CASE.get(case, case)}: worst overshoot at most the label above each line")
         ax.set_xlim(ex[0], ex[-1])
         ax.set_ylim(ey[0], ey[-1])
         ax.grid(True, color=PALETTE["guide"], lw=0.6)
         h = [Line2D([], [], color=PALETTE[f"phase{k + 1}"], lw=2.2, label=f"$N={n}$") for k, (n, _) in enumerate(sets)]
         h += [Line2D([], [], color=INK, lw=1.6, ms=6, label=f"${name}$", **sty) for _, name, sty in EDGES]
-        h += [Line2D([], [], label="Mirjalili et al. (2020), central FD", **MIR)]
+        h += [Line2D([], [], label="$(1+u_{\\max}/\\gamma)/2$, central differences", **CDL)]
         ax.legend(handles=h, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False, fontsize=10, ncol=len(h),
                   columnspacing=1.0, handletextpad=0.4)
         note = [f"Not reached on this grid: ${name}$ at $N$ = {', '.join(ns)} ({where})" for (name, where), ns in miss.items()]
@@ -539,6 +548,68 @@ def level(out, tag, fns):
     save(fig, f"{tag}_level", out)
 
 
+def collapse(out, tag, fns):
+    pool = {}
+    for fn in fns:
+        for r in csv.DictReader(open(fn)):
+            if r["case"] == "drop" and r.get("rep", "0") in ("0", ""):
+                pool.setdefault(int(round(float(r["xi"]) / float(r["xi_h"]))), {})[r["tag"]] = r
+    ns = sorted(pool)
+    one = {n: np.load(os.path.join(HERE, f"surrogate_curve_N{n}.npz")) for n in ns}
+    fit = next(l.split() for l in open(os.path.join(HERE, "surrogate_fit.txt")) if l.startswith("fit 1e-12 half"))
+    a, b = float(fit[4]), float(fit[6])
+    fitted = lambda g: a + b * g ** -0.5
+    lines, miss = [f"# heatmap.py collapse: {' '.join(fns)}", "# the 1e-12 edge in xi; 2D interpolated between the bracket's rungs"], []
+    fig, axs = plt.subplots(1, 2, figsize=(13.2, 5.9))
+    for k, n in enumerate(ns):
+        col, G, E = PALETTE[f"phase{k + 1}"], one[n]["gamma"], one[n]["edge"][list(one[n]["bounds"]).index(BOUND12)]
+        for ax, s in ((axs[0], 1 / n), (axs[1], 1.0)):
+            ax.plot(G, E * s, color=col, lw=2.0, label=f"$N={n}$")
+        for g in sorted({float(r["gamma"]) for r in pool[n].values()}):
+            e, lo, hi = fold_edge(*ladder(pool[n].values(), g), BOUND12)
+            e1 = float(E[np.argmin(np.abs(G - g))])
+            lines.append(f"edge12 gamma {g:6.4f} N {n} xi {e:7.4f} bracket {lo:7.4f} {hi:7.4f} 1D {e1:7.4f} "
+                         f"ratio {e / e1:.3f} fit {e / fitted(g):.3f}")
+            if np.isnan(e):
+                miss.append(f"$N={n}$ at {g:.3g}")
+                continue
+            for ax, s in ((axs[0], 1 / n), (axs[1], 1.0)):
+                x = g * 1.09 ** (k - (len(ns) - 1) / 2)
+                ax.plot([x, x], [lo * s, hi * s], color=col, lw=1.6, solid_capstyle="butt")
+                ax.plot([x, x], [lo * s, hi * s], "_", color=col, ms=9, mew=1.6)
+                ax.plot(x, e * s, "o", color=col, ms=6.5, mec="white", mew=0.8)
+    g = np.geomspace(1 / 40, 2.5, 200)
+    axs[1].plot(g, (1 + 1 / g) / 2, **CDL)
+    q = np.load(os.path.join(HERE, "surrogate_curve_N1_H250.npz"))
+    axs[1].plot(q["gamma"], q["edge"][list(q["bounds"]).index(BOUND12)], color=N1_COL, lw=2.0)
+    axs[1].plot(g, fitted(g), color=INK, ls=(0, (1, 1.6)), lw=1.8)
+    for ax, yl, yt, t in ((axs[0], "$\\varepsilon/H$", (0.1, 0.2, 0.4, 0.8), "Width over the element size"),
+                          (axs[1], "$\\xi=N\\varepsilon/H$", (0.5, 1, 2, 4, 8, 16), "Width over the mean node spacing")):
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xticks([2.0 ** -i for i in range(5, -2, -1)], ["1/32", "1/16", "1/8", "1/4", "1/2", "1", "2"])
+        ax.set_yticks(yt, [f"{t:g}" for t in yt])
+        ax.minorticks_off()
+        ax.set_xlabel("$\\gamma/u_{\\max}$")
+        ax.set_ylabel(yl)
+        ax.set_title(t, fontsize=13, loc="left")
+    h = [Line2D([], [], color=PALETTE[f"phase{k + 1}"], lw=2.2, label=f"$N={n}$") for k, n in enumerate(ns)]
+    h += [Line2D([], [], color=N1_COL, lw=2.2, label="$N=1$: central differences, measured"),
+          Line2D([], [], color=INK, lw=2.0, label="1D model"),
+          Line2D([], [], color=INK, lw=0, marker="o", ms=6.5, label="2D drop, bar: the rungs around it"),
+          Line2D([], [], label="$(1+u_{\\max}/\\gamma)/2$, central differences, sufficient", **CDL),
+          Line2D([], [], color=INK, ls=(0, (1, 1.6)), lw=1.8,
+                 label=f"fit ${a:.2f}+{b:.2f}\\,(u_{{\\max}}/\\gamma)^{{1/2}}$")]
+    fig.legend(handles=h, loc="lower center", ncol=4, frameon=False, fontsize=10, columnspacing=1.6, handletextpad=0.5)
+    if miss:
+        fig.text(0.01, 0.1, "Not bracketed by its rungs: " + ", ".join(miss), fontsize=9.5)
+    fig.suptitle("The thinnest interface with an overshoot of at most $10^{-12}$", fontsize=14, x=0.01, y=0.985, ha="left")
+    fig.tight_layout(rect=(0, 0.13 if miss else 0.09, 1, 0.98))
+    open(os.path.join(out, f"{tag}_collapse.txt"), "w").write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    save(fig, f"{tag}_collapse", out)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     label = None
@@ -561,6 +632,9 @@ if __name__ == "__main__":
     elif args and args[0] == "level" and len(args) >= 4:
         os.makedirs(args[1], exist_ok=True)
         level(args[1], args[2], args[3:])
+    elif args and args[0] == "collapse" and len(args) >= 4:
+        os.makedirs(args[1], exist_ok=True)
+        collapse(args[1], args[2], args[3:])
     elif args and args[0] == "fold" and len(args) >= 4:
         os.makedirs(args[1], exist_ok=True)
         fold(args[1], args[2], args[3:])
