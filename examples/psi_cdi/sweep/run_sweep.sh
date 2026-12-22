@@ -7,8 +7,9 @@
 #                                   binary's hash in <root>/binaries.txt, link it as ./neko into every cell dir and
 #                                   write <root>/dirlist.txt (manifest order). Run it where the cells will run:
 #                                   makeneko builds for that machine's architecture.
-#   ./run_sweep.sh cell <root> <k>  run manifest row k (1-based) here, then write its output/MANIFEST
-#   ./run_sweep.sh all <root>       every row, one after another, then `measure`
+#   ./run_sweep.sh cell <root> <k>  run manifest row k (1-based) here, then write its output/MANIFEST; exits with the
+#                                   run's code, after noting a failure in <root>/timing.txt
+#   ./run_sweep.sh all <root>       every row, one after another, then `measure`; exits 1 if a row failed
 #   ./run_sweep.sh measure <root>   measure_sweep.py: <root>/results.csv, then the maps in <root>/figs/
 #   ./run_sweep.sh maps <root>      only the maps, from <root>/results.csv (heatmap.py sweep, tag = basename of root)
 #   ./run_sweep.sh manifest <root>  write output/MANIFEST in every cell that has an output dir and a log (for cells
@@ -84,17 +85,20 @@ case $cmd in
     row=$(sed -n "$((k + 1))p" "$root/manifest.csv")
     c=$(echo "$row" | cut -d, -f1); tag=$(echo "$row" | cut -d, -f2)
     d="$root/$c/$tag"
-    t0=$(date +%s)
+    t0=$(date +%s); rc=0
     # --bind-to none: Open MPI's default binds the rank to core 0, and every cell would share it.
     (cd "$d" && ${LAUNCH:-mpirun --bind-to none -np 1} "$root/$c/neko" "$tag.case" > run.log 2>&1) \
-      || echo "FAILED $tag" >> "$root/timing.txt"
+      || { rc=$?; echo "FAILED $tag" >> "$root/timing.txt"; }
     echo "$tag $t0 $(date +%s) $(( $(date +%s) - t0 )) $(hostname)" >> "$root/timing.txt"
     manifest_cell "$c" "$tag"
+    exit "$rc"
     ;;
   all)
-    for k in $(seq 1 "$(nrows)"); do "$0" cell "$root" "$k"; done
+    bad=0
+    for k in $(seq 1 "$(nrows)"); do "$0" cell "$root" "$k" || bad=1; done
     echo done
     "$0" measure "$root"
+    exit "$bad"
     ;;
   measure)
     "$PY" "$HERE/measure_sweep.py" "$root"
