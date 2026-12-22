@@ -28,15 +28,17 @@ level: the same ladder csvs, E_r against xi, raw and over its value at xi = 1.2,
       1.3 over their ladder minimum, worst at xi = 1.0 and 1.3 (log-log interpolated), and the spread of log10 E_r and
       log10 d_mean about a common curve once each N has its own height, on xi, eps/H and eps/h_GLL,min, over the
       axis range all the N share.
-collapse: the 1e-12 edge against gamma/u_max, on eps/H (left) and on xi (right), one colour per N: the 1D surrogate's
-      (surrogate_curve_N<N>.npz, lines) and the drop's in 2D (the csvs of `gen_sweep.py edge` or `ladder`; a bar from
-      the last rung above 1e-12 to the first from which every rung is below, a dot at the log-log interpolated edge).
+collapse: the 1e-6 edge against gamma/u_max, on eps/H (left) and on xi (right), one colour per N, with the 1e-12 edge
+      as a thin pale line: the 1D surrogate's (surrogate_curve_N<N>.npz, lines) and the 1e-6 edges of the cases in 2D
+      (the csvs of `gen_sweep.py edge` or `ladder`; a bar from the last rung above 1e-6 to the first from which every
+      rung is below, a mark at the log-log interpolated edge; marks at one gamma are spread sideways to be seen).
       Several csvs of one N are pooled. On xi also the central-difference line (1 + u_max/gamma)/2, a sufficient
-      condition, the edge measured at N = 1, where the 1D model is central differences, and the fit of
+      condition, the 1e-6 edge measured at N = 1, where the 1D model is central differences, and the 1e-6 fit of
       surrogate_fit.txt. A column whose rungs do not bracket the edge has no bar; the note under the figure lists it.
       Also one PDF per panel for a paper, at printed size, with no title and eps/(H/N) for xi:
       <tag>_paper_eps_over_{H,dx}.pdf.
-      <tag>_collapse.txt: per gamma and N, the 1D and the 2D edge, the bracket, and the ratios to the 1D edge and the fit.
+      <tag>_collapse.txt: per edge (edge6, edge12), case, gamma and N, the 1D and the 2D edge, the bracket, and the
+      ratios to the 1D edge and the fit.
 
 Every map prints its value in each cell; files are .png, .pdf and .svg.
 Per case in the csv (or only [case]: zalesak | drop), repeat cells (rep = 1) left out:
@@ -559,43 +561,55 @@ def collapse(out, tag, fns):
     pool = {}
     for fn in fns:
         for r in csv.DictReader(open(fn)):
-            if r["case"] == "drop" and r.get("rep", "0") in ("0", ""):
-                pool.setdefault(int(round(float(r["xi"]) / float(r["xi_h"]))), {})[r["tag"]] = r
-    ns = sorted(pool)
+            if r.get("rep", "0") in ("0", ""):
+                pool.setdefault((r["case"], int(round(float(r["xi"]) / float(r["xi_h"])))), {})[r["tag"]] = r
+    ns = sorted({n for _, n in pool})
     one = {n: np.load(os.path.join(HERE, f"surrogate_curve_N{n}.npz")) for n in ns}
-    fit = next(l.split() for l in open(os.path.join(HERE, "surrogate_fit.txt")) if l.startswith("fit 1e-12 half"))
-    a, b = float(fit[4]), float(fit[6])
-    fitted = lambda g: a + b * g ** -0.5
-    lines, miss, pts = [f"# heatmap.py collapse: {' '.join(fns)}",
-                        "# the 1e-12 edge in xi; 2D interpolated between the bracket's rungs"], [], []
-    for k, n in enumerate(ns):
-        G, E = one[n]["gamma"], one[n]["edge"][list(one[n]["bounds"]).index(BOUND12)]
-        for g in sorted({float(r["gamma"]) for r in pool[n].values()}):
-            e, lo, hi = fold_edge(*ladder(pool[n].values(), g), BOUND12)
-            e1 = float(E[np.argmin(np.abs(G - g))])
-            lines.append(f"edge12 gamma {g:6.4f} N {n} xi {e:7.4f} bracket {lo:7.4f} {hi:7.4f} 1D {e1:7.4f} "
-                         f"ratio {e / e1:.3f} fit {e / fitted(g):.3f}")
-            if np.isnan(e):
-                miss.append(f"$N={n}$ at {g:.3g}")
-            else:
-                pts.append((k, n, g, e, lo, hi))
     q = np.load(os.path.join(HERE, "surrogate_curve_N1_H250.npz"))
+    edges = lambda d, bound: d["edge"][list(d["bounds"]).index(bound)]
+    fits = {}
+    for b in (BOUND, BOUND12):
+        v = next(l.split() for l in open(os.path.join(HERE, "surrogate_fit.txt")) if l.startswith(f"fit {b:.0e} half"))
+        fits[b] = float(v[4]), float(v[6])
+    fitted = lambda g, b: fits[b][0] + fits[b][1] * g ** -0.5
+    lines, miss, pts = [f"# heatmap.py collapse: {' '.join(fns)}",
+                        "# the 1e-6 and 1e-12 edges in xi; 2D interpolated between the bracket's rungs"], [], []
+    for name, b in (("edge6", BOUND), ("edge12", BOUND12)):
+        for c, n in sorted(pool):
+            for g in sorted({float(r["gamma"]) for r in pool[(c, n)].values()}):
+                e, lo, hi = fold_edge(*ladder(pool[(c, n)].values(), g), b)
+                e1 = float(edges(one[n], b)[np.argmin(np.abs(one[n]["gamma"] - g))])
+                lines.append(f"{name} {c} gamma {g:6.4f} N {n} xi {e:7.4f} bracket {lo:7.4f} {hi:7.4f} 1D {e1:7.4f} "
+                             f"ratio {e / e1:.3f} fit {e / fitted(g, b):.3f}")
+                if np.isfinite(e):
+                    pts.append((b, c, n, g, e, lo, hi))
+                elif b == BOUND:
+                    miss.append(f"{CASE[c]}, $N={n}$ at {g:.3g}")
+    both = {g for b, c, _, g, *_ in pts if b == BOUND and c == "zalesak"}
+    cases = [c for c in ("drop", "zalesak") if any(p[1] == c for p in pts)]
+    mark = {"drop": dict(marker="o", mec="white"), "zalesak": dict(marker="D", mfc="white")}
 
     def panel(ax, over_dx, z=1.0):
         """The edges over H/N (with the central-difference line, N = 1 and the fit) or over H; z scales the marks."""
         for k, n in enumerate(ns):
-            E = one[n]["edge"][list(one[n]["bounds"]).index(BOUND12)]
-            ax.plot(one[n]["gamma"], E / (1 if over_dx else n), color=PALETTE[f"phase{k + 1}"], lw=2.0 * z)
-        for k, n, g, e, lo, hi in pts:
-            x, c, d = g * 1.09 ** (k - (len(ns) - 1) / 2), PALETTE[f"phase{k + 1}"], 1 if over_dx else n
-            ax.plot([x, x], [lo / d, hi / d], color=c, lw=1.6 * z, solid_capstyle="butt")
-            ax.plot([x, x], [lo / d, hi / d], "_", color=c, ms=9 * z, mew=1.6 * z)
-            ax.plot(x, e / d, "o", color=c, ms=6.5 * z, mec="white", mew=0.8 * z)
+            col, d = PALETTE[f"phase{k + 1}"], 1 if over_dx else n
+            ax.plot(one[n]["gamma"], edges(one[n], BOUND12) / d, color=col, lw=1.3 * z, alpha=0.45, zorder=1.5)
+            ax.plot(one[n]["gamma"], edges(one[n], BOUND) / d, color=col, lw=2.2 * z)
         if over_dx:
             g = np.geomspace(1 / 40, 2.5, 200)
             ax.plot(g, (1 + 1 / g) / 2, **{**CDL, "lw": 1.4 * z})
-            ax.plot(q["gamma"], q["edge"][list(q["bounds"]).index(BOUND12)], color=N1_COL, lw=2.0 * z)
-            ax.plot(g, fitted(g), color=INK, ls=(0, (1, 1.6)), lw=1.8 * z)
+            ax.plot(q["gamma"], edges(q, BOUND), color=N1_COL, lw=2.2 * z)
+            ax.plot(g, fitted(g, BOUND), color=INK, ls=(0, (1, 1.6)), lw=1.8 * z)
+        for b, c, n, g, e, lo, hi in pts:
+            if b != BOUND:
+                continue
+            k, d = ns.index(n), 1 if over_dx else n
+            shift = k - (len(ns) - 1) / 2 + (0 if g not in both else len(ns) / 2 * (1 if c == "drop" else -1))
+            x, col = g * 1.085 ** shift, PALETTE[f"phase{k + 1}"]
+            ax.plot([x, x], [lo / d, hi / d], color=col, lw=1.3 * z, solid_capstyle="butt", zorder=3)
+            ax.plot([x, x], [lo / d, hi / d], "_", color=col, ms=7 * z, mew=1.3 * z, zorder=3)
+            ax.plot(x, e / d, ls="", ms=(6.5 if c == "drop" else 5.2) * z, zorder=4,
+                    **{"color": col, "mec": col, "mew": 1.0 * z, **mark[c]})
         yt = (0.5, 1, 2, 4, 8, 16) if over_dx else (0.1, 0.2, 0.4, 0.8)
         ax.set_xscale("log")
         ax.set_yscale("log")
@@ -609,17 +623,21 @@ def collapse(out, tag, fns):
         if over_dx:
             h.append(Line2D([], [], color=N1_COL, lw=2.2 * z, label="$N=1$: central differences, measured" if long else
                             "$N=1$ (central differences)"))
-        h += [Line2D([], [], color=INK, lw=2.0 * z, label="1D model"),
-              Line2D([], [], color=INK, lw=0, marker="o", ms=6.5 * z, label="2D drop, bar: the rungs around it" if long
-                     else "2D drop")]
+        h += [Line2D([], [], color=INK, lw=2.2 * z, label="1D model, $\\leq10^{-6}$"),
+              Line2D([], [], color=INK, lw=1.3 * z, alpha=0.45, label="1D model, $\\leq10^{-12}$")]
+        for c in cases:
+            h.append(Line2D([], [], ls="", ms=(6.5 if c == "drop" else 5.2) * z, label={"drop": "2D drop", "zalesak": "2D Zalesak"}[c]
+                            + (", $\\leq10^{-6}$" + (", bar: the rungs around it" if c == "drop" else "") if long else ""),
+                            **{"color": INK, "mec": INK, "mew": 1.0 * z, **mark[c]}))
         if over_dx:
+            a, b = fits[BOUND]
             h += [Line2D([], [], label="$(1+u_{\\max}/\\gamma)/2$" + (", central differences, sufficient" if long else ""),
                          **{**CDL, "lw": 1.4 * z}),
-                  Line2D([], [], color=INK, ls=(0, (1, 1.6)), lw=1.8 * z,
-                         label=("fit " if long else "") + f"${a:.2f}+{b:.2f}\\,(u_{{\\max}}/\\gamma)^{{1/2}}$")]
+                  Line2D([], [], color=INK, ls=(0, (1, 1.6)), lw=1.8 * z, label=("fit to $10^{-6}$: " if long else "")
+                         + f"${a:.2f}+{b:.2f}\\,(u_{{\\max}}/\\gamma)^{{1/2}}$")]
         return h
 
-    fig, axs = plt.subplots(1, 2, figsize=(13.2, 5.9))
+    fig, axs = plt.subplots(1, 2, figsize=(13.2, 6.1))
     for ax, dx, yl, t in ((axs[0], False, "$\\varepsilon/H$", "Width over the element size"),
                           (axs[1], True, "$\\xi=N\\varepsilon/H$", "Width over the mean node spacing")):
         panel(ax, dx)
@@ -628,9 +646,10 @@ def collapse(out, tag, fns):
     fig.legend(handles=handles(True, 1.0, True), loc="lower center", ncol=4, frameon=False, fontsize=10,
                columnspacing=1.6, handletextpad=0.5)
     if miss:
-        fig.text(0.01, 0.1, "Not bracketed by its rungs: " + ", ".join(miss), fontsize=9.5)
-    fig.suptitle("The thinnest interface with an overshoot of at most $10^{-12}$", fontsize=14, x=0.01, y=0.985, ha="left")
-    fig.tight_layout(rect=(0, 0.13 if miss else 0.09, 1, 0.98))
+        fig.text(0.01, 0.125, "Not bracketed by its rungs: " + "; ".join(miss), fontsize=9.5)
+    fig.suptitle("The thinnest interface with an overshoot of at most $10^{-6}$, and of at most $10^{-12}$", fontsize=14,
+                 x=0.01, y=0.985, ha="left")
+    fig.tight_layout(rect=(0, 0.155 if miss else 0.12, 1, 0.98))
     open(os.path.join(out, f"{tag}_collapse.txt"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
     save(fig, f"{tag}_collapse", out)
@@ -640,7 +659,7 @@ def collapse(out, tag, fns):
             panel(ax, dx, 0.6)
             ax.set_ylabel(yl)
             ax.legend(handles=handles(dx, 0.6, False), loc="upper right", frameon=False, handlelength=1.8,
-                      labelspacing=0.3, borderaxespad=0.0)
+                      labelspacing=0.25, borderaxespad=0.0)
             fn = os.path.join(out, f"{tag}_paper_{name}.pdf")
             fig.savefig(fn, bbox_inches=None)
             plt.close(fig)
