@@ -11,10 +11,13 @@ Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 309
 - [ ] The user pushes the sweep branch and clones it on Arrhenius.
 - [ ] 0.3 **run**, optional: two gate cells on Arrhenius, inside `logs/gate/envelope/BANDS.md` (~15 min).
 - [x] 0.25 **code**: the ε axis is ξ = Nε/H, shared by every N; `heatmap.py edge`; `arrhenius.slurm`, 4 cells per task (`sweep/README.md` § Why ξ).
-- [ ] 0.4 **run**: the N = 5 grid, 112 cells (≈ 14 GPU-h); first `arrhenius.slurm --array=0` alone, to test the script.
+- [x] 0.26 **code**: `gen_sweep.py --H` and `hcheck`; both edges on `heatmap.py edge`; the rule under test and the H check's criterion (`sweep/README.md`).
+- [ ] 0.4 **run**, step 1: the full grids at N = 3 and N = 5, 112 cells each (≈ 2 + 16 GPU-h); on Arrhenius, first `arrhenius.slurm --array=0` alone, to test the script.
 - [ ] 0.5 **desk**: heatmaps, results into the Zalesak and drop READMEs.
-- [ ] 0.6 **run**: N = 6 and 7 on the same ξ grid (≈ 30 + 67 GPU-h); decide from the N = 5 timings whether N = 6 needs only a ξ-diagonal; compare across N by $d_{mean}$.
-- [ ] 0.7 **desk**: the edge map of all three N (`heatmap.py edge`) against the prediction, mass, z-variation.
+- [ ] 0.6 **run**, step 2: the H check, N = 5 at H = 1/25 and 1/100 (≈ 7 GPU-h), against the criterion in `sweep/README.md` § The H check: Zalesak's lowest-$E_r$ ξ and the 1e-3 and 1e-6 edges within ×1.2 of H = 1/50's.
+- [ ] 0.7 **run**, step 3, only if 0.6 passes: the full grid at N = 7 (≈ 68 GPU-h). If it does not, stop and ask the user.
+- [ ] 0.8 **desk**: the edge map of N = 3, 5, 7 (`heatmap.py edge`) against the prediction, mass, z-variation.
+- [ ] 0.9 **run**, optional: a full-length ξ ladder on Rider–Kothe at H = 1/32 (~40 min, estimate): does the rule hold under strain?
 
 ## Phase 2: surface tension (items 5, 6)
 

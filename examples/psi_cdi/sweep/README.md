@@ -1,26 +1,31 @@
 # The (ξ, γ/u_max) sweep
 
-How the CDI parameters set boundedness and shape error, on one plane shared by N = 5, 6 and 7: $\xi=N\varepsilon/H$,
-the width over the mean GLL spacing, against $\gamma/u_{\max}$. A reader with order N and element size H reads $\xi$
-off the maps and sets $\varepsilon=\xi H/N$. Two cases: Zalesak's
-disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell is one Neko run.
+How the CDI parameters set boundedness and shape error, on one plane shared by N = 3, 5 and 7: $\xi=N\varepsilon/H$,
+the width over the mean GLL spacing, against $\gamma/u_{\max}$.
+
+**The rule under test:** choose $\varepsilon=\xi H/N$ with ξ between 1.0 (near the lowest $E_r$ on Zalesak, overshoot
+about 1e-3) and 1.3 (overshoot about 1e-6). N folds into ξ for *choosing* ε. The *size* of the error does not fold: it
+is reported per N. Limits: § What the rule does not cover.
+
+Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell is one Neko run.
 
 ## Files
 
 | file | what it does |
 |---|---|
-| `gen_sweep.py pilot\|full\|ladder <root> --N n [--c0 c] [--case c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test) |
-| `run_sweep.sh build <root>` | writes `<root>/box.nmsh` with genmeshbox, makeneko each case from `common/psi_cdi.f90` and its `.f90`, links `./neko` into every cell, writes `<root>/dirlist.txt` |
+| `gen_sweep.py pilot\|full\|ladder\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test; hcheck: 8, § The H check) |
+| `run_sweep.sh build <root>` | writes `<root>/box.nmsh` with genmeshbox, 1/H elements per side as the manifest has it, makeneko each case from `common/psi_cdi.f90` and its `.f90`, links `./neko` into every cell, writes `<root>/dirlist.txt` |
 | `run_sweep.sh cell <root> <k>` / `all <root>` | runs manifest row k (or every row, then `measure`) with `$LAUNCH` (default `mpirun --bind-to none -np 1`), then writes the cell's `output/MANIFEST` |
 | `run_sweep.sh measure <root>` / `maps <root>` | `measure_sweep.py <root>` (scores, then maps) / only the maps from `<root>/results.csv`; `$PYTHON` (default `python3`) runs both |
 | `run_sweep.sh manifest <root>` | writes `output/MANIFEST` in every cell run by another launcher (a job array over `dirlist.txt`) |
-| `measure_sweep.py <root> [out.csv] [--no-maps]` | E_r, E_s, E_v, worst overshoot, zspread, contour distance d_mean/d_max/d_mean0 → `<root>/results.csv`, then `heatmap.py sweep` on it |
+| `measure_sweep.py <root> [out.csv] [--no-maps]` | E_r, E_s, E_v, worst overshoot, zspread, contour distance d_mean/d_max/d_mean0 → `<root>/results.csv` (a run of only part of its full time: status `partial`, worst and zspread only), then `heatmap.py sweep` on it |
 | `arrhenius.slurm <root>` | the cells as an Arrhenius GPU job array, 4 cells per task, one per GH200 (untested) |
 | `measure.slurm <root>` | `measure_sweep.py` as an Arrhenius CPU job (partition fat, `$WORK/apps/venv-neko-post`) |
 | `heatmap.py sweep <csv> <tag> [case] [--label TEXT] [--axis xi\|eps]` | per case, next to the csv in `figs/`: `<tag>_<case>_bounded` (worst overshoot), `_shape` ($E_s$), `_more` ($E_r$, $\lvert E_v\rvert$, $d_{mean}/H$) |
-| `heatmap.py edge <dir> <tag> <csv>...` | per case, the bounded edge of every csv (one N each) as a step line on the shared (ξ, γ/u_max) plane |
-| `heatmap.py fold <dir> <tag> <csv>...` | the fold test: worst against ξ, a curve per N (ladder csvs), a panel per γ/u_max; each N's edge ξ* and its shift onto N = 5 → `<dir>/<tag>_fold.{png,pdf,svg,txt}` |
+| `heatmap.py edge <dir> <tag> <csv>...` | per case, both overshoot edges (1e-6 and 1e-3) of every csv (one N each) on the shared (ξ, γ/u_max) plane |
+| `heatmap.py fold <dir> <tag> <csv>...` | the fold test: worst against ξ, a curve per N (ladder csvs), a panel per γ/u_max; each N's edge ξ* and its shift onto N = 5, and its 1e-3 edge → `<dir>/<tag>_fold.{png,pdf,svg,txt}` |
 | `heatmap.py shape <dir> <tag> <csv>...` | the fold test's shape error: $E_s$ and $d_{mean}/H$ against ξ, a curve per N, a column per γ/u_max; the `.txt` has each curve's shift onto and ratio to N = 5, also for $E_r$ → `<dir>/<tag>_shape.{png,pdf,svg,txt}` |
+| `heatmap.py level <dir> <tag> <csv>...` | the ladders' $E_r$ against ξ, raw and over its value at ξ = 1.2; the `.txt` has each error over its ladder minimum at ξ 1.0–1.3 and how well the curves collapse with one height per N → `<dir>/<tag>_level.{png,pdf,svg,txt}` |
 | `surrogate1d.py map --N n` | the 1D prediction → `surrogate_map_N<n>.{npz,txt}`; `gen_sweep.py full` places the repeat cells from it |
 | `surrogate1d.py curve --N n` | worst against ξ (×1.05 apart) at γ/u_max 1/8 and 1, and its edge ξ* → `surrogate_curve_N<n>.{npz,txt}`; `gen_sweep.py ladder` centres on the N = 5 edge |
 | `pilots/pilot_N{5,6,7}.csv`, `timing_N*.txt`, `manifest_N*.csv` | the 3×3 pilot cells of both cases, their timings and generator manifests, from the old branch (§ The pilots (old code)) |
@@ -40,48 +45,50 @@ disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell
 | repeats | 7 per case, one per γ column on the first row `surrogate_map_N<N>.npz` predicts bounded, at Δt × 0.99875 (`rep = 1`, tag `_r`) |
 | pilot | ξ ∈ {0.5, 1.2245, 3.0} × γ/u_max ∈ {1/8, 1/2, 2} (`PILOT`); the old pilots ran ε/H {0.1, 0.2449, 0.6} at every N |
 
-Fixed in every cell (`gen_sweep.py`): H = 1/50 on the unit square, 50×50×1 elements; BDF3/EXT3; dealias on;
+Fixed in every cell (`gen_sweep.py`): H = 1/50 on the unit square, 50×50×1 elements (`--H` changes it, for § The H check); BDF3/EXT3; dealias on;
 `reinitialize` false, so ψ at t = 0 is the inverse tanh map of φ and is then transported; `svv_psi` c0 = 0.1 at
 N/2; φ's solver tolerance 1e-12; frames at t = 0 and T only; the `bnd` log line every 100 steps
 (`LOG_EVERY` in `../common/psi_cdi.f90`). Every other key comes from `zalesak_e0p2449_g0p5.case` and
 `drop_e0p2449_g0p5.case`. The N = 5 Zalesak cell at ξ 1.2245, γ/u_max 1/2 equals the shipped
 `zalesak_e0p2449_g0p5.case` except for the mesh path and the output directory.
 
-Δt is the same for every grid cell of one N. It is the N = 5 step count scaled by h_GLL,min(5)/h_GLL,min(N), so the
-compression number γ u_max Δt / h_GLL,min at γ/u_max = 2 changes by at most 0.0001 across N, and stays below the 0.05 that
+Δt is the same for every grid cell of one N. It is the N = 5 step count scaled by h_GLL,min(5)/h_GLL,min(N) (and by 1/H), so the
+compression number γ u_max Δt / h_GLL,min at γ/u_max = 2 changes by at most 0.0002 across N, and stays below the 0.05 that
 `psi_cdi.f90` enforces (`C_COMP_MAX`):
 
-| N | Zalesak steps / Δt | drop steps / Δt | compression number at γ/u_max = 2 (Zalesak / drop) | old pilot s per cell (Zalesak / drop) |
-|---|---|---|---|---|
-| 5 | 80000 / 2.50e-5 | 28800 / 4.91e-5 | 0.0473 / 0.0418 | 913 / 328 |
-| 6 | 110800 / 1.81e-5 | 39900 / 3.54e-5 | 0.0472 / 0.0418 | 1936 / 748 |
-| 7 | 146600 / 1.36e-5 | 52800 / 2.68e-5 | 0.0473 / 0.0418 | 4351 / 1492 |
+| N | Zalesak steps / Δt | drop steps / Δt | compression number at γ/u_max = 2 (Zalesak / drop) | s per cell (Zalesak / drop) | 112 cells, GPU-h |
+|---|---|---|---|---|---|
+| 3 | 34100 / 5.87e-5 | 12300 / 1.15e-4 | 0.0471 / 0.0416 | 90 / 35 | 2 |
+| 5 | 80000 / 2.50e-5 | 28800 / 4.91e-5 | 0.0473 / 0.0418 | 793 / 239 | 16 |
+| 7 | 146600 / 1.36e-5 | 52800 / 2.68e-5 | 0.0473 / 0.0418 | 3296 / 1056 | 68 |
 
-Steps, Δt and compression numbers: `gen_sweep.py` output. Seconds: the mean over each case's completed cells in
-`pilots/timing_N*.txt`, host egidius (RTX 3090), one cell at a time, old code. This branch's base cells at N = 5 took
-642–671 s (Zalesak) and 234–245 s (drop) on the same GPU (`../*/logs/gate/dev/*/time.log`). Scaled by the pilots'
-N-ratios, one grid of 112 cells is about 14 GPU-hours at N = 5, 30 at N = 6 and 67 at N = 7.
+Steps, Δt and compression numbers: `gen_sweep.py` output. Seconds: the mean over the ladder cells of § The fold test
+(`../logs/fold/*/timing.txt`), host egidius (RTX 3090), one cell at a time.
 
-## Why ξ, and N as a sampled third axis
+**The order:**
+1. The full grid at N = 3 and N = 5, about 18 GPU-h.
+2. § The H check, about 7 GPU-h.
+3. The full grid at N = 7, about 68 GPU-h, only if step 2 passes its criterion. Otherwise stop and ask the user.
 
-- **ξ lines up the bounded edge across N.** On the drop at N = 3, 5 and 7 it does to within ×1.07 (§ The fold test). In the 1D surrogate the smallest bounded row moves little with N on ξ;
-  on ε/H it falls with N, and on $\varepsilon/h_{\mathrm{GLL,min}}$ it rises with N:
+**No N = 6.** It costs about 30 GPU-h, its $E_s$ counts nodes (§ The pilots), and with N = 5 and 7 it spans only ×1.4 in N;
+N = 3, 5, 7 span ×2.3.
 
-| γ/u_max | smallest bounded ξ, N = 5 | N = 6 | N = 7 |
+## Why ξ
+
+- **Both overshoot edges line up on ξ across N.** The 1e-6 edge does to within ×1.07 on the drop and ×1.04 on Zalesak
+  (§ The fold test). The 1e-3 edge on Zalesak is at ξ 0.95 <!-- src: logs/fold/figs/zalesak_fold.txt#line:edge3 gamma 0.1250 N 3!pick=2 -->, 0.93 <!-- src: logs/fold/figs/zalesak_fold.txt#line:edge3 gamma 0.1250 N 5!pick=2 --> and 0.98 <!-- src: logs/fold/figs/zalesak_fold.txt#line:edge3 gamma 0.1250 N 7!pick=2 --> at N = 3, 5, 7. In the 1D surrogate the smallest
+  row bounded to 1e-6 also moves little with N on ξ:
+
+| γ/u_max | smallest bounded ξ, N = 3 | N = 5 | N = 7 |
 |---|---|---|---|
-| 1/8 | 1.65 <!-- src: =5*a; a=sweep/surrogate_map_N5.txt#line:eps/H 0.3302!pick=0 --> | 1.47 <!-- src: =6*a; a=sweep/surrogate_map_N6.txt#line:eps/H 0.2449!pick=0 --> | 1.71 <!-- src: =7*a; a=sweep/surrogate_map_N7.txt#line:eps/H 0.2449!pick=0 --> |
-| 2 | 0.91 <!-- src: =5*a; a=sweep/surrogate_map_N5.txt#line:eps/H 0.1817!pick=0 --> | 1.09 <!-- src: =6*a; a=sweep/surrogate_map_N6.txt#line:eps/H 0.1817!pick=0 --> | 0.94 <!-- src: =7*a; a=sweep/surrogate_map_N7.txt#line:eps/H 0.1348!pick=0 --> |
+| 1/8 | 1.80 <!-- src: =3*a; a=sweep/surrogate_map_N3.txt#line:eps/H 0.6000!pick=0 --> | 1.65 <!-- src: =5*a; a=sweep/surrogate_map_N5.txt#line:eps/H 0.3302!pick=0 --> | 1.71 <!-- src: =7*a; a=sweep/surrogate_map_N7.txt#line:eps/H 0.2449!pick=0 --> |
+| 2 | 0.99 <!-- src: =3*a; a=sweep/surrogate_map_N3.txt#line:eps/H 0.3302!pick=0 --> | 0.91 <!-- src: =5*a; a=sweep/surrogate_map_N5.txt#line:eps/H 0.1817!pick=0 --> | 0.94 <!-- src: =7*a; a=sweep/surrogate_map_N7.txt#line:eps/H 0.1348!pick=0 --> |
 
-  Bounded: worst ≤ 1e-6 (`surrogate_map_N*.txt`, `## worst`). The surrogate's rows are the old ε/H grid; the
-  table converts them.
-- **Shape error does not line up on any of the three.** In the pilots, Zalesak's $d_{mean}$ falls with N at a fixed
-  ξ, ε/H or $\varepsilon/h_{\mathrm{GLL,min}}$. So the shape maps stay one per N; the boundedness edge of all three N
-  goes on one map (`heatmap.py edge`).
+  (`surrogate_map_N*.txt`, `## worst`; its rows are the old ε/H grid, converted here.)
+- **On Zalesak the error against ξ has the same form at every N, at a different height** (§ Boundedness and shape
+  together). So one ξ serves every N, and the shape maps stay one per N.
 - **γ stays γ/u_max.** At a fixed ξ the edge sits at the same γ/u_max at every N, and Δt is scaled per N, so the
   compression number does not change with N.
-- **N = 5, 6, 7 all run the full grid:** 112 cells each, 336 in all, about 14 + 30 + 67 GPU-h at RTX 3090 speed
-  (§ The grid). N = 6's $E_s$ counts nodes (§ The pilots), so its map is read through $d_{mean}$. Whether a ξ-diagonal
-  at N = 6 is enough is decided from the N = 5 timings on Arrhenius.
 
 ## The fold test
 
@@ -216,7 +223,7 @@ ladder: the geometric-mean ratio of $d_{mean}$ to N = 5's at equal ξ.
 
 ![Zalesak: shape error against ξ](figs/zalesak_shape.png)
 
-- **Boundedness lines up on ξ; shape error does not.** At a ξ that bounds every N, the shape error still falls with N.
+- **The size of the error does not line up on ξ.** At a ξ that bounds every N, it still falls with N.
 - **Zalesak: $E_s$ and $d_{mean}$ show the same trends.** Both fall with N at every ξ, and neither falls with ξ above
   the edge. So the smallest bounded ξ has the best shape of the bounded cells.
 - **Drop: $E_s$ cannot compare the N.** It is 0 in every N = 3 cell, where $d_{mean}$ is largest: no GLL node lies
@@ -225,6 +232,72 @@ ladder: the geometric-mean ratio of $d_{mean}$ to N = 5's at equal ξ.
 - **Why the two differ:** to first order the area between the curves is the perimeter times $d_{mean}$, which would make
   $E_s\approx d_{mean}/(2A)$, A the exact area. $E_s$ samples that area at the GLL nodes, so its size is not reliable
   when the curves are much closer than the node spacing.
+
+**The form of the error against ξ.** A shift along ξ cannot see curves that differ by a constant factor, so here each N
+gets its own height (`heatmap.py level`):
+
+![Zalesak: E_r against ξ, raw and relative](figs/zalesak_level.png)
+
+![drop: E_r against ξ, raw and relative](figs/drop_level.png)
+
+Zalesak, γ/u_max 1/8: $E_r$ above its own ladder minimum, in %.
+
+<!-- results: labels=1 -->
+| N | ξ of the minimum | at ξ 1.0 | 1.1 | 1.2 | 1.3 |
+|---|---|---|---|---|---|
+| 3 | 0.66 <!-- src: logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 3 !pick=6 --> | 8 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 3 !pick=2 --> | 12 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 3 !pick=3 --> | 16 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 3 !pick=4 --> | 19 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 3 !pick=5 --> |
+| 5 | 0.85 <!-- src: logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 5 !pick=6 --> | 3 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 5 !pick=2 --> | 10 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 5 !pick=3 --> | 19 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 5 !pick=4 --> | 27 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 5 !pick=5 --> |
+| 7 | 1.06 <!-- src: logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 7 !pick=6 --> | 0 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 7 !pick=2 --> | 3 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 7 !pick=3 --> | 12 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 7 !pick=4 --> | 21 <!-- src: =100*(a-1); a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 7 !pick=5 --> |
+
+- **Zalesak: one curve times a factor per N, up to ξ ≈ 1.3.** Above that N = 7 rises faster. With one height per N, the
+  N = 5 and 7 curves differ by 0.012 <!-- src: logs/fold/figs/zalesak_level.txt#line:spread E_r gamma 0.1250 N 5,7 on xi:!pick=3 --> decades rms on ξ, 0.040 <!-- src: logs/fold/figs/zalesak_level.txt#line:spread E_r gamma 0.1250 N 5,7 on eps/H:!pick=3 --> on ε/H and 0.035 <!-- src: logs/fold/figs/zalesak_level.txt#line:spread E_r gamma 0.1250 N 5,7 on eps/hmin:!pick=3 --> on
+  $\varepsilon/h_{\mathrm{GLL,min}}$. For $d_{mean}$, ξ (0.016 <!-- src: logs/fold/figs/zalesak_level.txt#line:spread d_mean gamma 0.1250 N 5,7 on xi:!pick=3 -->) and $\varepsilon/h_{\mathrm{GLL,min}}$ (0.015 <!-- src: logs/fold/figs/zalesak_level.txt#line:spread d_mean gamma 0.1250 N 5,7 on eps/hmin:!pick=3 -->) tie.
+- **Drop: ξ is not the best axis for the error, and there is no best ξ.** $E_r$ falls all the way up the ladder. With one
+  height per N, N = 5 and 7 differ by 0.070 <!-- src: logs/fold/figs/drop_level.txt#line:spread E_r gamma 0.1250 N 5,7 on xi:!pick=3 --> decades on ξ against 0.032 <!-- src: logs/fold/figs/drop_level.txt#line:spread E_r gamma 0.1250 N 5,7 on eps/hmin:!pick=3 --> on $\varepsilon/h_{\mathrm{GLL,min}}$ at γ/u_max 1/8, and
+  0.031 <!-- src: logs/fold/figs/drop_level.txt#line:spread E_r gamma 1.0000 N 5,7 on xi:!pick=3 --> against 0.008 <!-- src: logs/fold/figs/drop_level.txt#line:spread E_r gamma 1.0000 N 5,7 on eps/hmin:!pick=3 --> at 1. So the lower end of the rule rests on Zalesak alone.
+- **$E_s$ gives a different best ξ from $E_r$.** On Zalesak it is smallest at the lowest rung for every N, where φ is unbounded;
+  at ξ = 1.0 it is 1.4 <!-- src: logs/fold/figs/zalesak_level.txt#line:over_min E_s gamma 0.1250 N 3 !pick=2 -->, 2.1 <!-- src: logs/fold/figs/zalesak_level.txt#line:over_min E_s gamma 0.1250 N 5 !pick=2 --> and 2.1 <!-- src: logs/fold/figs/zalesak_level.txt#line:over_min E_s gamma 0.1250 N 7 !pick=2 --> times that at N = 3, 5, 7. "Near the lowest" in the rule means $E_r$.
+- With N = 3 included, the shared range on ε/H and $\varepsilon/h_{\mathrm{GLL,min}}$ is only ×1.2, too short to compare the axes.
+
+### What the rule does not cover
+
+- **γ/u_max below 1/8.** The best ξ is measured at 1/8 only. The surrogate's 1e-6 edge moves up as γ falls: at 1/32 and
+  N = 5 the worst is still 3.4e-6 <!-- src: sweep/surrogate_map_N5.txt#line:eps/H 0.4451!pick=1 --> at ξ 2.2. The full grids measure it.
+- **Another H.** Every cell so far has H = 1/50 (§ The H check).
+- **N = 3's best ξ:** its minimum is at the ladder's lowest rung, so it may lie lower.
+- **N = 3 at ξ = 1.3 on the drop:** the worst is 6.7e-6 <!-- src: logs/fold/figs/drop_level.txt#line:worst gamma 0.1250 N 3 !pick=3 -->, above 1e-6; at ξ = 1.0 it is 1.8e-3 <!-- src: logs/fold/figs/drop_level.txt#line:worst gamma 0.1250 N 3 !pick=2 -->.
+- **Straining flow.** On the drop, the first 5 % of the run sets the edge to within 1 % <!-- src: =100*(1-a); a=logs/fold/figs/drop_early5.txt#line:gamma 0.1250 N 3!last --> (`../logs/fold/figs/drop_early5.txt`), so it
+  says little about a flow that keeps straining the interface. Rider–Kothe at ξ = 1, γ = 1 reaches 7.4e-4 <!-- src: logs/gate/stageB/scores/dev/rk_h64_g1.json#worst --> at H = 1/64
+  (`../rider_kothe/README.md`), where the drop at γ/u_max 1 is at round-off.
+
+## The H check
+
+Does the rule hold at another H? N = 5, γ/u_max 1/8, H = 1/25 and 1/100, on rungs of the H = 1/50 ladders, so every cell has
+its H = 1/50 partner (`gen_sweep.py hcheck <root> --N 5 --H 1/25`, one root per H):
+
+| case | ξ | run | scored |
+|---|---|---|---|
+| Zalesak | 0.8549, 1.0259, 1.2311, 1.4773 | T = 2 | everything |
+| drop | 0.9467, 1.1361, 1.3633, 1.6359 | the first 5 % of T | worst only: it is not back at its start |
+
+Cost: the H = 1/50 cells' seconds times elements × steps, ×8 at H = 1/100 and ×1/8 at 1/25: about 7 GPU-h, nearly all of it
+Zalesak at 1/100.
+
+**The criterion, written before the runs.** At both H, each of these stays within one ladder step (×1.2) of its value at
+H = 1/50. Then N = 7 runs; otherwise stop and ask the user.
+
+<!-- results: labels=1 -->
+| at H = 1/50, N = 5 | ξ | range allowed |
+|---|---|---|
+| Zalesak, lowest $E_r$ | 0.855 <!-- src: logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 5 !last --> | 0.71 <!-- src: =a/1.2; a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 5 !last -->–1.03 <!-- src: =a*1.2; a=logs/fold/figs/zalesak_level.txt#line:over_min E_r gamma 0.1250 N 5 !last --> |
+| Zalesak, 1e-3 edge | 0.930 <!-- src: logs/fold/figs/zalesak_fold.txt#line:edge3 gamma 0.1250 N 5!pick=2 --> | 0.78 <!-- src: =a/1.2; a=logs/fold/figs/zalesak_fold.txt#line:edge3 gamma 0.1250 N 5!pick=2 -->–1.12 <!-- src: =a*1.2; a=logs/fold/figs/zalesak_fold.txt#line:edge3 gamma 0.1250 N 5!pick=2 --> |
+| Zalesak, 1e-6 edge | 1.11 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=2 --> | 0.92 <!-- src: =a/1.2; a=logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=2 -->–1.33 <!-- src: =a*1.2; a=logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=2 --> |
+| drop, 1e-6 edge | 1.271 <!-- src: logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2 --> | 1.06 <!-- src: =a/1.2; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2 -->–1.53 <!-- src: =a*1.2; a=logs/fold/figs/drop_fold.txt#line:gamma 0.1250 N 5!pick=2 --> |
+
+- **The rungs cannot see the first two move down.** Zalesak's lowest rung is itself the H = 1/50 minimum, and both ranges reach
+  below it. If the lowest $E_r$ is again at 0.8549, or the worst there is already ≤ 1e-3, the check is undecided until ξ = 0.7124 has run
+  at that H (the ladder's next rung down, about 1.4 GPU-h at 1/100).
+- **The drop has no 1e-3 edge to compare:** at H = 1/50 it lies below the ladder, ξ < 0.9467.
 
 ## Measures
 
@@ -331,7 +404,7 @@ PYTHON=/lscratch/sieburgh/local/venv-neko/bin/python ./run_sweep.sh all /scratch
 (`sweep_N5_<case>_bounded.png`, `_shape.png`, `_more.png`).
 
 On Arrhenius (`../env/arrhenius-cuda.sh`): build on a GPU node, because the GPU nodes are aarch64 and the login
-node is x86_64 (`Rostam/ARRHENIUS.md`). One root per N. Run its cells with `sbatch --array=0-27 --time=<limit>
+node is x86_64 (`Rostam/ARRHENIUS.md`). One root per N and H. Run its cells with `sbatch --array=0-27 --time=<limit>
 arrhenius.slurm <root>`: 28 tasks of 4 cells, each task one case, so its four cells take about the same time. Then
 `./run_sweep.sh manifest <root>` and `sbatch measure.slurm <root>`. The maps need kthviz (`../post/style.py`):
 `measure.slurm` draws them if kthviz is on `KTHVIZ_PATH`; otherwise copy `results.csv` back and run

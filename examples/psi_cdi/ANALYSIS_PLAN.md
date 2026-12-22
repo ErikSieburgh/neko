@@ -11,7 +11,7 @@ Investigations of the ψ-CDI method, each split into small todos. A todo has a q
 
 | item | todos | new code | GPU cost (known) | waits on |
 |---|---|---|---|---|
-| 0 parameter sweep | 0.1–0.7 | rebase + docs | ≈ 14 + 30 + 67 GPU-h (Arrhenius) | user push |
+| 0 parameter sweep | 0.1–0.9 | rebase + docs | ≈ 2 + 16 + 7 GPU-h, then 68 if the H check passes | user push |
 | 4 γ vs β | 4.1–4.5 | none | ~10 min + 2.4 h | — |
 | 1 extent | 1.1–1.6 | none (keys exist) | ~10 min + 3 min + 19 min | blow-up diagnosis |
 | 3 map seed | 3.1–3.5 | small (seed option) | ~3 min (+ 20 min) | blow-up diagnosis |
@@ -30,7 +30,7 @@ Order:
 ---
 
 ## Item 0 — The full (ξ = Nε/H, γ/u_max) parameter sweep (first task)
-**Decided.** First task, before surface tension. It runs on Arrhenius from a clone of the sweep branch. N = 5 first, then 6 and 7. No local pilot rerun. The old branch's small sweep (pilots at N = 5, 6, 7) must be on the new branch with clean docs.
+**Decided.** First task, before surface tension. N folds into ξ for choosing ε; the size of the error is reported per N. Rule under test: ε = ξH/N with ξ between 1.0 and 1.3 (`sweep/README.md`). Three steps in order: the full grids at N = 3 and 5; the H check at N = 5; the full grid at N = 7 only if the H check passes. No N = 6. The old branch's small sweep (pilots at N = 5, 6, 7) must be on the new branch with clean docs.
 
 ### Todos
 
@@ -39,21 +39,23 @@ Order:
 | 0.1 | Bring the sweep branch up to main | rebase `eriksie/psi-transport/sweep` (`sweep/`, `env/arrhenius-cuda.sh`) onto main `1b38d29a0a9`; fix base-case paths (old manifests name `examples/zalesak_disk/zalesak.case`; main ships `zalesak_e0p2449_g0p5.case`); `measure_sweep.py` through main's `post/` (contour fix `a1064f78a01`) | `gen_sweep.py full` into the scratchpad: 112 cells; the N = 5 cell ε/H 0.2449, γ 1/2 differs from the shipped case only in mesh path and output dir; `measure_sweep.py` on main's gate frames matches `score.json` | — | dev time | — |
 | 0.2 | Document the old small sweep on the new branch | `sweep/README.md`: one section "Pilots (old code)": grid, the 1D surrogate and M-matrix finding (Mirjalili's bound reproduced at N = 1, empty at N = 5), the pilot verdicts at N = 5, 6, 7, the cross-N summary, cost per cell; labelled: exact ψ(0), uniform $u_{\max}$ in `svv_psi`, not cell-for-cell comparable with main. Sources: old checkout `examples/zalesak_disk/logs/sweep_n{5,6,7}_2026-11-06/PREREGISTERED.txt`, `sweep_full_2026-11-07/ARRHENIUS_SWEEP.md`, `pilots/*.csv`. Delete superseded text | `claim-auditor` on the README; `tests/check_docs.py` source tags | — | dev time | 0.1 |
 | 0.3 | Cross-machine check (two cells, optional) | Arrhenius: gate cells Zalesak ε/H 0.2449 γ 0.5 and drop ε/H 0.2449 γ 0.5 at N = 5 | inside `logs/gate/envelope/BANDS.md` | inside the bands | ~15 min GPU | 0.1, user push |
-| 0.4 | The N = 5 map | full grid, 112 cells, job array over `dirlist.txt`; `measure.slurm` on a CPU node | `results.csv`: $E_r,E_s,E_v$, worst, zspread, $d_{mean},d_{max},d_{mean0}$ | edge as `surrogate_map_N5.txt` (bounded ≤ 1e-6 from ε/H 0.2449 at γ ≥ 1/4, 0.3302 at γ ≥ 1/8, 0.4451 everywhere); drop $d_{mean}=d_{mean0}$ within 2 % at ε/H ≥ 0.2449; best bounded Zalesak cell at ε/H 0.1817–0.2449, γ ≤ 1/4 (pilot: 0.2449, 1/8) | ≈ 14 GPU-h (RTX 3090 equivalent) | 0.1, 0.3 |
+| 0.4 | Step 1: the N = 3 and N = 5 maps | full grid, 112 cells per N, job array over `dirlist.txt`; `measure.slurm` on a CPU node | `results.csv`: $E_r,E_s,E_v$, worst, zspread, $d_{mean},d_{max},d_{mean0}$ | 1e-6 edge at or below `surrogate_map_N{3,5}.txt` (the ladders sit ×0.85–0.93 below it at N = 5), at the same ξ for both N; best bounded Zalesak cell on the first bounded row, γ/u_max ≤ 1/4 | ≈ 2 + 16 GPU-h (RTX 3090 equivalent) | 0.1, 0.3 |
 | 0.5 | Maps and results | `heatmap.py`: worst, $E_s$, $d_{mean}/H$ per case; results into `zalesak_disk/README.md` and `advecting_drop/README.md`, figures into `evidence/` (kthviz) | — | — | 0 | 0.4 |
-| 0.6 | N = 6 and 7 | same grid; compare across N by $d_{mean}$ ($E_s$ quantised at even N) | as 0.4 | the edge moves down ~1 row from N = 5 to 6, less from 6 to 7 (surrogate, old NEXT_SESSION B.1) | ≈ 30 + 67 GPU-h | 0.5 |
-| 0.7 | External checks | desk: edge vs prediction; mass to round-off; no z-variation; diagonal vs axis-aligned drop | — | — | 0 | 0.6 |
+| 0.6 | Step 2: does the rule hold at another H? | `gen_sweep.py hcheck`, N = 5, γ/u_max 1/8, H = 1/25 and 1/100: Zalesak full length at ξ 0.8549, 1.0259, 1.2311, 1.4773; the drop's first 5 % at 0.9467, 1.1361, 1.3633, 1.6359 | $E_r$, worst, against the H = 1/50 ladder's cells | criterion (`sweep/README.md` § The H check): Zalesak's lowest-$E_r$ ξ and the 1e-3 and 1e-6 edges within ×1.2 of H = 1/50's; a minimum at the lowest rung is undecided until ξ 0.7124 has run | ≈ 7 GPU-h | ladders ✓ |
+| 0.7 | Step 3: the N = 7 map | full grid, only if 0.6 passes; otherwise stop and ask the user | as 0.4 | the same ξ edges as N = 3 and 5, a smaller error | ≈ 68 GPU-h | 0.6 |
+| 0.8 | External checks | desk: edge vs prediction; mass to round-off; no z-variation; diagonal vs axis-aligned drop | — | — | 0 | 0.7 |
+| 0.9 | Optional: does the rule hold under strain? | Rider–Kothe at H = 1/32, N = 5, a ξ ladder, full length (the violation comes late) | worst, $E_r,E_s$ | — | ~40 min (estimate) | — |
 
-A second H (constant γ against constant β) and a strained case are item 4's question. They stay out of item 0.
+The H check fixes γ/u_max. Constant γ against constant β stays out of item 0.
 
 ### What exists (branch `eriksie/psi-transport/sweep`, 2 commits on `e2258c851b9`)
 - `47d6484f91a` `sweep/` tooling: `gen_sweep.py`, `run_sweep.sh`, `measure_sweep.py`, `heatmap.py`, `surrogate1d.py`, `measure.slurm`, `pilots/`, `surrogate_map_N{5,6,7}.txt`; `6fcbac1f801` `env/arrhenius-cuda.sh` (untested). README: `sweep/README.md` on that branch.
 - Grid (README "The grid"): Zalesak (T = 2) and the diagonal drop (T = √2); H = 1/50, 50×50×1; ξ = Nε/H ∈ {0.5, 0.674, 0.9085, 1.2245, 1.651, 2.2255, 3.0} at every N (ε/H 0.1–0.6 at N = 5; why: `sweep/README.md` § Why ξ); γ/u_max ∈ {1/32 … 2} (7 values, ×2); 7 repeat cells per case at Δt × 0.99875; 112 cells per N. BDF3, dealias, `reinitialize` false, `svv_psi` c0 0.1, φ tolerance 1e-12. One Δt per N, compression number ≤ 0.0473 < `C_COMP_MAX` 0.05.
-- Measures: $E_r,E_s,E_v$ (Eqs. 79–81, `post/norms.py`), worst overshoot, zspread, $d_{mean},d_{max}$ (in H), $d_{mean0}$ (the t = 0 floor). $E_s$ is quantised at even N (memory `even-n-es-node-count`): use $d_{mean}$ across N.
+- Measures: $E_r,E_s,E_v$ (Eqs. 79–81, `post/norms.py`), worst overshoot, zspread, $d_{mean},d_{max}$ (in H), $d_{mean0}$ (its t = 0 value). $E_s$ counts nodes, and is 0 in every N = 3 drop cell: use $d_{mean}$ across N.
 - **Prediction already written:** `surrogate_map_N5.txt` (1D model): worst ≤ 1e-6 needs ε/H ≥ 0.2449 at γ/u_max ≥ 1/4, ε/H ≥ 0.3302 at γ ≥ 1/8, ε/H ≥ 0.4451 everywhere; ε/H = 0.1 is never bounded (worst 1.1e-2–7.9e-2).
 - Old 3×3 pilots (`pilots/pilot_N5.csv`): **ran with the exact ψ(0)** (old user file default `psi_init = exact`). They are obsolete as a reference for main. Against the surrogate, Zalesak N = 5: ε/H 0.1 unbounded as predicted (worst 0.031 at γ 1/8; γ 2 diverged at t = 0.31); ε/H 0.2449 more bounded than predicted (3.9e-9 vs 3.7e-5 at γ 1/8).
-- docs branch `NEXT_SESSION.md` §5 (`claude/psi-transport-docs-93778b`): rebase first (before δ = e^-25 `747749f3226` and the contour fix `a1064f78a01`, a chord between contour pieces); cross-machine check first (two gate cells on Arrhenius inside `logs/gate/envelope/BANDS.md`); then the full grid at N = 5, 6, 7.
-- Cost per cell on main (gate dev runs, RTX 3090, N = 5, ε/H 0.2449): Zalesak 642–671 s, drop 234–245 s (`time.log`). The old pilots took 913 / 328 s at N = 5, 1936 / 748 at N = 6, 4351 / 1492 at N = 7 (`pilots/timing_N*.txt`). Scaling main's N = 5 time by the pilots' N-ratios: one N = 5 grid ≈ 56 × (660 + 240) s ≈ 14 GPU-h; N = 6 ≈ 30 GPU-h; N = 7 ≈ 67 GPU-h (RTX 3090 equivalent).
+- docs branch `NEXT_SESSION.md` §5 (`claude/psi-transport-docs-93778b`): rebase first (before δ = e^-25 `747749f3226` and the contour fix `a1064f78a01`, a chord between contour pieces); cross-machine check first (two gate cells on Arrhenius inside `logs/gate/envelope/BANDS.md`).
+- Cost per cell (`logs/fold/*/timing.txt`, RTX 3090, means): Zalesak 90 / 793 / 3296 s and drop 35 / 239 / 1056 s at N = 3 / 5 / 7, so a grid of 56 + 56 cells is ≈ 2 / 16 / 68 GPU-h.
 - Arrhenius: aarch64 GH200 nodes, build on a GPU node (memory `arrhenius-notes`, `../Rostam/ARRHENIUS.md`). The branch must be pushed before remote runs: the user does that, not an agent.
 - Link to item 4: a map at one H only reparametrises the (ξ, γ) plane. It cannot choose between fixed γ and fixed β (memory `gamma-eps-over-h`).
 
