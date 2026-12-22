@@ -5,19 +5,27 @@ usage: heatmap.py sweep <results.csv> <tag> [case] [--label TEXT] [--axis xi|eps
        heatmap.py edge <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_<case>_edge.*
        heatmap.py fold <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_fold.{png,pdf,svg,txt}
        heatmap.py shape <out dir> <tag> <results.csv>... -> <out dir>/<tag>_shape.{png,pdf,svg,txt}
+       heatmap.py level <out dir> <tag> <results.csv>... -> <out dir>/<tag>_level.{png,pdf,svg,txt}
 
 --axis: the vertical axis, xi (default) or eps/H (the pilots' committed figures).
-edge: one map per case of the bounded edge of every csv (one N each) on the shared (xi, gamma/u_max) plane: per
-      gamma column, the smallest xi bounded at every xi above it (worst <= 1e-6), drawn as a step line per N.
+edge: one map per case of both overshoot edges of every csv (one N each) on the shared (xi, gamma/u_max) plane: per
+      gamma column, the xi from which every cell up has worst <= 1e-6 (filled) and <= 1e-3 (open), log-log
+      interpolated as in fold. A triangle on the grid's floor: the edge is at or below the lowest row.
 fold: the fold test (README, § The fold test), one csv per N of `gen_sweep.py ladder` cells: worst against xi, one
       curve per N, a panel per gamma/u_max, the 1D surrogate's curve (surrogate_curve_N<N>.npz) dashed where it
       exists (the drop only). Per gamma and N, the edge xi* (worst <= 1e-6 from there up; log-log interpolated between the two rungs
       that bracket it) and the shift xi*(N)/xi*(5); also the least-squares log-xi shift of the whole curve onto
-      N = 5's (worst clipped at FOLD_FLOOR, at least 3 points in N = 5's range). <tag>_fold.txt holds the numbers.
+      N = 5's (worst clipped at FOLD_FLOOR, at least 3 points in N = 5's range). <tag>_fold.txt holds the numbers,
+      and the edge at worst <= 1e-3 (lines `edge3`).
 shape: the same ladder csvs, shape error against xi, one curve per N, a column per gamma/u_max: E_s (a zero, no node
       between the two curves, is an open marker on the panel's floor) and d_mean/H; cells with worst > 1e-6 are
       faded. <tag>_shape.txt: for d_mean, d_mean/d_mean0 and E_r, per gamma and N, the least-squares log-xi shift
       onto N = 5's curve (as fold), its rms in log10, the rms at no shift, and the mean ratio to N = 5 at equal xi.
+level: the same ladder csvs, E_r against xi, raw and over its value at xi = 1.2, one curve per N, a row per
+      gamma/u_max; the band is the rule's range, XI_RULE. <tag>_level.txt: per N, E_r, d_mean and E_s at xi = 1.0 to
+      1.3 over their ladder minimum, worst at the band's ends (log-log interpolated), and the spread of log10 E_r and
+      log10 d_mean about a common curve once each N has its own height, on xi, eps/H and eps/h_GLL,min, over the
+      axis range all the N share.
 
 Every map prints its value in each cell; files are .png, .pdf and .svg.
 Per case in the csv (or only [case]: zalesak | drop), repeat cells (rep = 1) left out:
@@ -219,72 +227,68 @@ def sweep(fn, tag, case=None, label=None, axis="xi"):
                    os.path.join(os.path.dirname(os.path.abspath(fn)), "figs"), axis)
 
 
-def bounded_edge(rows):
-    """Per gamma, the smallest xi such that every completed cell at xi and above is bounded (nan: none)."""
-    out = {}
-    for g in sorted({float(r["gamma"]) for r in rows}):
-        col = sorted((float(r["xi"]), r) for r in rows if float(r["gamma"]) == g)
-        edge = np.nan
-        for xi, r in reversed(col):
-            if r.get("status", "ok") != "ok" or not num(r, "worst") <= BOUND:
-                break
-            edge = xi
-        out[g] = edge
-    return out
+FOLD_FLOOR = 1e-13                      # fold: worst below this is round-off (and 0 prints as 0)
+
+
+BOUND3 = 1e-3                           # the looser edge
+XI_RULE = (1.0, 1.3)                    # the rule under test: eps = xi H/N (README)
+SCORED = ("ok", "partial")              # statuses whose worst counts (partial: measure_sweep.py)
+
+
+def fold_edge(x, w, bound=BOUND):
+    """The xi from which worst <= bound: (value, lo, hi). lo, hi bracket it; nan where the rungs do not."""
+    bad = np.where(~(w <= bound))[0]
+    if not bad.size:
+        return np.nan, np.nan, x[0]                   # bounded at every rung: at or below x[0]
+    i = bad[-1]
+    if i == len(x) - 1:
+        return np.nan, x[-1], np.nan                  # unbounded at the top rung
+    la, lb = np.log10(np.clip(w[i:i + 2], FOLD_FLOOR, 1.0))       # a diverged rung (inf) counts as 1
+    f = (la - np.log10(bound)) / (la - lb) if la > lb else 0.5
+    return float(np.exp(np.log(x[i]) + f * (np.log(x[i + 1]) - np.log(x[i])))), x[i], x[i + 1]
+
+
+def ladder(rows, g):
+    """(xi, worst) of one gamma column, xi ascending; inf where the cell did not finish."""
+    col = sorted((float(r["xi"]), num(r, "worst") if r.get("status", "ok") in SCORED else np.inf)
+                 for r in rows if float(r["gamma"]) == g)
+    return np.array([c[0] for c in col]), np.array([c[1] for c in col])
 
 
 def edge(out, tag, fns):
     sets = []
     for fn in fns:
         rows = [r for r in csv.DictReader(open(fn)) if r.get("rep", "0") in ("0", "")]
-        n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
-        sets.append((n, rows))
+        sets.append((int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"]))), rows))
     sets.sort(key=lambda t: t[0])
     for case in sorted({r["case"] for _, rows in sets for r in rows}):
         allr = [r for _, rows in sets for r in rows if r["case"] == case]
         x = np.array(sorted({float(r["gamma"]) for r in allr}))
         y = np.array(sorted({float(r["xi"]) for r in allr}))
         ex, ey = edges(x), edges(y)
-        fig, ax = plt.subplots(figsize=(8.0, 6.2))
-        h, l = [], []
+        fig, ax = plt.subplots(figsize=(8.0, 6.4))
         for k, (n, rows) in enumerate(sets):
-            e = bounded_edge([r for r in rows if r["case"] == case])
-            # step line on the cell edges below each column's lowest bounded xi
-            xs, ys = [], []
-            for j, g in enumerate(x):
-                v = e.get(g, np.nan)
-                yv = ey[list(y).index(v)] if np.isfinite(v) else ey[-1]
-                xs += [ex[j], ex[j + 1]]
-                ys += [yv, yv]
-            col = PALETTE[f"phase{k + 1}"]
-            ax.plot(xs, ys, color=col, lw=2.2)
-            h.append(Line2D([], [], color=col, lw=2.2))
-            l.append(f"$N={n}$")
+            rows = [r for r in rows if r["case"] == case]
+            gs, col = [g for g in x if any(float(r["gamma"]) == g for r in rows)], PALETTE[f"phase{k + 1}"]
+            for bound, ls, mfc in ((BOUND, "-", col), (BOUND3, (0, (4, 2)), "white")):
+                e = [fold_edge(*ladder(rows, g), bound) for g in gs]
+                ax.plot(gs, [v[0] for v in e], ls=ls, color=col, lw=2.0, marker="o", ms=6, mfc=mfc, mew=1.6)
+                low = [g for g, v in zip(gs, e) if np.isnan(v[0]) and np.isfinite(v[2])]
+                ax.plot(low, [y[0]] * len(low), "v", color=col, ms=8, mfc=mfc, mew=1.6)
         g = np.geomspace(ex[0], ex[-1], 200)
         ax.plot(g, (1 / g + 1) / 2, **MIR)
-        h.append(Line2D([], [], **MIR))
-        l.append("Mirjalili et al. (2020), central FD at $\\Delta x=H/N$")
-        axes(ax, x, y, f"{CASE.get(case, case)}: bounded above each line (worst $\\leq 10^{{-6}}$)")
+        axes(ax, x, y, f"{CASE.get(case, case)}: worst overshoot at most $10^{{-6}}$ and $10^{{-3}}$ above each line")
+        ax.set_xlim(ex[0], ex[-1])
+        ax.set_ylim(ey[0], ey[-1])
         ax.grid(True, color=PALETTE["guide"], lw=0.6)
-        ax.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False, fontsize=10, ncol=len(h))
+        h = [Line2D([], [], color=PALETTE[f"phase{k + 1}"], lw=2.2, label=f"$N={n}$") for k, (n, _) in enumerate(sets)]
+        h += [Line2D([], [], color=INK, lw=1.6, marker="o", ms=6, label="$10^{-6}$"),
+              Line2D([], [], color=INK, lw=1.6, ls=(0, (4, 2)), marker="o", ms=6, mfc="white", label="$10^{-3}$"),
+              Line2D([], [], label="Mirjalili et al. (2020), central FD", **MIR)]
+        ax.legend(handles=h, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False, fontsize=10, ncol=len(h),
+                  columnspacing=1.2)
         fig.tight_layout()
         save(fig, f"{tag}_{case}_edge", out)
-
-
-FOLD_FLOOR = 1e-13                      # fold: worst below this is round-off (and 0 prints as 0)
-
-
-def fold_edge(x, w):
-    """xi* on one ladder: (value, lo, hi). lo, hi bracket it; nan where the ladder does not."""
-    bad = np.where(~(w <= BOUND))[0]
-    if not bad.size:
-        return np.nan, np.nan, x[0]                   # bounded at every rung: xi* <= x[0]
-    i = bad[-1]
-    if i == len(x) - 1:
-        return np.nan, x[-1], np.nan                  # unbounded at the top rung
-    la, lb = np.log10(max(w[i], FOLD_FLOOR)), np.log10(max(w[i + 1], FOLD_FLOOR))
-    f = (la - np.log10(BOUND)) / (la - lb) if la > lb else 0.5
-    return float(np.exp(np.log(x[i]) + f * (np.log(x[i + 1]) - np.log(x[i])))), x[i], x[i + 1]
 
 
 def fold_lsq(x5, w5, x, w):
@@ -316,9 +320,7 @@ def fold(out, tag, fns):
         rows = [r for r in rows if r["case"] == case]
         n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
         for g in sorted({float(r["gamma"]) for r in rows}):
-            col = sorted((float(r["xi"]), num(r, "worst") if r.get("status", "ok") == "ok" else np.inf)
-                         for r in rows if float(r["gamma"]) == g)
-            data[(g, n)] = (np.array([c[0] for c in col]), np.array([c[1] for c in col]))
+            data[(g, n)] = ladder(rows, g)
     gams = sorted({g for g, _ in data})
     ns = sorted({n for _, n in data})
     hyp = {"xi": lambda n: 1.0, "eps/H": lambda n: n / 5, "eps/hmin": lambda n: n * hmin(n) / (5 * hmin(5))}
@@ -370,6 +372,9 @@ def fold(out, tag, fns):
     fig.suptitle(f"{CASE[case]}: the bounded edge against $\\xi$ (zeros drawn at $10^{{-13}}$)", fontsize=14,
                  x=0.01, y=0.98, ha="left")
     fig.subplots_adjust(top=0.86, bottom=0.2, left=0.08, right=0.99, wspace=0.06)
+    for g, n in sorted(data):
+        e, lo, hi = fold_edge(*data[(g, n)], BOUND3)
+        lines.append(f"edge3 gamma {g:6.4f} N {n} xi {e:7.4f} bracket {lo:7.4f} {hi:7.4f}")
     for name, f in hyp.items():
         r = {n: f(n) for n in ns}
         lines.append(f"hypothesis {name} " + " ".join(f"r({n}) {r[n]:.4f}" for n in ns))
@@ -451,6 +456,78 @@ def shape(out, tag, fns):
     save(fig, f"{tag}_shape", out)
 
 
+def level(out, tag, fns):
+    from numpy.polynomial import legendre as L
+
+    data = {}
+    for fn in fns:
+        rows = [r for r in csv.DictReader(open(fn)) if r.get("rep", "0") in ("0", "") and r.get("status") == "ok"]
+        case = rows[0]["case"]
+        n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
+        for r in rows:
+            data.setdefault((float(r["gamma"]), n), []).append([float(r["xi"])] + [num(r, k) for k in
+                                                                                   ("E_r", "d_mean", "E_s", "worst")])
+    data = {k: np.array(sorted(v)) for k, v in data.items()}
+    gams, ns = sorted({g for g, _ in data}), sorted({n for _, n in data})
+    at = lambda c, i, xi, floor=0.0: float(np.exp(np.interp(np.log(xi), np.log(c[:, 0]), np.log(np.maximum(c[:, i], floor)))))
+    lines = [f"# heatmap.py level: {' '.join(fns)}", "# over_min: value at xi 1.0 1.1 1.2 1.3 over the ladder's smallest, "
+             "and the xi of that; E_s only where no rung is 0", "# spread: rms and max, decades, after one height per N; "
+             "width: the axis range the N share"]
+    for g in gams:
+        for i, m in ((1, "E_r"), (2, "d_mean"), (3, "E_s")):
+            for n in ns:
+                c = data[(g, n)]
+                if (c[:, i] > 0).all():
+                    lines.append(f"over_min {m} gamma {g:6.4f} N {n} " + " ".join(
+                        f"{at(c, i, x) / c[:, i].min():7.3f}" for x in (1.0, 1.1, 1.2, 1.3)) + f" {c[c[:, i].argmin(), 0]:7.4f}")
+        for n in ns:
+            lines.append(f"worst gamma {g:6.4f} N {n} " + " ".join(f"{at(data[(g, n)], 4, x, FOLD_FLOOR):.2e}" for x in XI_RULE))
+        for i, m in ((1, "E_r"), (2, "d_mean")):
+            for sel in ([n for n in ns if n >= 5], ns):
+                for a, f in (("xi", lambda n: 1.0), ("eps/H", lambda n: 1 / n), ("eps/hmin", lambda n: 2 / n / (
+                        1 + np.sort(L.Legendre.basis(n).deriv().roots().real)[0]))):
+                    X = {n: np.log(data[(g, n)][:, 0] * f(n)) for n in sel}
+                    lo, hi = max(v[0] for v in X.values()), min(v[-1] for v in X.values())
+                    if hi - lo < 0.15:
+                        continue
+                    q = np.linspace(lo, hi, 60)
+                    Y = np.array([np.interp(q, X[n], np.log10(data[(g, n)][:, i])) for n in sel])
+                    Y -= Y.mean(1)[:, None]
+                    Y -= Y.mean(0)
+                    lines.append(f"spread {m} gamma {g:6.4f} N {','.join(map(str, sel))} on {a}: rms "
+                                 f"{np.sqrt((Y ** 2).mean()):.3f} max {abs(Y).max():.3f} width {np.exp(hi - lo):.2f}")
+    fig, axs = plt.subplots(len(gams), 2, figsize=(12.6, 4.4 * len(gams) + 1.0), squeeze=False)
+    for j, g in enumerate(gams):
+        for k, n in enumerate(ns):
+            c, col = data[(g, n)], PALETTE[f"phase{k + 1}"]
+            axs[j, 0].plot(c[:, 0], c[:, 1], "o-", color=col, lw=2.0, ms=6, label=f"$N={n}$")
+            axs[j, 1].plot(c[:, 0], c[:, 1] / at(c, 1, 1.2), "o-", color=col, lw=2.0, ms=6)
+        rel = np.concatenate([data[(g, n)][:, 1] / at(data[(g, n)], 1, 1.2) for n in ns])
+        xa = np.concatenate([data[(g, n)][:, 0] for n in ns])
+        for a, lab in zip(axs[j], ("$E_r$", "$E_r\\,/\\,E_r(\\xi=1.2)$")):
+            a.axvspan(*XI_RULE, color=PALETTE["guide"], alpha=0.6, lw=0, zorder=0)
+            a.set_xscale("log")
+            if a is axs[j, 0] or rel.max() > 5:
+                a.set_yscale("log")
+            else:
+                a.set_ylim(0, 1.15 * rel.max())
+            tk = [t for t in (0.5, 0.6, 0.7, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5) if xa.min() / 1.08 <= t <= xa.max() * 1.08]
+            a.set_xticks(tk, [f"{t:g}" for t in tk])
+            a.minorticks_off()
+            a.set_ylabel(lab)
+            if j == len(gams) - 1:
+                a.set_xlabel("$\\xi=N\\varepsilon/H$")
+        axs[j, 0].set_title(f"$\\gamma/u_{{\\max}}={'1/8' if g == 0.125 else f'{g:g}'}$", fontsize=13, loc="left")
+    h, l = axs[0, 0].get_legend_handles_labels()
+    fig.legend(h + [Patch(color=PALETTE["guide"], alpha=0.6)], l + [f"the rule, $\\xi$ {XI_RULE[0]:g}–{XI_RULE[1]:g}"],
+               loc="lower center", ncol=len(h) + 1, frameon=False, fontsize=10)
+    fig.suptitle(f"{CASE[case]}: error against $\\xi$, raw and relative", fontsize=14, x=0.01, y=0.985, ha="left")
+    fig.tight_layout(rect=(0, 0.05, 1, 0.98))
+    open(os.path.join(out, f"{tag}_level.txt"), "w").write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    save(fig, f"{tag}_level", out)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     label = None
@@ -470,6 +547,9 @@ if __name__ == "__main__":
     elif args and args[0] == "shape" and len(args) >= 4:
         os.makedirs(args[1], exist_ok=True)
         shape(args[1], args[2], args[3:])
+    elif args and args[0] == "level" and len(args) >= 4:
+        os.makedirs(args[1], exist_ok=True)
+        level(args[1], args[2], args[3:])
     elif args and args[0] == "fold" and len(args) >= 4:
         os.makedirs(args[1], exist_ok=True)
         fold(args[1], args[2], args[3:])
