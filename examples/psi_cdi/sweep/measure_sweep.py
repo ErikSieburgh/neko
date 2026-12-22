@@ -1,4 +1,4 @@
-"""measure_sweep.py: E_r, E_s, E_v, boundedness and contour distance for every sweep cell, from its frames and log.
+"""measure_sweep.py: E_r, E_s, E_v, E_sharp, boundedness and contour distance for every sweep cell, from its frames and log.
 
 usage: measure_sweep.py <root> [out.csv] [--no-maps]   -> <root>/results.csv, or out.csv (one row per manifest row)
 
@@ -17,6 +17,7 @@ one round-off below T, so it takes one more step and the end frame is at T + dt.
                   polynomials (mid z-layer) against the exact shape. Unlike E_s it does not depend on eps and is not
                   quantised by the GLL nodes.
   d_mean0         d_mean of the t = 0 frame: how far the polynomial through the exact nodal profile is off
+  E_sharp         post.norms.E_sharp: the error against the sharp shape, the profile's width included
   status          ok (end frame within one step of T) | partial (as ok, but the manifest's T is only part of the case's
                   full time: worst and zspread only, no shape score) | short | diverged (non-finite, or no end frame) |
                   incomplete | no_manifest (frames but no output/MANIFEST: run `run_sweep.sh manifest <root>`)
@@ -130,7 +131,7 @@ def measure(root, r, timing):
     worst, tlast = log_worst(run_log(d))
     row = dict(case=r["case"], tag=r["tag"], rep=r.get("rep", "0"), xi_h=r["xi_h"], xi=r["xi"], gamma=r["gamma"],
                E_r="", E_s="", E_v="", worst=worst, zspread="", d_mean="", d_max="", d_mean0="", t_end="",
-               t_log=tlast, status="", sec=timing.get(r["tag"], ""))
+               t_log=tlast, status="", sec=timing.get(r["tag"], ""), E_sharp="")
     out = os.path.join(d, "output")
     nframes = len([f for f in os.listdir(out) if re.match(r"field0\.f\d{5}$", f)]) if os.path.isdir(out) else 0
     if nframes < 2:
@@ -160,7 +161,7 @@ def measure(root, r, timing):
                E_v=norms.E_v(phi, phi0, phi_e, run), t_end=t1,
                worst=max(worst, norms.violation(phi), norms.violation(phi0)),
                zspread=norms.zspread(phi), d_mean=dm, d_max=dx, d_mean0=dm0,
-               status="ok" if done else "short")
+               status="ok" if done else "short", E_sharp=norms.E_sharp(phi, shape(t1), run))
     return row
 
 

@@ -1,4 +1,4 @@
-"""Error norms (relative L1 E_r, volume E_v, shape E_s, and the distance error of the circles case), plus
+"""Error norms (relative L1 E_r, volume E_v, shape E_s, E_sharp, and the distance error of the circles case), plus
 boundedness and contour distances.
 
 Every integral is an area integral: the 3D GLL mass matrix summed and divided by the run's `thickness`
@@ -37,6 +37,22 @@ def E_s(phi, H_e, run, perimeter):
     """
     num = area_integral(np.abs(heaviside(phi - 0.5) - H_e), run)
     return num / (2.0 * perimeter * area_integral(H_e, run))
+
+
+def E_sharp(phi, dist, run, nq=24):
+    """Error against the sharp shape: int |phi - H(dist)| / int H(dist), H the indicator of dist > 0, on the mid
+    z-layer. Unlike E_r it keeps the width of the profile: a tanh profile on the exact shape scores
+    2 ln2 eps perimeter / area. The jump of H lies between the GLL nodes, so phi's element polynomials are integrated
+    on nq x nq Gauss points per element."""
+    m = run.msh
+    iz = m.z.shape[1] // 2
+    q, w = leg.leggauss(nq)
+    J, dJ = _lagrange(m.x.shape[-1] - 1, q)
+    at = lambda f, S, R: np.einsum("ai,eij,bj->eab", S, np.asarray(f[:, iz], dtype=float), R)
+    x, y = at(m.x, J, J), at(m.y, J, J)
+    det = np.abs(at(m.x, J, dJ) * at(m.y, dJ, J) - at(m.x, dJ, J) * at(m.y, J, dJ))
+    W, inside = det * w[:, None] * w, dist(x, y) > 0
+    return float((np.abs(at(phi, J, J) - inside) * W).sum() / W[inside].sum())
 
 
 def E_r_distance(psi, psi_e, run):
