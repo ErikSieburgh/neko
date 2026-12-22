@@ -34,10 +34,12 @@ Order:
 
 **The claim the sweep must support.** One curve in ξ = Nε/H, as a function of γ/u_max, sets the thinnest bounded interface at every N tested, and the best choice is to sit on it. It is the GLL counterpart of $(1+u_{\max}/\gamma)/2$ (Mirjalili, Ivey & Mani, JCP 2020), derived for second-order central differences. State and limits: `sweep/README.md` § The curve.
 
+Paper figures are single-panel PDFs: one plot per figure, no title or run name, fonts and colours that fit the paper (STIX, drawn at printed size), and $\varepsilon/(H/N)$ on the axis, not ξ. Panels side by side only where the comparison needs it. The repo's own figures keep ξ.
+
 | figure | what it shows | runs it needs |
 |---|---|---|
 | 1 | the central-difference condition holds at N = 1 and fails for GLL | none: `surrogate1d.py mmatrix`, `curve --N 1` |
-| 2 | main: the 1e-12 edges on ε/H and on ξ, 1D and 2D, the central-difference line, the fit | the edge ladders (0.35) |
+| 2 | main: the 1e-12 edges on ε/H and on ξ, 1D and 2D, the central-difference line, the fit (`sweep/figs/edge12_paper_eps_over_{H,dx}.pdf`, two panels) | the edge ladders (0.35) |
 | 3 | bounded region and error maps per N | the full grids (0.4, 0.7) |
 | 4 | sharp-shape error and transport error against H/N | the ladders ✓, the H check (0.6) |
 | 5 | Zalesak contours on, below and above the curve | the Zalesak ladders ✓ |

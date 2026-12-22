@@ -34,6 +34,8 @@ collapse: the 1e-12 edge against gamma/u_max, on eps/H (left) and on xi (right),
       Several csvs of one N are pooled. On xi also the central-difference line (1 + u_max/gamma)/2, a sufficient
       condition, the edge measured at N = 1, where the 1D model is central differences, and the fit of
       surrogate_fit.txt. A column whose rungs do not bracket the edge has no bar; the note under the figure lists it.
+      Also one PDF per panel for a paper, at printed size, with no title and eps/(H/N) for xi:
+      <tag>_paper_eps_over_{H,dx}.pdf.
       <tag>_collapse.txt: per gamma and N, the 1D and the 2D edge, the bracket, and the ratios to the 1D edge and the fit.
 
 Every map prints its value in each cell; files are .png, .pdf and .svg.
@@ -81,6 +83,11 @@ DIV_WORST = 0.5                         # a run that stopped early with worst ab
 EV_ROUNDOFF = 1e-9                      # |E_v| below this everywhere: round-off, not coloured
 CDL = dict(color=INK, ls=(0, (5, 3)), lw=1.4)
 N1_COL = "#8A8A8A"
+PAPER_SIZE = (3.4, 2.8)                 # inches at printed size: include the PDF unscaled
+PAPER_RC = {"font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 9, "axes.labelsize": 9.5,
+            "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 7.5, "axes.linewidth": 0.6,
+            "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
+            "figure.constrained_layout.use": True, "pdf.fonttype": 42}
 AXIS = {"xi": ("xi", "$\\xi=N\\varepsilon/H$"), "eps": ("xi_h", "$\\varepsilon/H$")}
 
 
@@ -559,12 +566,10 @@ def collapse(out, tag, fns):
     fit = next(l.split() for l in open(os.path.join(HERE, "surrogate_fit.txt")) if l.startswith("fit 1e-12 half"))
     a, b = float(fit[4]), float(fit[6])
     fitted = lambda g: a + b * g ** -0.5
-    lines, miss = [f"# heatmap.py collapse: {' '.join(fns)}", "# the 1e-12 edge in xi; 2D interpolated between the bracket's rungs"], []
-    fig, axs = plt.subplots(1, 2, figsize=(13.2, 5.9))
+    lines, miss, pts = [f"# heatmap.py collapse: {' '.join(fns)}",
+                        "# the 1e-12 edge in xi; 2D interpolated between the bracket's rungs"], [], []
     for k, n in enumerate(ns):
-        col, G, E = PALETTE[f"phase{k + 1}"], one[n]["gamma"], one[n]["edge"][list(one[n]["bounds"]).index(BOUND12)]
-        for ax, s in ((axs[0], 1 / n), (axs[1], 1.0)):
-            ax.plot(G, E * s, color=col, lw=2.0, label=f"$N={n}$")
+        G, E = one[n]["gamma"], one[n]["edge"][list(one[n]["bounds"]).index(BOUND12)]
         for g in sorted({float(r["gamma"]) for r in pool[n].values()}):
             e, lo, hi = fold_edge(*ladder(pool[n].values(), g), BOUND12)
             e1 = float(E[np.argmin(np.abs(G - g))])
@@ -572,35 +577,56 @@ def collapse(out, tag, fns):
                          f"ratio {e / e1:.3f} fit {e / fitted(g):.3f}")
             if np.isnan(e):
                 miss.append(f"$N={n}$ at {g:.3g}")
-                continue
-            for ax, s in ((axs[0], 1 / n), (axs[1], 1.0)):
-                x = g * 1.09 ** (k - (len(ns) - 1) / 2)
-                ax.plot([x, x], [lo * s, hi * s], color=col, lw=1.6, solid_capstyle="butt")
-                ax.plot([x, x], [lo * s, hi * s], "_", color=col, ms=9, mew=1.6)
-                ax.plot(x, e * s, "o", color=col, ms=6.5, mec="white", mew=0.8)
-    g = np.geomspace(1 / 40, 2.5, 200)
-    axs[1].plot(g, (1 + 1 / g) / 2, **CDL)
+            else:
+                pts.append((k, n, g, e, lo, hi))
     q = np.load(os.path.join(HERE, "surrogate_curve_N1_H250.npz"))
-    axs[1].plot(q["gamma"], q["edge"][list(q["bounds"]).index(BOUND12)], color=N1_COL, lw=2.0)
-    axs[1].plot(g, fitted(g), color=INK, ls=(0, (1, 1.6)), lw=1.8)
-    for ax, yl, yt, t in ((axs[0], "$\\varepsilon/H$", (0.1, 0.2, 0.4, 0.8), "Width over the element size"),
-                          (axs[1], "$\\xi=N\\varepsilon/H$", (0.5, 1, 2, 4, 8, 16), "Width over the mean node spacing")):
+
+    def panel(ax, over_dx, z=1.0):
+        """The edges over H/N (with the central-difference line, N = 1 and the fit) or over H; z scales the marks."""
+        for k, n in enumerate(ns):
+            E = one[n]["edge"][list(one[n]["bounds"]).index(BOUND12)]
+            ax.plot(one[n]["gamma"], E / (1 if over_dx else n), color=PALETTE[f"phase{k + 1}"], lw=2.0 * z)
+        for k, n, g, e, lo, hi in pts:
+            x, c, d = g * 1.09 ** (k - (len(ns) - 1) / 2), PALETTE[f"phase{k + 1}"], 1 if over_dx else n
+            ax.plot([x, x], [lo / d, hi / d], color=c, lw=1.6 * z, solid_capstyle="butt")
+            ax.plot([x, x], [lo / d, hi / d], "_", color=c, ms=9 * z, mew=1.6 * z)
+            ax.plot(x, e / d, "o", color=c, ms=6.5 * z, mec="white", mew=0.8 * z)
+        if over_dx:
+            g = np.geomspace(1 / 40, 2.5, 200)
+            ax.plot(g, (1 + 1 / g) / 2, **{**CDL, "lw": 1.4 * z})
+            ax.plot(q["gamma"], q["edge"][list(q["bounds"]).index(BOUND12)], color=N1_COL, lw=2.0 * z)
+            ax.plot(g, fitted(g), color=INK, ls=(0, (1, 1.6)), lw=1.8 * z)
+        yt = (0.5, 1, 2, 4, 8, 16) if over_dx else (0.1, 0.2, 0.4, 0.8)
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xticks([2.0 ** -i for i in range(5, -2, -1)], ["1/32", "1/16", "1/8", "1/4", "1/2", "1", "2"])
         ax.set_yticks(yt, [f"{t:g}" for t in yt])
         ax.minorticks_off()
         ax.set_xlabel("$\\gamma/u_{\\max}$")
+
+    def handles(over_dx, z, long):
+        h = [Line2D([], [], color=PALETTE[f"phase{k + 1}"], lw=2.2 * z, label=f"$N={n}$") for k, n in enumerate(ns)]
+        if over_dx:
+            h.append(Line2D([], [], color=N1_COL, lw=2.2 * z, label="$N=1$: central differences, measured" if long else
+                            "$N=1$ (central differences)"))
+        h += [Line2D([], [], color=INK, lw=2.0 * z, label="1D model"),
+              Line2D([], [], color=INK, lw=0, marker="o", ms=6.5 * z, label="2D drop, bar: the rungs around it" if long
+                     else "2D drop")]
+        if over_dx:
+            h += [Line2D([], [], label="$(1+u_{\\max}/\\gamma)/2$" + (", central differences, sufficient" if long else ""),
+                         **{**CDL, "lw": 1.4 * z}),
+                  Line2D([], [], color=INK, ls=(0, (1, 1.6)), lw=1.8 * z,
+                         label=("fit " if long else "") + f"${a:.2f}+{b:.2f}\\,(u_{{\\max}}/\\gamma)^{{1/2}}$")]
+        return h
+
+    fig, axs = plt.subplots(1, 2, figsize=(13.2, 5.9))
+    for ax, dx, yl, t in ((axs[0], False, "$\\varepsilon/H$", "Width over the element size"),
+                          (axs[1], True, "$\\xi=N\\varepsilon/H$", "Width over the mean node spacing")):
+        panel(ax, dx)
         ax.set_ylabel(yl)
         ax.set_title(t, fontsize=13, loc="left")
-    h = [Line2D([], [], color=PALETTE[f"phase{k + 1}"], lw=2.2, label=f"$N={n}$") for k, n in enumerate(ns)]
-    h += [Line2D([], [], color=N1_COL, lw=2.2, label="$N=1$: central differences, measured"),
-          Line2D([], [], color=INK, lw=2.0, label="1D model"),
-          Line2D([], [], color=INK, lw=0, marker="o", ms=6.5, label="2D drop, bar: the rungs around it"),
-          Line2D([], [], label="$(1+u_{\\max}/\\gamma)/2$, central differences, sufficient", **CDL),
-          Line2D([], [], color=INK, ls=(0, (1, 1.6)), lw=1.8,
-                 label=f"fit ${a:.2f}+{b:.2f}\\,(u_{{\\max}}/\\gamma)^{{1/2}}$")]
-    fig.legend(handles=h, loc="lower center", ncol=4, frameon=False, fontsize=10, columnspacing=1.6, handletextpad=0.5)
+    fig.legend(handles=handles(True, 1.0, True), loc="lower center", ncol=4, frameon=False, fontsize=10,
+               columnspacing=1.6, handletextpad=0.5)
     if miss:
         fig.text(0.01, 0.1, "Not bracketed by its rungs: " + ", ".join(miss), fontsize=9.5)
     fig.suptitle("The thinnest interface with an overshoot of at most $10^{-12}$", fontsize=14, x=0.01, y=0.985, ha="left")
@@ -608,6 +634,17 @@ def collapse(out, tag, fns):
     open(os.path.join(out, f"{tag}_collapse.txt"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
     save(fig, f"{tag}_collapse", out)
+    with plt.rc_context(PAPER_RC):
+        for dx, name, yl in ((False, "eps_over_H", "$\\varepsilon/H$"), (True, "eps_over_dx", "$\\varepsilon/(H/N)$")):
+            fig, ax = plt.subplots(figsize=PAPER_SIZE)
+            panel(ax, dx, 0.6)
+            ax.set_ylabel(yl)
+            ax.legend(handles=handles(dx, 0.6, False), loc="upper right", frameon=False, handlelength=1.8,
+                      labelspacing=0.3, borderaxespad=0.0)
+            fn = os.path.join(out, f"{tag}_paper_{name}.pdf")
+            fig.savefig(fn, bbox_inches=None)
+            plt.close(fig)
+            print("wrote", fn)
 
 
 if __name__ == "__main__":
