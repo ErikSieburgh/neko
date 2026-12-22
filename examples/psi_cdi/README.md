@@ -34,7 +34,7 @@ The method, its sources and its verification: [`METHOD.md`](METHOD.md). What is 
 | `<case>/<case>.f90` | the case's user file: geometry, velocity, exact solution and the Neko hooks |
 | `<case>/*.case` | the shipped cases; every method value is a required `case.cdi` key (`METHOD.md` §6) |
 | `<case>/run.sh` | builds the mesh and the binary if needed, runs the cases, writes the manifests |
-| `tests/` | unit tests (`psi_cdi_tests.f90`), the verification cases, `run_tests.sh`, and `check_docs.py` |
+| `tests/` | unit tests (`psi_cdi_tests.f90`), the verification cases, `run_tests.sh`, `test_norms.py` (the contour scorer), and `check_docs.py` |
 | `post/` | the metrics (`norms.py`), exact solutions (`exact.py`), readers (`io.py`); scores only outputs with a `MANIFEST` |
 | `<case>/visualize.ipynb`, `<case>/evidence/` | one short notebook per case and its figures; the case README says which runs each figure is from, `evidence/SOURCES.md` which were copied from the old branch |
 | `env/` | `setup-env.sh` (CPU) and `setup-env-cuda.sh` (GPU) |
@@ -94,6 +94,7 @@ cd examples/psi_cdi/<case>
 cd examples/psi_cdi/tests
 ./run_tests.sh                 # unit tests, the line test and the guards, on a CPU build
 ./run_tests.sh slab            # the slab verification cases (CPU)
+python3 test_norms.py          # the contour scorer on exact shapes
 python3 check_docs.py --root <checkout holding logs/gate>   # every number in these docs against its source
 ```
 

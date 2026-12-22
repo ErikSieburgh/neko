@@ -1,4 +1,4 @@
-"""measure_sweep.py: E_r, E_s, E_v, boundedness and contour distance for every sweep cell, from its frames and log.
+"""measure_sweep.py: E_r, E_s, E_v, E_sharp, boundedness and contour distance for every sweep cell, from its frames and log.
 
 usage: measure_sweep.py <root> [out.csv] [--no-maps]   -> <root>/results.csv, or out.csv (one row per manifest row)
 
@@ -13,11 +13,13 @@ one round-off below T, so it takes one more step and the end frame is at T + dt.
   worst           max over the log's `bnd` lines (every 100 steps: under = -phi_min, over = phi_max - 1) and both
                   frames of max(-phi_min, phi_max - 1, 0)
   zspread         post.norms.zspread at the end frame
-  d_mean, d_max   contour error in units of H (post.norms.contour_distance): the computed phi = 0.5 contour (mid
-                  z-layer) against the zero contour of the exact distance on a 2001^2 grid. Unlike E_s it does not
-                  depend on eps and is not quantised by the GLL nodes.
-  d_mean0         d_mean of the t = 0 frame: the floor set by the initial condition on this mesh
-  status          ok (end frame within one step of T) | short | diverged (non-finite, or no end frame) |
+  d_mean, d_max   contour error in units of H (post.norms.contour_distance): the phi = 0.5 contour of the element
+                  polynomials (mid z-layer) against the exact shape. Unlike E_s it does not depend on eps and is not
+                  quantised by the GLL nodes.
+  d_mean0         d_mean of the t = 0 frame: how far the polynomial through the exact nodal profile is off
+  E_sharp         post.norms.E_sharp: the error against the sharp shape, the profile's width included
+  status          ok (end frame within one step of T) | partial (as ok, but the manifest's T is only part of the case's
+                  full time: worst and zspread only, no shape score) | short | diverged (non-finite, or no end frame) |
                   incomplete | no_manifest (frames but no output/MANIFEST: run `run_sweep.sh manifest <root>`)
   sec             from <root>/timing.txt, else from the cell's manifest.tsv (a job array's record)
 """
@@ -31,7 +33,7 @@ REPO = os.path.abspath(os.environ.get("NEKO_REPO", os.path.join(HERE, "../../.."
 sys.path.insert(0, os.path.join(REPO, "examples", "psi_cdi"))
 from post import exact, io, norms  # noqa: E402
 
-H = 1 / 50
+FULL_T = {"zalesak": 2.0, "drop": 2 ** 0.5}
 SHAPE = {"zalesak": (exact.zalesak, exact.ZALESAK_PERIMETER), "drop": (exact.drop, exact.DROP_PERIMETER)}
 EXACT = {}
 
@@ -125,10 +127,11 @@ def timings(root, man):
 def measure(root, r, timing):
     d = os.path.join(root, r["case"], r["tag"])
     eps, T = float(r["eps"]), float(r["T"])
+    H = 1 / round(float(r["xi_h"]) / eps)      # the manifest holds eps/H and eps
     worst, tlast = log_worst(run_log(d))
     row = dict(case=r["case"], tag=r["tag"], rep=r.get("rep", "0"), xi_h=r["xi_h"], xi=r["xi"], gamma=r["gamma"],
                E_r="", E_s="", E_v="", worst=worst, zspread="", d_mean="", d_max="", d_mean0="", t_end="",
-               t_log=tlast, status="", sec=timing.get(r["tag"], ""))
+               t_log=tlast, status="", sec=timing.get(r["tag"], ""), E_sharp="")
     out = os.path.join(d, "output")
     nframes = len([f for f in os.listdir(out) if re.match(r"field0\.f\d{5}$", f)]) if os.path.isdir(out) else 0
     if nframes < 2:
@@ -144,6 +147,11 @@ def measure(root, r, timing):
     if not np.isfinite(phi).all():
         row["status"] = "diverged"
         return row
+    done = abs(t1 - T) < 1.01 * float(r["dt"])
+    if T < FULL_T[r["case"]] * (1 - 1e-6):
+        row.update(t_end=t1, worst=max(worst, norms.violation(phi), norms.violation(phi0)), zspread=norms.zspread(phi),
+                   status="partial" if done else "short")
+        return row
     shape, per = SHAPE[r["case"]]
     x, y = run.msh.x, run.msh.y
     phi_e = exact.phase(shape(t1)(x, y), eps)
@@ -153,7 +161,7 @@ def measure(root, r, timing):
                E_v=norms.E_v(phi, phi0, phi_e, run), t_end=t1,
                worst=max(worst, norms.violation(phi), norms.violation(phi0)),
                zspread=norms.zspread(phi), d_mean=dm, d_max=dx, d_mean0=dm0,
-               status="ok" if abs(t1 - T) < 1.01 * float(r["dt"]) else "short")
+               status="ok" if done else "short", E_sharp=norms.E_sharp(phi, shape(t1), run))
     return row
 
 

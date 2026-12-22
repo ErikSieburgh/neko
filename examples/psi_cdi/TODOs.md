@@ -9,13 +9,24 @@ Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 309
 - [x] 0.1 **code**: rebase `eriksie/psi-transport/sweep` onto main; fix the base-case paths; score through main's `post/`.
 - [x] 0.2 **code**: write the old branch's pilots (N = 5, 6, 7) into `sweep/README.md`, marked as old code with the exact ψ(0).
 - [x] The sweep branch is on the fork.
-- [ ] Clone it on Arrhenius and build there.
+- [ ] The user clones the sweep branch on Arrhenius, at `eriksie/psi-transport/sweep-fold-test` or later: `edge`, `--H` and `hcheck` are only there. The edge ladders and steps 1–3 (0.35, 0.4, 0.6, 0.7) run on Arrhenius; a run on egidius needs the user's OK.
 - [ ] 0.3 **run**, optional: two gate cells on Arrhenius, inside `logs/gate/envelope/BANDS.md` (~15 min).
 - [x] 0.25 **code**: the ε axis is ξ = Nε/H, shared by every N; `heatmap.py edge`; `arrhenius.slurm`, 4 cells per task (`sweep/README.md` § Why ξ).
-- [ ] 0.4 **run**: the N = 5 grid, 112 cells (≈ 14 GPU-h); first `arrhenius.slurm --array=0` alone, to test the script.
+- [x] 0.26 **code**: `gen_sweep.py --H` and `hcheck`; the three overshoot edges on `heatmap.py edge`; the rule under test and the H check's criterion (`sweep/README.md`).
+- [x] 0.27 **code**: `gen_sweep.py edge`; the 1D edges at seven γ and their fit; $E_{sharp}$; the main figure, `heatmap.py collapse`.
+- [ ] 0.35 **run**, Arrhenius: `arrhenius.slurm --array=0` alone on the N = 3 edge root, to test the script; then the edge ladders at N = 3, 5, 7, 70 cells each, `--array=0-17` (≈ 1.6 GPU-h), laid out to bracket the 1e-6 and the 1e-12 edge. Before the full grids: they are cheap and show the curve first.
+- [ ] 0.36 **desk**: `heatmap.py collapse` on the edge ladders: do the 2D 1e-6 edges, the main curve, follow the 1D curve at every γ/u_max? The 1e-12 edges next to them.
+- [ ] 0.37 **desk**: where in the domain, and when, does Zalesak's worst value occur? From the ladders' end frames (`logs/fold/Z*`) and `bnd` lines if possible. The slot corners as the cause of its floor are a hypothesis.
+- [ ] 0.4 **run**, Arrhenius, step 1: the full grids at N = 3 and N = 5, 112 cells each (≈ 2 + 16 GPU-h).
 - [ ] 0.5 **desk**: heatmaps, results into the Zalesak and drop READMEs.
-- [ ] 0.6 **run**: N = 6 and 7 on the same ξ grid (≈ 30 + 67 GPU-h); decide from the N = 5 timings whether N = 6 needs only a ξ-diagonal; compare across N by $d_{mean}$.
-- [ ] 0.7 **desk**: the edge map of all three N (`heatmap.py edge`) against the prediction, mass, z-variation.
+- [ ] 0.6 **run**, Arrhenius, step 2: the H check, N = 5 at H = 1/25 and 1/100 (≈ 9 GPU-h), against the criterion in `sweep/README.md` § The H check: each overshoot edge within ×1.2 of H = 1/50's; $E_s$ and $E_r$ reported next to them.
+- [ ] 0.7 **run**, Arrhenius, step 3, only if 0.6 passes: the full grid at N = 7 (≈ 68 GPU-h). If it does not, stop and ask the user.
+- [ ] **desk**, the user with collaborators: is an overshoot between 1e-6 and 1e-3 acceptable?
+- [ ] 0.8 **desk**: the edge map of N = 3, 5, 7 (`heatmap.py edge`) against the prediction, mass, z-variation.
+- [x] 0.9 **run**, egidius: a full-length ξ ladder on Rider–Kothe at H = 1/64, N = 5: the 1e-6 edge is about 1.5 times the 1D curve's (`sweep/README.md` § Two checks on egidius).
+- [x] 0.91 **run**, egidius: the drop at H = 1/25 and 1/100, full length: the 1e-6 edge does not move.
+- [ ] 0.92 **run**: why the drop at H = 1/100, γ/u_max 1, ξ 0.5535 blows up at t = 0.87: rerun with frames from t = 0.7 (~20 min); needs the user's OK.
+- [ ] 0.93 **run**, not decided: Rider–Kothe at N = 3 and 7, to see whether its edge folds on ξ too.
 
 ## Phase 2: surface tension (items 5, 6)
 

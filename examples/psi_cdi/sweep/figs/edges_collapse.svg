@@ -1,0 +1,3074 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="932.616pt" height="433.372pt" viewBox="0 0 932.616 433.372" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-22T10:41:01.135523</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 433.372 
+L 932.616 433.372 
+L 932.616 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 49.016 331.108 
+L 460.071 331.108 
+L 460.071 65.4225 
+L 49.016 65.4225 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 67.700318 77.181103 
+L 129.981379 99.508761 
+L 192.262439 127.7028 
+L 254.5435 156.411782 
+L 316.824561 183.08285 
+L 379.105621 204.806913 
+L 441.386682 217.132602 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #004791; stroke-opacity: 0.45; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 67.700318 130.170568 
+L 129.981379 154.095102 
+L 192.262439 185.055896 
+L 254.5435 214.167332 
+L 316.824561 239.761686 
+L 379.105621 258.388917 
+L 441.386682 272.286095 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #e86a58; stroke-opacity: 0.45; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 67.700318 165.692448 
+L 129.981379 196.17414 
+L 192.262439 225.447121 
+L 254.5435 253.231449 
+L 316.824561 274.886702 
+L 379.105621 291.251854 
+L 441.386682 304.684988 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #339c9c; stroke-opacity: 0.45; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_4">
+      <defs>
+       <path id="ma3d6efa34f" d="M 0 0 
+L 0 3.5 
+" style="stroke: #212121; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="67.700318" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <!-- 1/32 -->
+      <g style="fill: #212121" transform="translate(56.269381 346.508) scale(0.12 -0.12)">
+       <defs>
+        <path id="Figtree-Regular-31" d="M 1389 0 
+L 1389 3770 
+Q 1146 3571 893 3446 
+Q 640 3322 384 3328 
+L 384 3821 
+Q 518 3814 704 3910 
+Q 890 4006 1088 4160 
+Q 1286 4314 1434 4480 
+L 1920 4480 
+L 1920 0 
+L 1389 0 
+z
+" transform="scale(0.015625)"/>
+        <path id="Figtree-Regular-2f" d="M 96 -538 
+L 1862 4781 
+L 2394 4781 
+L 640 -538 
+L 96 -538 
+z
+" transform="scale(0.015625)"/>
+        <path id="Figtree-Regular-33" d="M 1722 -77 
+Q 1395 -77 1129 22 
+Q 864 122 675 282 
+Q 486 442 378 621 
+L 826 870 
+Q 896 781 1001 669 
+Q 1107 557 1273 480 
+Q 1440 403 1683 403 
+Q 2118 403 2380 652 
+Q 2643 902 2643 1280 
+Q 2643 1568 2486 1766 
+Q 2330 1965 2035 2067 
+Q 1741 2170 1331 2170 
+L 1210 2170 
+L 1210 2630 
+L 1331 2630 
+Q 1882 2630 2205 2819 
+Q 2528 3008 2528 3360 
+Q 2528 3552 2425 3715 
+Q 2323 3878 2128 3977 
+Q 1933 4077 1677 4077 
+Q 1504 4077 1353 4029 
+Q 1203 3981 1078 3888 
+Q 954 3795 851 3654 
+L 429 3898 
+Q 550 4096 739 4243 
+Q 928 4390 1171 4473 
+Q 1414 4557 1702 4557 
+Q 2093 4557 2403 4403 
+Q 2714 4250 2893 3984 
+Q 3072 3718 3072 3386 
+Q 3072 3046 2880 2800 
+Q 2688 2554 2355 2406 
+Q 2739 2240 2960 1949 
+Q 3181 1658 3181 1242 
+Q 3181 845 2985 547 
+Q 2790 250 2457 86 
+Q 2125 -77 1722 -77 
+z
+" transform="scale(0.015625)"/>
+        <path id="Figtree-Regular-32" d="M 365 0 
+L 365 448 
+Q 365 659 451 867 
+Q 538 1075 701 1280 
+Q 864 1485 1101 1664 
+L 2029 2362 
+Q 2195 2477 2320 2627 
+Q 2445 2778 2515 2941 
+Q 2586 3104 2586 3258 
+Q 2586 3482 2477 3664 
+Q 2368 3846 2169 3955 
+Q 1971 4064 1702 4064 
+Q 1440 4064 1241 3965 
+Q 1043 3866 915 3702 
+Q 787 3539 730 3354 
+L 179 3462 
+Q 256 3750 457 4000 
+Q 659 4250 972 4403 
+Q 1286 4557 1670 4557 
+Q 2118 4557 2444 4387 
+Q 2771 4218 2953 3926 
+Q 3136 3635 3136 3264 
+Q 3136 2912 2944 2598 
+Q 2752 2285 2387 1990 
+L 1510 1325 
+Q 1254 1133 1116 921 
+Q 979 710 960 480 
+L 3200 480 
+L 3200 0 
+L 365 0 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-2f" transform="translate(41.299988 0)"/>
+       <use xlink:href="#Figtree-Regular-33" transform="translate(80.199982 0)"/>
+       <use xlink:href="#Figtree-Regular-32" transform="translate(134.599976 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="129.981379" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <!-- 1/16 -->
+      <g style="fill: #212121" transform="translate(119.295754 346.508) scale(0.12 -0.12)">
+       <defs>
+        <path id="Figtree-Regular-36" d="M 1907 -77 
+Q 1446 -77 1132 99 
+Q 819 275 633 576 
+Q 448 877 368 1270 
+Q 288 1664 288 2106 
+Q 288 2682 406 3136 
+Q 525 3590 749 3907 
+Q 973 4224 1293 4390 
+Q 1613 4557 2016 4557 
+Q 2349 4557 2678 4451 
+Q 3008 4346 3264 4160 
+L 2963 3776 
+Q 2758 3917 2521 3997 
+Q 2285 4077 2067 4077 
+Q 1414 4077 1075 3526 
+Q 736 2976 774 1856 
+L 659 1971 
+Q 813 2362 1152 2589 
+Q 1491 2816 1952 2816 
+Q 2381 2816 2717 2630 
+Q 3053 2445 3241 2115 
+Q 3430 1786 3430 1363 
+Q 3430 947 3238 617 
+Q 3046 288 2704 105 
+Q 2362 -77 1907 -77 
+z
+M 1907 397 
+Q 2195 397 2416 521 
+Q 2637 646 2761 867 
+Q 2886 1088 2886 1376 
+Q 2886 1664 2761 1885 
+Q 2637 2106 2416 2227 
+Q 2195 2349 1907 2349 
+Q 1626 2349 1402 2227 
+Q 1178 2106 1050 1885 
+Q 922 1664 922 1376 
+Q 922 1088 1050 867 
+Q 1178 646 1402 521 
+Q 1626 397 1907 397 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-2f" transform="translate(41.299988 0)"/>
+       <use xlink:href="#Figtree-Regular-31" transform="translate(80.199982 0)"/>
+       <use xlink:href="#Figtree-Regular-36" transform="translate(121.499969 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="192.262439" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <!-- 1/8 -->
+      <g style="fill: #212121" transform="translate(183.765877 346.508) scale(0.12 -0.12)">
+       <defs>
+        <path id="Figtree-Regular-38" d="M 1958 -77 
+Q 1478 -77 1113 80 
+Q 749 237 550 515 
+Q 352 794 352 1165 
+Q 352 1562 569 1866 
+Q 787 2170 1165 2323 
+Q 864 2470 691 2732 
+Q 518 2995 518 3341 
+Q 518 3699 697 3974 
+Q 877 4250 1203 4403 
+Q 1530 4557 1958 4557 
+Q 2400 4557 2723 4403 
+Q 3046 4250 3228 3974 
+Q 3411 3699 3411 3341 
+Q 3411 2995 3238 2732 
+Q 3066 2470 2765 2323 
+Q 3142 2170 3360 1866 
+Q 3578 1562 3578 1165 
+Q 3578 794 3376 515 
+Q 3174 237 2812 80 
+Q 2451 -77 1958 -77 
+z
+M 1958 397 
+Q 2432 397 2733 624 
+Q 3034 851 3034 1216 
+Q 3034 1587 2733 1820 
+Q 2432 2054 1958 2054 
+Q 1651 2054 1411 1948 
+Q 1171 1843 1033 1654 
+Q 896 1466 896 1216 
+Q 896 973 1033 787 
+Q 1171 602 1411 499 
+Q 1651 397 1958 397 
+z
+M 1958 2560 
+Q 2368 2560 2624 2761 
+Q 2880 2963 2880 3290 
+Q 2880 3648 2624 3869 
+Q 2368 4090 1958 4090 
+Q 1562 4090 1306 3869 
+Q 1050 3648 1050 3290 
+Q 1050 2963 1306 2761 
+Q 1562 2560 1958 2560 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-2f" transform="translate(41.299988 0)"/>
+       <use xlink:href="#Figtree-Regular-38" transform="translate(80.199982 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="254.5435" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <!-- 1/4 -->
+      <g style="fill: #212121" transform="translate(246.005687 346.508) scale(0.12 -0.12)">
+       <defs>
+        <path id="Figtree-Regular-34" d="M 2342 0 
+L 2342 1088 
+L 275 1088 
+L 275 1504 
+L 2317 4480 
+L 2867 4480 
+L 2867 1568 
+L 3782 1568 
+L 3782 1088 
+L 2867 1088 
+L 2867 0 
+L 2342 0 
+z
+M 896 1568 
+L 2342 1568 
+L 2342 3693 
+L 896 1568 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-2f" transform="translate(41.299988 0)"/>
+       <use xlink:href="#Figtree-Regular-34" transform="translate(80.199982 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="316.824561" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <!-- 1/2 -->
+      <g style="fill: #212121" transform="translate(308.657998 346.508) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-2f" transform="translate(41.299988 0)"/>
+       <use xlink:href="#Figtree-Regular-32" transform="translate(80.199982 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="379.105621" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <!-- 1 -->
+      <g style="fill: #212121" transform="translate(376.627809 346.508) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-31"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="441.386682" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <!-- 2 -->
+      <g style="fill: #212121" transform="translate(438.032307 346.508) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-32"/>
+      </g>
+     </g>
+    </g>
+    <g id="text_8">
+     <!-- $\gamma/u_{\max}$ -->
+     <g style="fill: #212121" transform="translate(237.4635 362.568) scale(0.14 -0.14)">
+      <defs>
+       <path id="STIXGeneral-Italic-3b3" d="M 2803 2739 
+L 1050 250 
+Q 1037 32 1030 -73 
+Q 1024 -179 998 -406 
+Q 973 -634 934 -758 
+Q 896 -883 835 -1033 
+Q 774 -1184 681 -1251 
+Q 589 -1318 467 -1318 
+Q 224 -1318 224 -998 
+Q 224 -845 329 -608 
+Q 435 -371 608 -57 
+Q 781 256 845 397 
+Q 941 1293 941 1555 
+Q 941 2381 634 2381 
+Q 538 2381 422 2259 
+Q 307 2138 224 1894 
+L 122 1894 
+Q 358 2784 755 2784 
+Q 986 2784 1075 2589 
+Q 1165 2394 1165 2029 
+Q 1165 1850 1145 1632 
+Q 1126 1414 1091 1148 
+Q 1056 883 1050 813 
+L 2189 2739 
+L 2803 2739 
+z
+" transform="scale(0.015625)"/>
+       <path id="STIXGeneral-Regular-2f" d="M 1837 4326 
+L 378 -90 
+L -58 -90 
+L 1408 4326 
+L 1837 4326 
+z
+" transform="scale(0.015625)"/>
+       <path id="STIXGeneral-Italic-75" d="M 2950 762 
+L 3040 704 
+Q 2733 237 2560 89 
+Q 2387 -58 2157 -58 
+Q 1850 -58 1850 250 
+Q 1850 538 2138 1510 
+Q 1568 576 1257 253 
+Q 947 -70 608 -70 
+Q 269 -70 269 269 
+Q 269 384 442 1088 
+L 666 1978 
+Q 755 2349 755 2406 
+Q 755 2483 684 2521 
+Q 614 2560 365 2560 
+L 365 2650 
+Q 806 2701 1325 2822 
+L 1350 2803 
+L 781 531 
+Q 762 474 762 429 
+Q 762 269 890 269 
+Q 1178 269 1798 1210 
+Q 2010 1530 2128 1795 
+Q 2246 2061 2502 2765 
+L 2976 2765 
+L 2470 851 
+Q 2349 390 2349 352 
+Q 2349 243 2419 243 
+Q 2496 243 2605 345 
+Q 2714 448 2950 762 
+z
+" transform="scale(0.015625)"/>
+       <path id="STIXGeneral-Regular-6d" d="M 4960 0 
+L 3565 0 
+L 3565 96 
+Q 3834 122 3907 208 
+Q 3981 294 3981 576 
+L 3981 1894 
+Q 3981 2278 3869 2444 
+Q 3757 2611 3488 2611 
+Q 3264 2611 3107 2521 
+Q 2950 2432 2803 2221 
+L 2803 608 
+Q 2803 301 2896 201 
+Q 2989 102 3264 96 
+L 3264 0 
+L 1830 0 
+L 1830 96 
+Q 2112 115 2189 188 
+Q 2266 262 2266 550 
+L 2266 1901 
+Q 2266 2611 1850 2611 
+Q 1670 2611 1468 2531 
+Q 1267 2451 1171 2336 
+Q 1088 2240 1088 2227 
+L 1088 448 
+Q 1088 243 1177 176 
+Q 1267 109 1523 96 
+L 1523 0 
+L 102 0 
+L 102 96 
+Q 371 102 460 195 
+Q 550 288 550 563 
+L 550 2150 
+Q 550 2387 499 2480 
+Q 448 2573 326 2573 
+Q 230 2573 122 2547 
+L 122 2656 
+Q 557 2778 1011 2944 
+L 1062 2925 
+L 1062 2451 
+L 1075 2451 
+Q 1363 2752 1584 2848 
+Q 1805 2944 2054 2944 
+Q 2560 2944 2733 2406 
+Q 3232 2944 3776 2944 
+Q 4518 2944 4518 1792 
+L 4518 493 
+Q 4518 282 4582 202 
+Q 4646 122 4794 109 
+L 4960 96 
+L 4960 0 
+z
+" transform="scale(0.015625)"/>
+       <path id="STIXGeneral-Regular-61" d="M 2829 422 
+L 2829 243 
+Q 2586 -64 2253 -64 
+Q 1888 -64 1843 403 
+L 1837 403 
+Q 1427 -64 909 -64 
+Q 608 -64 422 112 
+Q 237 288 237 602 
+Q 237 1050 685 1350 
+Q 992 1555 1837 1869 
+L 1837 2214 
+Q 1837 2502 1699 2646 
+Q 1562 2790 1338 2790 
+Q 1146 2790 1018 2697 
+Q 890 2605 890 2477 
+Q 890 2419 909 2348 
+Q 928 2278 928 2208 
+Q 928 2112 841 2029 
+Q 755 1946 634 1946 
+Q 525 1946 441 2029 
+Q 358 2112 358 2240 
+Q 358 2547 685 2752 
+Q 986 2944 1421 2944 
+Q 1939 2944 2176 2656 
+Q 2291 2522 2323 2384 
+Q 2355 2246 2355 1946 
+L 2355 723 
+Q 2355 301 2554 301 
+Q 2682 301 2829 422 
+z
+M 1837 813 
+L 1837 1715 
+Q 1248 1510 1018 1293 
+Q 800 1094 800 800 
+Q 800 557 921 432 
+Q 1043 307 1242 307 
+Q 1453 307 1613 410 
+Q 1747 506 1792 589 
+Q 1837 672 1837 813 
+z
+" transform="scale(0.015625)"/>
+       <path id="STIXGeneral-Regular-78" d="M 3066 0 
+L 1779 0 
+L 1779 96 
+Q 1939 109 1987 137 
+Q 2035 166 2035 250 
+Q 2035 307 1997 365 
+L 1414 1261 
+L 909 474 
+Q 781 275 781 211 
+Q 781 96 1037 96 
+L 1037 0 
+L 109 0 
+L 109 96 
+Q 269 109 355 169 
+Q 442 230 576 422 
+L 1306 1478 
+L 704 2400 
+Q 557 2624 454 2704 
+Q 352 2784 211 2784 
+L 154 2784 
+L 154 2880 
+L 1478 2880 
+L 1478 2784 
+Q 1203 2778 1203 2643 
+Q 1203 2509 1498 2074 
+Q 1581 1958 1587 1946 
+Q 1619 1990 1779 2227 
+Q 1811 2285 1856 2349 
+Q 1901 2413 1923 2451 
+Q 1946 2490 1971 2528 
+Q 1997 2566 2006 2595 
+Q 2016 2624 2016 2643 
+Q 2016 2765 1760 2784 
+L 1760 2880 
+L 2771 2880 
+L 2771 2784 
+Q 2445 2771 2253 2502 
+L 1722 1734 
+L 2541 480 
+Q 2790 96 3066 96 
+L 3066 0 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#STIXGeneral-Italic-3b3" transform="translate(0 0.40625)"/>
+      <use xlink:href="#STIXGeneral-Regular-2f" transform="translate(40.999985 0.40625)"/>
+      <use xlink:href="#STIXGeneral-Italic-75" transform="translate(68.799973 0.40625)"/>
+      <use xlink:href="#STIXGeneral-Regular-6d" transform="translate(118.799957 -12.821875) scale(0.7)"/>
+      <use xlink:href="#STIXGeneral-Regular-61" transform="translate(173.259949 -12.821875) scale(0.7)"/>
+      <use xlink:href="#STIXGeneral-Regular-78" transform="translate(204.339944 -12.821875) scale(0.7)"/>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_11">
+      <defs>
+       <path id="mf2f48acf89" d="M 0 0 
+L -3.5 0 
+" style="stroke: #212121; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mf2f48acf89" x="49.016" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <!-- 0.1 -->
+      <g style="fill: #212121" transform="translate(26.8735 335.308) scale(0.12 -0.12)">
+       <defs>
+        <path id="Figtree-Regular-30" d="M 2048 -77 
+Q 1536 -77 1139 220 
+Q 742 518 518 1040 
+Q 294 1562 294 2240 
+Q 294 2918 518 3440 
+Q 742 3962 1136 4259 
+Q 1530 4557 2048 4557 
+Q 2566 4557 2960 4259 
+Q 3354 3962 3581 3440 
+Q 3808 2918 3808 2240 
+Q 3808 1562 3584 1040 
+Q 3360 518 2963 220 
+Q 2566 -77 2048 -77 
+z
+M 2048 410 
+Q 2406 410 2684 646 
+Q 2963 883 3120 1292 
+Q 3277 1702 3277 2240 
+Q 3277 2778 3120 3190 
+Q 2963 3603 2684 3836 
+Q 2406 4070 2048 4070 
+Q 1690 4070 1414 3836 
+Q 1139 3603 982 3190 
+Q 826 2778 826 2240 
+Q 826 1702 982 1292 
+Q 1139 883 1417 646 
+Q 1696 410 2048 410 
+z
+" transform="scale(0.015625)"/>
+        <path id="Figtree-Regular-2e" d="M 666 -90 
+Q 518 -90 412 16 
+Q 307 122 307 262 
+Q 307 410 412 515 
+Q 518 621 666 621 
+Q 813 621 915 515 
+Q 1018 410 1018 262 
+Q 1018 122 915 16 
+Q 813 -90 666 -90 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#Figtree-Regular-30"/>
+       <use xlink:href="#Figtree-Regular-2e" transform="translate(64.099991 0)"/>
+       <use xlink:href="#Figtree-Regular-31" transform="translate(84.899979 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#mf2f48acf89" x="49.016" y="251.634856" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <!-- 0.2 -->
+      <g style="fill: #212121" transform="translate(25.120375 255.834856) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-30"/>
+       <use xlink:href="#Figtree-Regular-2e" transform="translate(64.099991 0)"/>
+       <use xlink:href="#Figtree-Regular-32" transform="translate(84.899979 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#mf2f48acf89" x="49.016" y="172.161712" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <!-- 0.4 -->
+      <g style="fill: #212121" transform="translate(24.377875 176.361712) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-30"/>
+       <use xlink:href="#Figtree-Regular-2e" transform="translate(64.099991 0)"/>
+       <use xlink:href="#Figtree-Regular-34" transform="translate(84.899979 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#mf2f48acf89" x="49.016" y="92.688569" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <!-- 0.8 -->
+      <g style="fill: #212121" transform="translate(24.460375 96.888569) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-30"/>
+       <use xlink:href="#Figtree-Regular-2e" transform="translate(64.099991 0)"/>
+       <use xlink:href="#Figtree-Regular-38" transform="translate(84.899979 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="text_13">
+     <!-- $\varepsilon/H$ -->
+     <g style="fill: #212121" transform="translate(17.577875 208.41525) rotate(-90) scale(0.14 -0.14)">
+      <defs>
+       <path id="STIXGeneral-Italic-3b5" d="M 2304 627 
+L 2406 563 
+Q 1907 -70 1133 -70 
+Q 192 -70 192 640 
+Q 192 928 403 1158 
+Q 614 1389 934 1472 
+Q 774 1498 684 1616 
+Q 595 1734 595 1882 
+Q 602 2266 995 2544 
+Q 1389 2822 2029 2822 
+Q 2336 2822 2528 2672 
+Q 2720 2522 2720 2291 
+Q 2720 2163 2617 2080 
+Q 2515 1997 2413 1997 
+Q 2298 1997 2230 2067 
+Q 2163 2138 2163 2253 
+Q 2163 2317 2211 2409 
+Q 2259 2502 2259 2560 
+Q 2259 2688 2022 2688 
+Q 1683 2688 1401 2496 
+Q 1120 2304 1120 1907 
+Q 1120 1741 1251 1654 
+Q 1382 1568 1594 1568 
+Q 1613 1568 1728 1590 
+Q 1843 1613 1932 1613 
+Q 2022 1613 2086 1574 
+Q 2150 1536 2150 1478 
+Q 2150 1306 1862 1306 
+Q 1805 1306 1721 1334 
+Q 1638 1363 1568 1363 
+Q 1286 1363 1014 1184 
+Q 742 1005 742 678 
+Q 742 410 908 285 
+Q 1075 160 1312 160 
+Q 1869 160 2304 627 
+z
+" transform="scale(0.015625)"/>
+       <path id="STIXGeneral-Italic-48" d="M 4922 4179 
+L 4922 4077 
+Q 4640 4026 4550 3949 
+Q 4461 3872 4384 3603 
+L 3539 525 
+Q 3520 448 3520 371 
+Q 3520 237 3616 185 
+Q 3712 134 4026 102 
+L 4026 0 
+L 2272 0 
+L 2272 102 
+Q 2598 128 2729 237 
+Q 2861 346 2925 595 
+L 3334 2086 
+L 1510 2086 
+L 1088 525 
+Q 1069 461 1069 384 
+Q 1069 243 1149 192 
+Q 1229 141 1517 102 
+L 1517 0 
+L -51 0 
+L -51 102 
+Q 211 128 310 230 
+Q 410 333 499 653 
+L 1254 3405 
+Q 1331 3699 1331 3814 
+Q 1331 3949 1238 3997 
+Q 1146 4045 838 4077 
+L 838 4179 
+L 2573 4179 
+L 2573 4077 
+Q 2285 4058 2141 3955 
+Q 1997 3853 1933 3622 
+L 1587 2355 
+L 3411 2355 
+L 3706 3405 
+Q 3795 3738 3795 3808 
+Q 3795 3930 3692 3994 
+Q 3590 4058 3334 4077 
+L 3334 4179 
+L 4922 4179 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#STIXGeneral-Italic-3b5" transform="translate(0 0.40625)"/>
+      <use xlink:href="#STIXGeneral-Regular-2f" transform="translate(44.399994 0.40625)"/>
+      <use xlink:href="#STIXGeneral-Italic-48" transform="translate(72.199982 0.40625)"/>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_15">
+    <path d="M 67.700318 84.648741 
+L 129.981379 110.547848 
+L 192.262439 140.950627 
+L 254.5435 168.142097 
+L 316.824561 193.939889 
+L 379.105621 214.667396 
+L 441.386682 226.6339 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #004791; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 67.700318 156.083672 
+L 129.981379 180.644466 
+L 192.262439 210.690412 
+L 254.5435 233.074199 
+L 316.824561 252.582204 
+L 379.105621 267.955373 
+L 441.386682 279.76336 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #e86a58; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 67.700318 202.941857 
+L 129.981379 225.571227 
+L 192.262439 250.149883 
+L 254.5435 271.479125 
+L 316.824561 288.278543 
+L 379.105621 302.008311 
+L 441.386682 310.035207 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #339c9c; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 49.016 331.108 
+L 49.016 65.4225 
+" style="fill: none; stroke: #212121; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 49.016 331.108 
+L 460.071 331.108 
+" style="fill: none; stroke: #212121; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 195.927525 167.05095 
+L 195.927525 146.149824 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #004791; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_19">
+    <defs>
+     <path id="ma7a68f318e" d="M 3.5 0 
+L -3.5 -0 
+" style="stroke: #004791; stroke-width: 1.3"/>
+    </defs>
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#ma7a68f318e" x="195.927525" y="167.05095" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+     <use xlink:href="#ma7a68f318e" x="195.927525" y="146.149824" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_20">
+    <path d="M 371.775449 228.6008 
+L 371.775449 207.696629 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #004791; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_21">
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#ma7a68f318e" x="371.775449" y="228.6008" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+     <use xlink:href="#ma7a68f318e" x="371.775449" y="207.696629" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_22">
+    <path d="M 203.257698 237.004659 
+L 203.257698 216.10217 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #e86a58; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_23">
+    <defs>
+     <path id="m87ea134ca7" d="M 3.5 0 
+L -3.5 -0 
+" style="stroke: #e86a58; stroke-width: 1.3"/>
+    </defs>
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#m87ea134ca7" x="203.257698" y="237.004659" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+     <use xlink:href="#m87ea134ca7" x="203.257698" y="216.10217" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_24">
+    <path d="M 379.105621 277.65026 
+L 379.105621 256.746089 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #e86a58; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_25">
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#m87ea134ca7" x="379.105621" y="277.65026" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+     <use xlink:href="#m87ea134ca7" x="379.105621" y="256.746089" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_26">
+    <path d="M 210.58787 271.703456 
+L 210.58787 250.802537 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #339c9c; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_27">
+    <defs>
+     <path id="mb082abe231" d="M 3.5 0 
+L -3.5 -0 
+" style="stroke: #339c9c; stroke-width: 1.3"/>
+    </defs>
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#mb082abe231" x="210.58787" y="271.703456" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+     <use xlink:href="#mb082abe231" x="210.58787" y="250.802537" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_28">
+    <path d="M 386.435793 312.353166 
+L 386.435793 291.446677 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #339c9c; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_29">
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#mb082abe231" x="386.435793" y="312.353166" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+     <use xlink:href="#mb082abe231" x="386.435793" y="291.446677" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_30">
+    <path d="M 173.937009 178.748967 
+L 173.937009 157.844796 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #004791; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_31">
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#ma7a68f318e" x="173.937009" y="178.748967" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+     <use xlink:href="#ma7a68f318e" x="173.937009" y="157.844796" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_32">
+    <path d="M 181.267181 248.703083 
+L 181.267181 227.797049 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #e86a58; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_33">
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#m87ea134ca7" x="181.267181" y="248.703083" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+     <use xlink:href="#m87ea134ca7" x="181.267181" y="227.797049" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_34">
+    <path d="M 188.597353 283.402676 
+L 188.597353 262.502106 
+" clip-path="url(#p7f9c91b6cc)" style="fill: none; stroke: #339c9c; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_35">
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#mb082abe231" x="188.597353" y="283.402676" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+     <use xlink:href="#mb082abe231" x="188.597353" y="262.502106" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="text_14">
+    <!-- Width over the element size -->
+    <g style="fill: #212121" transform="translate(49.016 59.4225) scale(0.13 -0.13)">
+     <defs>
+      <path id="Figtree-Regular-57" d="M 1427 0 
+L 58 4480 
+L 602 4480 
+L 1722 826 
+L 2803 4480 
+L 3341 4480 
+L 4403 838 
+L 5536 4480 
+L 6080 4480 
+L 4691 0 
+L 4109 0 
+L 3072 3603 
+L 2003 0 
+L 1427 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-69" d="M 480 0 
+L 480 3200 
+L 992 3200 
+L 992 0 
+L 480 0 
+z
+M 744 3942 
+Q 616 3942 520 4038 
+Q 424 4134 424 4262 
+Q 424 4397 520 4489 
+Q 616 4582 744 4582 
+Q 878 4582 971 4489 
+Q 1064 4397 1064 4262 
+Q 1064 4134 971 4038 
+Q 878 3942 744 3942 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-64" d="M 1709 -77 
+Q 1280 -77 953 134 
+Q 627 346 444 726 
+Q 262 1107 262 1600 
+Q 262 2099 444 2476 
+Q 627 2854 953 3065 
+Q 1280 3277 1709 3277 
+Q 2061 3277 2339 3113 
+Q 2618 2950 2790 2662 
+L 2790 4480 
+L 3302 4480 
+L 3302 0 
+L 2816 0 
+L 2790 544 
+Q 2618 256 2339 89 
+Q 2061 -77 1709 -77 
+z
+M 1824 390 
+Q 2106 390 2320 540 
+Q 2534 691 2659 963 
+Q 2784 1235 2790 1574 
+L 2790 1619 
+Q 2784 1965 2659 2237 
+Q 2534 2509 2316 2659 
+Q 2099 2810 1818 2810 
+Q 1517 2810 1280 2656 
+Q 1043 2502 912 2227 
+Q 781 1952 781 1600 
+Q 781 1248 915 973 
+Q 1050 698 1286 544 
+Q 1523 390 1824 390 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-74" d="M 1651 -77 
+Q 1184 -77 928 166 
+Q 672 410 672 851 
+L 672 2746 
+L 115 2746 
+L 115 3200 
+L 672 3200 
+L 672 4198 
+L 1184 4198 
+L 1184 3200 
+L 2144 3200 
+L 2144 2746 
+L 1184 2746 
+L 1184 902 
+Q 1184 659 1315 528 
+Q 1446 397 1683 397 
+Q 1760 397 1833 419 
+Q 1907 442 2029 531 
+L 2227 115 
+Q 2061 6 1926 -35 
+Q 1792 -77 1651 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-68" d="M 448 0 
+L 448 4480 
+L 960 4480 
+L 960 2733 
+Q 1120 2995 1376 3136 
+Q 1632 3277 1971 3277 
+Q 2342 3277 2624 3126 
+Q 2906 2976 3062 2649 
+Q 3219 2323 3213 1792 
+L 3213 0 
+L 2701 0 
+L 2701 1638 
+Q 2701 2112 2589 2361 
+Q 2477 2611 2285 2704 
+Q 2093 2797 1850 2797 
+Q 1427 2797 1193 2499 
+Q 960 2202 960 1658 
+L 960 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-20" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-6f" d="M 1862 -77 
+Q 1395 -77 1033 137 
+Q 672 352 467 729 
+Q 262 1107 262 1600 
+Q 262 2093 464 2470 
+Q 666 2848 1027 3062 
+Q 1389 3277 1850 3277 
+Q 2323 3277 2684 3062 
+Q 3046 2848 3248 2470 
+Q 3450 2093 3450 1600 
+Q 3450 1107 3248 729 
+Q 3046 352 2688 137 
+Q 2330 -77 1862 -77 
+z
+M 1862 397 
+Q 2182 397 2419 550 
+Q 2656 704 2793 973 
+Q 2931 1242 2931 1600 
+Q 2931 1958 2793 2227 
+Q 2656 2496 2413 2649 
+Q 2170 2803 1850 2803 
+Q 1536 2803 1296 2649 
+Q 1056 2496 918 2227 
+Q 781 1958 781 1600 
+Q 781 1248 918 976 
+Q 1056 704 1302 550 
+Q 1549 397 1862 397 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-76" d="M 1395 0 
+L 58 3200 
+L 589 3200 
+L 1664 595 
+L 2733 3200 
+L 3270 3200 
+L 1933 0 
+L 1395 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-65" d="M 1850 -77 
+Q 1382 -77 1024 137 
+Q 666 352 464 729 
+Q 262 1107 262 1600 
+Q 262 2093 464 2470 
+Q 666 2848 1021 3062 
+Q 1376 3277 1837 3277 
+Q 2285 3277 2611 3056 
+Q 2938 2835 3117 2438 
+Q 3296 2042 3296 1504 
+L 781 1504 
+Q 813 979 1113 684 
+Q 1414 390 1875 390 
+Q 2214 390 2448 550 
+Q 2682 710 2810 973 
+L 3251 749 
+Q 3130 499 2928 313 
+Q 2726 128 2454 25 
+Q 2182 -77 1850 -77 
+z
+M 819 1933 
+L 2746 1933 
+Q 2726 2208 2601 2406 
+Q 2477 2605 2278 2713 
+Q 2080 2822 1830 2822 
+Q 1587 2822 1363 2716 
+Q 1139 2611 992 2409 
+Q 845 2208 819 1933 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-72" d="M 448 0 
+L 448 3200 
+L 960 3200 
+L 960 2630 
+Q 1152 2931 1456 3072 
+Q 1760 3213 2093 3213 
+L 2093 2733 
+Q 1811 2733 1552 2640 
+Q 1293 2547 1126 2336 
+Q 960 2125 960 1760 
+L 960 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-6c" d="M 448 0 
+L 448 4480 
+L 960 4480 
+L 960 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-6d" d="M 448 0 
+L 448 3200 
+L 928 3200 
+L 954 2752 
+Q 1101 3008 1331 3142 
+Q 1562 3277 1869 3277 
+Q 2253 3277 2525 3097 
+Q 2797 2918 2918 2554 
+Q 3053 2906 3312 3091 
+Q 3571 3277 3930 3277 
+Q 4467 3277 4777 2918 
+Q 5088 2560 5082 1830 
+L 5082 0 
+L 4570 0 
+L 4570 1638 
+Q 4570 2112 4470 2361 
+Q 4371 2611 4204 2704 
+Q 4038 2797 3821 2797 
+Q 3443 2797 3232 2499 
+Q 3021 2202 3021 1658 
+L 3021 0 
+L 2509 0 
+L 2509 1638 
+Q 2509 2112 2409 2361 
+Q 2310 2611 2140 2704 
+Q 1971 2797 1754 2797 
+Q 1382 2797 1171 2499 
+Q 960 2202 960 1658 
+L 960 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-6e" d="M 448 0 
+L 448 3200 
+L 928 3200 
+L 954 2720 
+Q 1114 2989 1370 3133 
+Q 1626 3277 1965 3277 
+Q 2342 3277 2620 3126 
+Q 2899 2976 3056 2649 
+Q 3213 2323 3206 1792 
+L 3206 0 
+L 2694 0 
+L 2694 1638 
+Q 2694 2112 2585 2361 
+Q 2477 2611 2285 2704 
+Q 2093 2797 1850 2797 
+Q 1427 2797 1193 2499 
+Q 960 2202 960 1658 
+L 960 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-73" d="M 1568 -77 
+Q 1216 -77 953 28 
+Q 691 134 515 307 
+Q 339 480 262 685 
+L 710 870 
+Q 819 653 1036 518 
+Q 1254 384 1517 384 
+Q 1818 384 2022 502 
+Q 2227 621 2227 838 
+Q 2227 1037 2076 1158 
+Q 1926 1280 1632 1357 
+L 1325 1440 
+Q 890 1555 646 1788 
+Q 403 2022 403 2317 
+Q 403 2771 700 3024 
+Q 998 3277 1587 3277 
+Q 1869 3277 2099 3193 
+Q 2330 3110 2496 2960 
+Q 2662 2810 2739 2605 
+L 2291 2406 
+Q 2208 2624 2016 2720 
+Q 1824 2816 1549 2816 
+Q 1254 2816 1088 2691 
+Q 922 2566 922 2342 
+Q 922 2214 1059 2102 
+Q 1197 1990 1466 1920 
+L 1786 1837 
+Q 2099 1760 2310 1609 
+Q 2522 1459 2630 1267 
+Q 2739 1075 2739 858 
+Q 2739 570 2585 358 
+Q 2432 147 2169 35 
+Q 1907 -77 1568 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-7a" d="M 288 0 
+L 288 410 
+L 2176 2752 
+L 288 2752 
+L 288 3200 
+L 2842 3200 
+L 2842 2803 
+L 947 448 
+L 2854 448 
+L 2854 0 
+L 288 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Figtree-Regular-57"/>
+     <use xlink:href="#Figtree-Regular-69" transform="translate(95.999985 0)"/>
+     <use xlink:href="#Figtree-Regular-64" transform="translate(119.199982 0)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(177.799973 0)"/>
+     <use xlink:href="#Figtree-Regular-68" transform="translate(215.59996 0)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(271.399948 0)"/>
+     <use xlink:href="#Figtree-Regular-6f" transform="translate(296.099945 0)"/>
+     <use xlink:href="#Figtree-Regular-76" transform="translate(354.09993 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(406.099915 0)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(460.699905 0)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(494.499893 0)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(519.19989 0)"/>
+     <use xlink:href="#Figtree-Regular-68" transform="translate(556.999878 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(612.799866 0)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(667.399857 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(692.099854 0)"/>
+     <use xlink:href="#Figtree-Regular-6c" transform="translate(746.699844 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(768.699829 0)"/>
+     <use xlink:href="#Figtree-Regular-6d" transform="translate(823.29982 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(908.399811 0)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(962.999802 0)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(1018.799789 0)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(1056.599777 0)"/>
+     <use xlink:href="#Figtree-Regular-73" transform="translate(1081.299774 0)"/>
+     <use xlink:href="#Figtree-Regular-69" transform="translate(1127.899765 0)"/>
+     <use xlink:href="#Figtree-Regular-7a" transform="translate(1151.099762 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(1200.199753 0)"/>
+    </g>
+   </g>
+   <g id="line2d_36">
+    <defs>
+     <path id="md5e0030c02" d="M 0 3.25 
+C 0.86191 3.25 1.688635 2.907559 2.298097 2.298097 
+C 2.907559 1.688635 3.25 0.86191 3.25 0 
+C 3.25 -0.86191 2.907559 -1.688635 2.298097 -2.298097 
+C 1.688635 -2.907559 0.86191 -3.25 0 -3.25 
+C -0.86191 -3.25 -1.688635 -2.907559 -2.298097 -2.298097 
+C -2.907559 -1.688635 -3.25 -0.86191 -3.25 0 
+C -3.25 0.86191 -2.907559 1.688635 -2.298097 2.298097 
+C -1.688635 2.907559 -0.86191 3.25 0 3.25 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#md5e0030c02" x="195.927525" y="158.419942" style="fill: #004791; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_37">
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#md5e0030c02" x="371.775449" y="222.822349" style="fill: #004791; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_38">
+    <defs>
+     <path id="mbb6a16967b" d="M 0 3.25 
+C 0.86191 3.25 1.688635 2.907559 2.298097 2.298097 
+C 2.907559 1.688635 3.25 0.86191 3.25 0 
+C 3.25 -0.86191 2.907559 -1.688635 2.298097 -2.298097 
+C 1.688635 -2.907559 0.86191 -3.25 0 -3.25 
+C -0.86191 -3.25 -1.688635 -2.907559 -2.298097 -2.298097 
+C -2.907559 -1.688635 -3.25 -0.86191 -3.25 0 
+C -3.25 0.86191 -2.907559 1.688635 -2.298097 2.298097 
+C -1.688635 2.907559 -0.86191 3.25 0 3.25 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#mbb6a16967b" x="203.257698" y="224.132258" style="fill: #e86a58; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_39">
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#mbb6a16967b" x="379.105621" y="275.681218" style="fill: #e86a58; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_40">
+    <defs>
+     <path id="ma547433a78" d="M 0 3.25 
+C 0.86191 3.25 1.688635 2.907559 2.298097 2.298097 
+C 2.907559 1.688635 3.25 0.86191 3.25 0 
+C 3.25 -0.86191 2.907559 -1.688635 2.298097 -2.298097 
+C 1.688635 -2.907559 0.86191 -3.25 0 -3.25 
+C -0.86191 -3.25 -1.688635 -2.907559 -2.298097 -2.298097 
+C -2.907559 -1.688635 -3.25 -0.86191 -3.25 0 
+C -3.25 0.86191 -2.907559 1.688635 -2.298097 2.298097 
+C -1.688635 2.907559 -0.86191 3.25 0 3.25 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#ma547433a78" x="210.58787" y="263.366641" style="fill: #339c9c; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_41">
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#ma547433a78" x="386.435793" y="307.194939" style="fill: #339c9c; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_42">
+    <defs>
+     <path id="m2b414e9e1a" d="M -0 3.676955 
+L 3.676955 0 
+L 0 -3.676955 
+L -3.676955 -0 
+z
+" style="stroke: #004791; stroke-linejoin: miter"/>
+    </defs>
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#m2b414e9e1a" x="173.937009" y="177.42963" style="fill: #ffffff; stroke: #004791; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_43">
+    <defs>
+     <path id="md3c9640f46" d="M -0 3.676955 
+L 3.676955 0 
+L 0 -3.676955 
+L -3.676955 -0 
+z
+" style="stroke: #e86a58; stroke-linejoin: miter"/>
+    </defs>
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#md3c9640f46" x="181.267181" y="239.928244" style="fill: #ffffff; stroke: #e86a58; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_44">
+    <defs>
+     <path id="m6b41412a78" d="M -0 3.676955 
+L 3.676955 0 
+L 0 -3.676955 
+L -3.676955 -0 
+z
+" style="stroke: #339c9c; stroke-linejoin: miter"/>
+    </defs>
+    <g clip-path="url(#p7f9c91b6cc)">
+     <use xlink:href="#m6b41412a78" x="188.597353" y="276.238414" style="fill: #ffffff; stroke: #339c9c; stroke-linejoin: miter"/>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_5">
+    <path d="M 518.681 331.108 
+L 929.736 331.108 
+L 929.736 65.4225 
+L 518.681 65.4225 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="line2d_45">
+    <path d="M 555.472293 214.507437 
+L 611.717696 227.833835 
+L 667.963098 244.661619 
+L 724.2085 261.796748 
+L 780.453902 277.715537 
+L 836.699304 290.681676 
+L 892.944707 298.038339 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #004791; stroke-opacity: 0.45; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_46">
+    <path d="M 555.472293 211.177274 
+L 611.717696 225.456777 
+L 667.963098 243.935915 
+L 724.2085 261.311253 
+L 780.453902 276.587398 
+L 836.699304 287.705174 
+L 892.944707 295.999789 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #e86a58; stroke-opacity: 0.45; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_47">
+    <path d="M 555.472293 209.352974 
+L 611.717696 227.546156 
+L 667.963098 245.017913 
+L 724.2085 261.601158 
+L 780.453902 274.526227 
+L 836.699304 284.293867 
+L 892.944707 292.311515 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #339c9c; stroke-opacity: 0.45; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_8">
+     <g id="line2d_48">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="555.472293" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <!-- 1/32 -->
+      <g style="fill: #212121" transform="translate(544.041356 346.508) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-2f" transform="translate(41.299988 0)"/>
+       <use xlink:href="#Figtree-Regular-33" transform="translate(80.199982 0)"/>
+       <use xlink:href="#Figtree-Regular-32" transform="translate(134.599976 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_49">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="611.717696" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_16">
+      <!-- 1/16 -->
+      <g style="fill: #212121" transform="translate(601.032071 346.508) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-2f" transform="translate(41.299988 0)"/>
+       <use xlink:href="#Figtree-Regular-31" transform="translate(80.199982 0)"/>
+       <use xlink:href="#Figtree-Regular-36" transform="translate(121.499969 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_50">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="667.963098" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_17">
+      <!-- 1/8 -->
+      <g style="fill: #212121" transform="translate(659.466535 346.508) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-2f" transform="translate(41.299988 0)"/>
+       <use xlink:href="#Figtree-Regular-38" transform="translate(80.199982 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_51">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="724.2085" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_18">
+      <!-- 1/4 -->
+      <g style="fill: #212121" transform="translate(715.670687 346.508) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-2f" transform="translate(41.299988 0)"/>
+       <use xlink:href="#Figtree-Regular-34" transform="translate(80.199982 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_52">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="780.453902" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_19">
+      <!-- 1/2 -->
+      <g style="fill: #212121" transform="translate(772.28734 346.508) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-2f" transform="translate(41.299988 0)"/>
+       <use xlink:href="#Figtree-Regular-32" transform="translate(80.199982 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_53">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="836.699304" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_20">
+      <!-- 1 -->
+      <g style="fill: #212121" transform="translate(834.221492 346.508) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-31"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_54">
+      <g>
+       <use xlink:href="#ma3d6efa34f" x="892.944707" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <!-- 2 -->
+      <g style="fill: #212121" transform="translate(889.590332 346.508) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-32"/>
+      </g>
+     </g>
+    </g>
+    <g id="text_22">
+     <!-- $\gamma/u_{\max}$ -->
+     <g style="fill: #212121" transform="translate(707.1285 362.568) scale(0.14 -0.14)">
+      <use xlink:href="#STIXGeneral-Italic-3b3" transform="translate(0 0.40625)"/>
+      <use xlink:href="#STIXGeneral-Regular-2f" transform="translate(40.999985 0.40625)"/>
+      <use xlink:href="#STIXGeneral-Italic-75" transform="translate(68.799973 0.40625)"/>
+      <use xlink:href="#STIXGeneral-Regular-6d" transform="translate(118.799957 -12.821875) scale(0.7)"/>
+      <use xlink:href="#STIXGeneral-Regular-61" transform="translate(173.259949 -12.821875) scale(0.7)"/>
+      <use xlink:href="#STIXGeneral-Regular-78" transform="translate(204.339944 -12.821875) scale(0.7)"/>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_5">
+     <g id="line2d_55">
+      <g>
+       <use xlink:href="#mf2f48acf89" x="518.681" y="331.108" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_23">
+      <!-- 0.5 -->
+      <g style="fill: #212121" transform="translate(494.594125 335.308) scale(0.12 -0.12)">
+       <defs>
+        <path id="Figtree-Regular-35" d="M 1856 -77 
+Q 1587 -77 1308 3 
+Q 1030 83 784 249 
+Q 538 416 378 678 
+L 813 928 
+Q 1037 646 1299 518 
+Q 1562 390 1843 390 
+Q 2285 390 2563 662 
+Q 2842 934 2842 1376 
+Q 2842 1811 2573 2086 
+Q 2304 2362 1869 2362 
+Q 1632 2362 1401 2256 
+Q 1171 2150 1043 1997 
+L 557 2112 
+L 774 4480 
+L 3162 4480 
+L 3162 3994 
+L 1254 3994 
+L 1120 2566 
+Q 1299 2675 1516 2739 
+Q 1734 2803 1958 2803 
+Q 2368 2803 2688 2624 
+Q 3008 2445 3193 2125 
+Q 3379 1805 3379 1389 
+Q 3379 954 3184 624 
+Q 2989 294 2646 108 
+Q 2304 -77 1856 -77 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#Figtree-Regular-30"/>
+       <use xlink:href="#Figtree-Regular-2e" transform="translate(64.099991 0)"/>
+       <use xlink:href="#Figtree-Regular-35" transform="translate(84.899979 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_56">
+      <g>
+       <use xlink:href="#mf2f48acf89" x="518.681" y="283.673972" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_24">
+      <!-- 1 -->
+      <g style="fill: #212121" transform="translate(506.725375 287.873972) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-31"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_57">
+      <g>
+       <use xlink:href="#mf2f48acf89" x="518.681" y="236.239943" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_25">
+      <!-- 2 -->
+      <g style="fill: #212121" transform="translate(504.97225 240.439943) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-32"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_58">
+      <g>
+       <use xlink:href="#mf2f48acf89" x="518.681" y="188.805915" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_26">
+      <!-- 4 -->
+      <g style="fill: #212121" transform="translate(504.22975 193.005915) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-34"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_59">
+      <g>
+       <use xlink:href="#mf2f48acf89" x="518.681" y="141.371887" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_27">
+      <!-- 8 -->
+      <g style="fill: #212121" transform="translate(504.31225 145.571887) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-38"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_60">
+      <g>
+       <use xlink:href="#mf2f48acf89" x="518.681" y="93.937858" style="fill: #212121; stroke: #212121; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_28">
+      <!-- 16 -->
+      <g style="fill: #212121" transform="translate(499.934125 98.137858) scale(0.12 -0.12)">
+       <use xlink:href="#Figtree-Regular-31"/>
+       <use xlink:href="#Figtree-Regular-36" transform="translate(41.299988 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="text_29">
+     <!-- $\xi=N\varepsilon/H$ -->
+     <g style="fill: #212121" transform="translate(487.794125 223.04525) rotate(-90) scale(0.14 -0.14)">
+      <defs>
+       <path id="STIXGeneral-Italic-3be" d="M 1894 4371 
+L 1920 4269 
+Q 1453 4115 1453 3808 
+Q 1453 3654 1638 3622 
+Q 2221 4013 2554 4013 
+Q 2854 4013 2854 3814 
+Q 2854 3622 2601 3510 
+Q 2349 3398 1856 3398 
+Q 1619 3398 1465 3180 
+Q 1312 2963 1312 2790 
+Q 1312 2573 1478 2451 
+Q 1856 2714 2362 2714 
+Q 2701 2714 2701 2522 
+Q 2701 2406 2617 2326 
+Q 2534 2246 2406 2208 
+Q 2278 2170 2169 2154 
+Q 2061 2138 1965 2138 
+Q 1779 2138 1504 2221 
+Q 1158 2106 841 1741 
+Q 525 1376 518 1043 
+Q 518 730 694 589 
+Q 870 448 1216 448 
+Q 1261 448 1350 451 
+Q 1440 454 1459 454 
+Q 1862 454 2080 294 
+Q 2298 134 2298 -134 
+Q 2298 -422 2118 -678 
+Q 1978 -896 1728 -1040 
+Q 1478 -1184 1261 -1184 
+Q 1082 -1184 957 -1101 
+Q 832 -1018 832 -851 
+Q 832 -742 909 -662 
+Q 986 -582 1107 -582 
+Q 1210 -582 1328 -675 
+Q 1446 -768 1523 -768 
+Q 1734 -768 1888 -643 
+Q 2042 -518 2042 -326 
+Q 2042 -6 1555 -6 
+Q 1472 -6 1270 -38 
+Q 1069 -70 973 -70 
+Q 192 -70 192 685 
+Q 198 1210 508 1651 
+Q 819 2093 1312 2336 
+Q 1075 2496 1075 2739 
+Q 1075 3117 1446 3424 
+Q 1363 3424 1254 3510 
+Q 1146 3597 1146 3712 
+Q 1146 4179 1894 4371 
+z
+" transform="scale(0.015625)"/>
+       <path id="STIXGeneral-Regular-3d" d="M 4077 2048 
+L 307 2048 
+L 307 2470 
+L 4077 2470 
+L 4077 2048 
+z
+M 4077 768 
+L 307 768 
+L 307 1190 
+L 4077 1190 
+L 4077 768 
+z
+" transform="scale(0.015625)"/>
+       <path id="STIXGeneral-Italic-4e" d="M 4653 4179 
+L 4653 4077 
+Q 4480 4038 4413 4016 
+Q 4346 3994 4266 3882 
+Q 4186 3770 4144 3635 
+Q 4102 3501 4000 3149 
+L 3066 -96 
+L 2950 -96 
+L 1478 3424 
+L 749 723 
+Q 691 525 691 378 
+Q 691 243 790 182 
+Q 890 122 1139 102 
+L 1139 0 
+L -128 0 
+L -128 102 
+Q 147 141 262 304 
+Q 378 467 550 1075 
+L 1299 3731 
+Q 1152 4077 749 4077 
+L 749 4179 
+L 1773 4179 
+L 3098 986 
+L 3776 3469 
+Q 3827 3648 3827 3750 
+Q 3827 3923 3740 3987 
+Q 3654 4051 3386 4077 
+L 3386 4179 
+L 4653 4179 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#STIXGeneral-Italic-3be" transform="translate(0 0.703125)"/>
+      <use xlink:href="#STIXGeneral-Regular-3d" transform="translate(59.83999 0.703125)"/>
+      <use xlink:href="#STIXGeneral-Italic-4e" transform="translate(142.779971 0.703125)"/>
+      <use xlink:href="#STIXGeneral-Italic-3b5" transform="translate(209.479968 0.703125)"/>
+      <use xlink:href="#STIXGeneral-Regular-2f" transform="translate(253.879962 0.703125)"/>
+      <use xlink:href="#STIXGeneral-Italic-48" transform="translate(281.67995 0.703125)"/>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_61">
+    <path d="M 555.472293 218.964542 
+L 611.717696 234.422581 
+L 667.963098 252.568664 
+L 724.2085 268.798058 
+L 780.453902 284.195627 
+L 836.699304 296.566965 
+L 892.944707 303.709246 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #004791; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_62">
+    <path d="M 555.472293 226.643667 
+L 611.717696 241.302926 
+L 667.963098 259.236031 
+L 724.2085 272.595931 
+L 780.453902 284.239402 
+L 836.699304 293.414971 
+L 892.944707 300.46264 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #e86a58; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_63">
+    <path d="M 555.472293 231.585509 
+L 611.717696 245.091987 
+L 667.963098 259.761907 
+L 724.2085 272.492394 
+L 780.453902 282.519229 
+L 836.699304 290.713924 
+L 892.944707 295.504826 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #339c9c; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_64">
+    <path d="M 537.365318 76.977726 
+L 569.288274 103.099804 
+L 595.577767 124.341667 
+L 618.111618 142.286196 
+L 638.767648 158.461108 
+L 657.545857 172.882675 
+L 674.446246 185.583665 
+L 689.468813 196.612915 
+L 704.49138 207.359369 
+L 717.636127 216.500064 
+L 730.780873 225.367299 
+L 742.047799 232.729032 
+L 753.314724 239.851879 
+L 764.58165 246.718724 
+L 775.848575 253.313269 
+L 787.115501 259.620472 
+L 796.504606 264.647289 
+L 805.89371 269.45865 
+L 815.282815 274.049131 
+L 824.671919 278.414624 
+L 834.061024 282.552445 
+L 843.450129 286.461405 
+L 852.839233 290.141837 
+L 862.228338 293.595593 
+L 871.617442 296.825991 
+L 881.006547 299.837729 
+L 890.395652 302.636769 
+L 899.784756 305.230191 
+L 909.173861 307.626029 
+L 911.051682 308.08225 
+L 911.051682 308.08225 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #212121; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_65">
+    <path d="M 555.472293 202.063972 
+L 611.717696 215.395248 
+L 667.963098 229.202253 
+L 724.2085 250.179731 
+L 780.453902 271.979338 
+L 836.699304 290.095132 
+L 892.944707 305.860811 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #8a8a8a; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_66">
+    <path d="M 537.365318 218.495532 
+L 559.899169 225.856563 
+L 582.43302 232.978653 
+L 603.08905 239.282706 
+L 623.745081 245.359002 
+L 644.401111 251.195812 
+L 663.17932 256.285257 
+L 681.957529 261.161087 
+L 700.735738 265.817512 
+L 719.513948 270.250022 
+L 738.292157 274.455502 
+L 757.070366 278.432315 
+L 775.848575 282.180343 
+L 794.626785 285.70099 
+L 813.404994 288.997147 
+L 832.183203 292.073114 
+L 850.961412 294.934493 
+L 869.739622 297.588048 
+L 890.395652 300.276222 
+L 911.051682 302.733837 
+L 911.051682 302.733837 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke-dasharray: 1.8,2.88; stroke-dashoffset: 0; stroke: #212121; stroke-width: 1.8"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 518.681 331.108 
+L 518.681 65.4225 
+" style="fill: none; stroke: #212121; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 518.681 331.108 
+L 929.736 331.108 
+" style="fill: none; stroke: #212121; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_67">
+    <path d="M 671.273 268.1468 
+L 671.273 255.671837 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #004791; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_68">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#ma7a68f318e" x="671.273" y="268.1468" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+     <use xlink:href="#ma7a68f318e" x="671.273" y="255.671837" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_69">
+    <path d="M 830.079499 304.883202 
+L 830.079499 292.406421 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #004791; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_70">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#ma7a68f318e" x="830.079499" y="304.883202" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+     <use xlink:href="#ma7a68f318e" x="830.079499" y="292.406421" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_71">
+    <path d="M 677.892805 274.94185 
+L 677.892805 262.466072 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #e86a58; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_72">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#m87ea134ca7" x="677.892805" y="274.94185" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+     <use xlink:href="#m87ea134ca7" x="677.892805" y="262.466072" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_73">
+    <path d="M 836.699304 299.201424 
+L 836.699304 286.724642 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #e86a58; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_74">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#m87ea134ca7" x="836.699304" y="299.201424" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+     <use xlink:href="#m87ea134ca7" x="836.699304" y="286.724642" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_75">
+    <path d="M 684.51261 272.626288 
+L 684.51261 260.151447 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #339c9c; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_76">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#mb082abe231" x="684.51261" y="272.626288" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+     <use xlink:href="#mb082abe231" x="684.51261" y="260.151447" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_77">
+    <path d="M 843.319109 296.888314 
+L 843.319109 284.410149 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #339c9c; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_78">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#mb082abe231" x="843.319109" y="296.888314" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+     <use xlink:href="#mb082abe231" x="843.319109" y="284.410149" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_79">
+    <path d="M 651.413585 275.128833 
+L 651.413585 262.652051 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #004791; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_80">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#ma7a68f318e" x="651.413585" y="275.128833" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+     <use xlink:href="#ma7a68f318e" x="651.413585" y="262.652051" style="fill: #004791; stroke: #004791; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_81">
+    <path d="M 658.03339 281.924125 
+L 658.03339 269.446232 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #e86a58; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_82">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#m87ea134ca7" x="658.03339" y="281.924125" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+     <use xlink:href="#m87ea134ca7" x="658.03339" y="269.446232" style="fill: #e86a58; stroke: #e86a58; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="line2d_83">
+    <path d="M 664.653195 279.609038 
+L 664.653195 267.134406 
+" clip-path="url(#p0b8e04fdd2)" style="fill: none; stroke: #339c9c; stroke-width: 1.3"/>
+   </g>
+   <g id="line2d_84">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#mb082abe231" x="664.653195" y="279.609038" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+     <use xlink:href="#mb082abe231" x="664.653195" y="267.134406" style="fill: #339c9c; stroke: #339c9c; stroke-width: 1.3"/>
+    </g>
+   </g>
+   <g id="text_30">
+    <!-- Width over the mean node spacing -->
+    <g style="fill: #212121" transform="translate(518.681 59.4225) scale(0.13 -0.13)">
+     <defs>
+      <path id="Figtree-Regular-61" d="M 1459 -77 
+Q 896 -77 579 182 
+Q 262 442 262 902 
+Q 262 1389 585 1648 
+Q 909 1907 1491 1907 
+L 2381 1907 
+Q 2349 2362 2157 2589 
+Q 1965 2816 1581 2816 
+Q 1318 2816 1129 2710 
+Q 941 2605 819 2374 
+L 358 2554 
+Q 480 2778 653 2941 
+Q 826 3104 1056 3190 
+Q 1286 3277 1581 3277 
+Q 2029 3277 2320 3101 
+Q 2611 2925 2758 2582 
+Q 2906 2240 2899 1734 
+L 2893 0 
+L 2419 0 
+L 2394 429 
+Q 2253 186 2016 54 
+Q 1779 -77 1459 -77 
+z
+M 1485 371 
+Q 1760 371 1965 489 
+Q 2170 608 2282 825 
+Q 2394 1043 2394 1350 
+L 2394 1478 
+L 1606 1478 
+Q 1158 1478 969 1331 
+Q 781 1184 781 909 
+Q 781 659 966 515 
+Q 1152 371 1485 371 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-70" d="M 480 -1280 
+L 480 3200 
+L 960 3200 
+L 986 2656 
+Q 1165 2944 1443 3110 
+Q 1722 3277 2074 3277 
+Q 2502 3277 2828 3065 
+Q 3155 2854 3337 2476 
+Q 3520 2099 3520 1600 
+Q 3520 1107 3337 726 
+Q 3155 346 2828 134 
+Q 2502 -77 2074 -77 
+Q 1722 -77 1446 86 
+Q 1171 250 992 538 
+L 992 -1280 
+L 480 -1280 
+z
+M 1958 390 
+Q 2259 390 2492 544 
+Q 2726 698 2864 973 
+Q 3002 1248 3002 1600 
+Q 3002 1952 2870 2227 
+Q 2739 2502 2502 2656 
+Q 2266 2810 1965 2810 
+Q 1683 2810 1462 2656 
+Q 1242 2502 1117 2227 
+Q 992 1952 992 1600 
+Q 992 1248 1117 973 
+Q 1242 698 1459 544 
+Q 1677 390 1958 390 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-63" d="M 1875 -77 
+Q 1402 -77 1037 137 
+Q 672 352 467 729 
+Q 262 1107 262 1600 
+Q 262 2093 464 2470 
+Q 666 2848 1030 3062 
+Q 1395 3277 1862 3277 
+Q 2323 3277 2688 3065 
+Q 3053 2854 3245 2470 
+L 2778 2259 
+Q 2650 2515 2406 2659 
+Q 2163 2803 1850 2803 
+Q 1536 2803 1296 2649 
+Q 1056 2496 918 2224 
+Q 781 1952 781 1600 
+Q 781 1248 918 976 
+Q 1056 704 1302 550 
+Q 1549 397 1862 397 
+Q 2176 397 2422 557 
+Q 2669 717 2797 1005 
+L 3264 794 
+Q 3072 384 2707 153 
+Q 2342 -77 1875 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-67" d="M 1728 -1357 
+Q 1421 -1357 1168 -1296 
+Q 915 -1235 739 -1161 
+Q 563 -1088 486 -1037 
+L 678 -621 
+Q 762 -666 915 -733 
+Q 1069 -800 1277 -848 
+Q 1485 -896 1722 -896 
+Q 2029 -896 2275 -771 
+Q 2522 -646 2659 -380 
+Q 2797 -115 2797 301 
+L 2797 640 
+Q 2624 352 2342 189 
+Q 2061 26 1709 26 
+Q 1280 26 953 230 
+Q 627 435 444 803 
+Q 262 1171 262 1645 
+Q 262 2131 444 2499 
+Q 627 2867 953 3072 
+Q 1280 3277 1709 3277 
+Q 2061 3277 2342 3117 
+Q 2624 2957 2797 2662 
+L 2797 3200 
+L 3309 3200 
+L 3309 307 
+Q 3309 -243 3104 -614 
+Q 2899 -986 2540 -1171 
+Q 2182 -1357 1728 -1357 
+z
+M 1830 467 
+Q 2112 467 2329 620 
+Q 2547 774 2668 1040 
+Q 2790 1306 2790 1658 
+Q 2790 1997 2665 2262 
+Q 2541 2528 2326 2678 
+Q 2112 2829 1824 2829 
+Q 1523 2829 1289 2678 
+Q 1056 2528 925 2262 
+Q 794 1997 794 1658 
+Q 794 1306 928 1040 
+Q 1062 774 1296 620 
+Q 1530 467 1830 467 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Figtree-Regular-57"/>
+     <use xlink:href="#Figtree-Regular-69" transform="translate(95.999985 0)"/>
+     <use xlink:href="#Figtree-Regular-64" transform="translate(119.199982 0)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(177.799973 0)"/>
+     <use xlink:href="#Figtree-Regular-68" transform="translate(215.59996 0)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(271.399948 0)"/>
+     <use xlink:href="#Figtree-Regular-6f" transform="translate(296.099945 0)"/>
+     <use xlink:href="#Figtree-Regular-76" transform="translate(354.09993 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(406.099915 0)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(460.699905 0)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(494.499893 0)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(519.19989 0)"/>
+     <use xlink:href="#Figtree-Regular-68" transform="translate(556.999878 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(612.799866 0)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(667.399857 0)"/>
+     <use xlink:href="#Figtree-Regular-6d" transform="translate(692.099854 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(777.199844 0)"/>
+     <use xlink:href="#Figtree-Regular-61" transform="translate(831.799835 0)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(882.79982 0)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(938.599808 0)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(963.299805 0)"/>
+     <use xlink:href="#Figtree-Regular-6f" transform="translate(1019.099792 0)"/>
+     <use xlink:href="#Figtree-Regular-64" transform="translate(1077.099777 0)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(1135.699768 0)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(1190.299759 0)"/>
+     <use xlink:href="#Figtree-Regular-73" transform="translate(1214.999756 0)"/>
+     <use xlink:href="#Figtree-Regular-70" transform="translate(1261.599747 0)"/>
+     <use xlink:href="#Figtree-Regular-61" transform="translate(1320.699738 0)"/>
+     <use xlink:href="#Figtree-Regular-63" transform="translate(1371.699722 0)"/>
+     <use xlink:href="#Figtree-Regular-69" transform="translate(1425.799713 0)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(1448.99971 0)"/>
+     <use xlink:href="#Figtree-Regular-67" transform="translate(1504.799698 0)"/>
+    </g>
+   </g>
+   <g id="line2d_85">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#md5e0030c02" x="671.273" y="262.995331" style="fill: #004791; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_86">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#md5e0030c02" x="830.079499" y="301.434298" style="fill: #004791; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_87">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#mbb6a16967b" x="677.892805" y="267.258879" style="fill: #e86a58; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_88">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#mbb6a16967b" x="836.699304" y="298.026188" style="fill: #e86a58; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_89">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#ma547433a78" x="684.51261" y="267.650409" style="fill: #339c9c; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_90">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#ma547433a78" x="843.319109" y="293.809595" style="fill: #339c9c; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_91">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#m2b414e9e1a" x="651.413585" y="274.341379" style="fill: #ffffff; stroke: #004791; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_92">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#md3c9640f46" x="658.03339" y="276.686809" style="fill: #ffffff; stroke: #e86a58; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_93">
+    <g clip-path="url(#p0b8e04fdd2)">
+     <use xlink:href="#m6b41412a78" x="664.653195" y="275.333005" style="fill: #ffffff; stroke: #339c9c; stroke-linejoin: miter"/>
+    </g>
+   </g>
+  </g>
+  <g id="text_31">
+   <!-- The thinnest interface with an overshoot of at most $10^{-6}$, and of at most $10^{-12}$ -->
+   <g style="fill: #212121" transform="translate(2.88 13.52) scale(0.14 -0.14)">
+    <defs>
+     <path id="Figtree-Regular-54" d="M 1498 0 
+L 1498 3987 
+L 70 3987 
+L 70 4480 
+L 3462 4480 
+L 3462 3987 
+L 2035 3987 
+L 2035 0 
+L 1498 0 
+z
+" transform="scale(0.015625)"/>
+     <path id="Figtree-Regular-66" d="M 768 0 
+L 768 2758 
+L 179 2758 
+L 179 3200 
+L 768 3200 
+L 768 3565 
+Q 768 4064 1001 4317 
+Q 1235 4570 1715 4570 
+Q 1843 4570 2003 4525 
+Q 2163 4480 2342 4397 
+L 2150 3994 
+Q 2003 4051 1900 4083 
+Q 1798 4115 1728 4115 
+Q 1504 4115 1392 3971 
+Q 1280 3827 1280 3526 
+L 1280 3200 
+L 2208 3200 
+L 2208 2758 
+L 1280 2758 
+L 1280 0 
+L 768 0 
+z
+" transform="scale(0.015625)"/>
+     <path id="Figtree-Regular-77" d="M 1152 0 
+L 64 3200 
+L 582 3200 
+L 1414 717 
+L 2259 3200 
+L 2771 3200 
+L 3603 736 
+L 4435 3200 
+L 4954 3200 
+L 3866 0 
+L 3354 0 
+L 2515 2502 
+L 1670 0 
+L 1152 0 
+z
+" transform="scale(0.015625)"/>
+     <path id="STIXGeneral-Regular-31" d="M 2522 0 
+L 755 0 
+L 755 96 
+Q 1107 115 1235 227 
+Q 1363 339 1363 608 
+L 1363 3482 
+Q 1363 3795 1171 3795 
+Q 1082 3795 883 3718 
+L 710 3654 
+L 710 3744 
+L 1856 4326 
+L 1914 4307 
+L 1914 486 
+Q 1914 275 2042 185 
+Q 2170 96 2522 96 
+L 2522 0 
+z
+" transform="scale(0.015625)"/>
+     <path id="STIXGeneral-Regular-30" d="M 3046 2112 
+Q 3046 1683 2963 1302 
+Q 2880 922 2717 602 
+Q 2554 282 2266 96 
+Q 1978 -90 1600 -90 
+Q 1210 -90 915 108 
+Q 621 307 461 640 
+Q 301 973 227 1350 
+Q 154 1728 154 2150 
+Q 154 2746 301 3222 
+Q 448 3699 790 4012 
+Q 1133 4326 1626 4326 
+Q 2253 4326 2649 3712 
+Q 3046 3098 3046 2112 
+z
+M 2432 2080 
+Q 2432 3091 2217 3625 
+Q 2003 4160 1587 4160 
+Q 1190 4160 979 3622 
+Q 768 3085 768 2106 
+Q 768 1120 979 598 
+Q 1190 77 1600 77 
+Q 2003 77 2217 598 
+Q 2432 1120 2432 2080 
+z
+" transform="scale(0.015625)"/>
+     <path id="STIXGeneral-Regular-2212" d="M 3974 1408 
+L 410 1408 
+L 410 1830 
+L 3974 1830 
+L 3974 1408 
+z
+" transform="scale(0.015625)"/>
+     <path id="STIXGeneral-Regular-36" d="M 2854 4378 
+L 2867 4275 
+Q 2112 4154 1606 3664 
+Q 1101 3174 973 2451 
+Q 1344 2739 1786 2739 
+Q 2349 2739 2672 2380 
+Q 2995 2022 2995 1402 
+Q 2995 774 2669 378 
+Q 2291 -90 1651 -90 
+Q 870 -90 518 557 
+Q 218 1107 218 1786 
+Q 218 2835 915 3552 
+Q 1312 3962 1731 4131 
+Q 2150 4301 2854 4378 
+z
+M 2419 1203 
+Q 2419 2445 1555 2445 
+Q 1235 2445 1024 2275 
+Q 813 2106 813 1702 
+Q 813 954 1046 522 
+Q 1280 90 1722 90 
+Q 2061 90 2240 394 
+Q 2419 698 2419 1203 
+z
+" transform="scale(0.015625)"/>
+     <path id="Figtree-Regular-2c" d="M 256 -736 
+L 621 614 
+L 1197 614 
+L 698 -736 
+L 256 -736 
+z
+" transform="scale(0.015625)"/>
+     <path id="STIXGeneral-Regular-32" d="M 3034 877 
+L 2688 0 
+L 186 0 
+L 186 77 
+L 1325 1286 
+Q 1773 1754 1965 2144 
+Q 2157 2534 2157 2950 
+Q 2157 3379 1920 3616 
+Q 1683 3853 1267 3853 
+Q 922 3853 720 3673 
+Q 518 3494 326 3021 
+L 192 3053 
+Q 301 3648 630 3987 
+Q 960 4326 1523 4326 
+Q 2054 4326 2380 4006 
+Q 2707 3686 2707 3200 
+Q 2707 2477 1888 1613 
+L 832 486 
+L 2330 486 
+Q 2541 486 2665 569 
+Q 2790 653 2944 915 
+L 3034 877 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#Figtree-Regular-54" transform="translate(0 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-68" transform="translate(55.199997 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-65" transform="translate(110.999985 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(165.599976 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-74" transform="translate(190.299973 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-68" transform="translate(228.09996 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-69" transform="translate(283.899948 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6e" transform="translate(307.099945 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6e" transform="translate(362.899933 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-65" transform="translate(418.699921 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-73" transform="translate(473.299911 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-74" transform="translate(519.899902 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(557.69989 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-69" transform="translate(582.399887 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6e" transform="translate(605.599884 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-74" transform="translate(661.399872 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-65" transform="translate(699.19986 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-72" transform="translate(753.79985 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-66" transform="translate(787.599838 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-61" transform="translate(824.499832 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-63" transform="translate(875.499817 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-65" transform="translate(929.599808 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(984.199799 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-77" transform="translate(1008.899796 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-69" transform="translate(1087.299789 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-74" transform="translate(1110.499786 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-68" transform="translate(1148.299774 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(1204.099762 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-61" transform="translate(1228.799759 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6e" transform="translate(1279.799744 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(1335.599731 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6f" transform="translate(1360.299728 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-76" transform="translate(1418.299713 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-65" transform="translate(1470.299698 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-72" transform="translate(1524.899689 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-73" transform="translate(1558.699677 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-68" transform="translate(1605.299667 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6f" transform="translate(1661.099655 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6f" transform="translate(1719.09964 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-74" transform="translate(1777.099625 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(1814.899612 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6f" transform="translate(1839.599609 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-66" transform="translate(1897.599594 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(1934.499588 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-61" transform="translate(1959.199585 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-74" transform="translate(2010.19957 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(2047.999557 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6d" transform="translate(2072.699554 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6f" transform="translate(2157.799545 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-73" transform="translate(2215.79953 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-74" transform="translate(2262.399521 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(2300.199509 0.840625)"/>
+    <use xlink:href="#STIXGeneral-Regular-31" transform="translate(2324.899506 0.840625)"/>
+    <use xlink:href="#STIXGeneral-Regular-30" transform="translate(2374.89949 0.840625)"/>
+    <use xlink:href="#STIXGeneral-Regular-2212" transform="translate(2426.442756 36.115625) scale(0.7)"/>
+    <use xlink:href="#STIXGeneral-Regular-36" transform="translate(2474.392746 36.115625) scale(0.7)"/>
+    <use xlink:href="#Figtree-Regular-2c" transform="translate(2513.80211 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(2536.402101 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-61" transform="translate(2561.102098 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6e" transform="translate(2612.102083 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-64" transform="translate(2667.90207 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(2726.502061 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6f" transform="translate(2751.202058 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-66" transform="translate(2809.202043 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(2846.102037 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-61" transform="translate(2870.802034 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-74" transform="translate(2921.802018 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(2959.602006 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6d" transform="translate(2984.302003 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-6f" transform="translate(3069.401994 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-73" transform="translate(3127.401979 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-74" transform="translate(3174.00197 0.840625)"/>
+    <use xlink:href="#Figtree-Regular-20" transform="translate(3211.801957 0.840625)"/>
+    <use xlink:href="#STIXGeneral-Regular-31" transform="translate(3236.501954 0.840625)"/>
+    <use xlink:href="#STIXGeneral-Regular-30" transform="translate(3286.501939 0.840625)"/>
+    <use xlink:href="#STIXGeneral-Regular-2212" transform="translate(3338.045205 36.115625) scale(0.7)"/>
+    <use xlink:href="#STIXGeneral-Regular-31" transform="translate(3385.995194 36.115625) scale(0.7)"/>
+    <use xlink:href="#STIXGeneral-Regular-32" transform="translate(3420.995184 36.115625) scale(0.7)"/>
+   </g>
+  </g>
+  <g id="legend_1">
+   <g id="line2d_94">
+    <path d="M 117.808 389.772 
+L 127.808 389.772 
+L 137.808 389.772 
+" style="fill: none; stroke: #004791; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_32">
+    <!-- $N=3$ -->
+    <g style="fill: #212121" transform="translate(142.808 393.272) scale(0.1 -0.1)">
+     <defs>
+      <path id="STIXGeneral-Regular-33" d="M 390 3264 
+L 288 3290 
+Q 435 3770 748 4048 
+Q 1062 4326 1542 4326 
+Q 1990 4326 2265 4083 
+Q 2541 3840 2541 3450 
+Q 2541 2925 1946 2566 
+Q 2298 2413 2477 2227 
+Q 2758 1914 2758 1402 
+Q 2758 890 2464 506 
+Q 2246 211 1840 60 
+Q 1434 -90 979 -90 
+Q 262 -90 262 275 
+Q 262 378 339 442 
+Q 416 506 525 506 
+Q 685 506 915 339 
+Q 1197 141 1466 141 
+Q 1818 141 2058 425 
+Q 2298 710 2298 1120 
+Q 2298 1856 1632 2048 
+Q 1434 2112 979 2112 
+L 979 2202 
+Q 1338 2323 1517 2432 
+Q 2035 2726 2035 3290 
+Q 2035 3610 1852 3776 
+Q 1670 3942 1344 3942 
+Q 768 3942 390 3264 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#STIXGeneral-Italic-4e" transform="translate(0 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Regular-3d" transform="translate(81.139993 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Regular-33" transform="translate(164.079974 0.40625)"/>
+    </g>
+   </g>
+   <g id="line2d_95">
+    <path d="M 117.808 403.772 
+L 127.808 403.772 
+L 137.808 403.772 
+" style="fill: none; stroke: #e86a58; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_33">
+    <!-- $N=5$ -->
+    <g style="fill: #212121" transform="translate(142.808 407.272) scale(0.1 -0.1)">
+     <defs>
+      <path id="STIXGeneral-Regular-35" d="M 2803 4358 
+L 2573 3814 
+Q 2534 3731 2400 3731 
+L 1158 3731 
+L 902 3187 
+Q 1606 3053 1920 2896 
+Q 2234 2739 2502 2368 
+Q 2726 2061 2726 1555 
+Q 2726 1094 2576 780 
+Q 2426 467 2099 224 
+Q 1664 -90 1011 -90 
+Q 646 -90 422 19 
+Q 198 128 198 307 
+Q 198 550 486 550 
+Q 717 550 960 352 
+Q 1210 147 1414 147 
+Q 1747 147 2012 480 
+Q 2278 813 2278 1229 
+Q 2278 1843 1850 2189 
+Q 1293 2637 486 2637 
+Q 410 2637 410 2688 
+L 416 2720 
+L 1114 4237 
+L 2438 4237 
+Q 2547 4237 2608 4269 
+Q 2669 4301 2746 4403 
+L 2803 4358 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#STIXGeneral-Italic-4e" transform="translate(0 0.203125)"/>
+     <use xlink:href="#STIXGeneral-Regular-3d" transform="translate(81.139993 0.203125)"/>
+     <use xlink:href="#STIXGeneral-Regular-35" transform="translate(164.079974 0.203125)"/>
+    </g>
+   </g>
+   <g id="line2d_96">
+    <path d="M 117.808 417.772 
+L 127.808 417.772 
+L 137.808 417.772 
+" style="fill: none; stroke: #339c9c; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_34">
+    <!-- $N=7$ -->
+    <g style="fill: #212121" transform="translate(142.808 421.272) scale(0.1 -0.1)">
+     <defs>
+      <path id="STIXGeneral-Regular-37" d="M 2874 4134 
+L 1517 -51 
+L 1101 -51 
+L 2368 3763 
+L 992 3763 
+Q 717 3763 582 3667 
+Q 448 3571 243 3238 
+L 128 3296 
+L 512 4237 
+L 2874 4237 
+L 2874 4134 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#STIXGeneral-Italic-4e" transform="translate(0 0.796875)"/>
+     <use xlink:href="#STIXGeneral-Regular-3d" transform="translate(81.139993 0.796875)"/>
+     <use xlink:href="#STIXGeneral-Regular-37" transform="translate(164.079974 0.796875)"/>
+    </g>
+   </g>
+   <g id="line2d_97">
+    <path d="M 180.308 389.772 
+L 190.308 389.772 
+L 200.308 389.772 
+" style="fill: none; stroke: #8a8a8a; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_35">
+    <!-- $N=1$: central differences, measured -->
+    <g style="fill: #212121" transform="translate(205.308 393.272) scale(0.1 -0.1)">
+     <defs>
+      <path id="Figtree-Regular-3a" d="M 806 2502 
+Q 659 2502 553 2604 
+Q 448 2707 448 2854 
+Q 448 3002 553 3107 
+Q 659 3213 806 3213 
+Q 947 3213 1052 3107 
+Q 1158 3002 1158 2854 
+Q 1158 2707 1052 2604 
+Q 947 2502 806 2502 
+z
+M 813 -13 
+Q 666 -13 563 92 
+Q 461 198 461 346 
+Q 461 493 563 595 
+Q 666 698 813 698 
+Q 960 698 1065 595 
+Q 1171 493 1171 346 
+Q 1171 198 1065 92 
+Q 960 -13 813 -13 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-75" d="M 1606 -77 
+Q 1235 -77 956 73 
+Q 678 224 521 553 
+Q 365 883 365 1408 
+L 365 3200 
+L 877 3200 
+L 877 1562 
+Q 877 1088 985 838 
+Q 1094 589 1289 496 
+Q 1485 403 1728 403 
+Q 2144 403 2377 704 
+Q 2611 1005 2611 1542 
+L 2611 3200 
+L 3123 3200 
+L 3123 0 
+L 2643 0 
+L 2618 480 
+Q 2458 211 2202 67 
+Q 1946 -77 1606 -77 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#STIXGeneral-Italic-4e" transform="translate(0 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Regular-3d" transform="translate(81.139993 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Regular-31" transform="translate(164.079974 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-3a" transform="translate(214.079959 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(239.379947 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-63" transform="translate(264.079944 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(318.179935 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(372.779926 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(428.579913 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(466.379901 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-61" transform="translate(500.179889 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-6c" transform="translate(551.179874 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(573.179858 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-64" transform="translate(597.879855 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-69" transform="translate(656.479846 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-66" transform="translate(679.679843 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-66" transform="translate(716.579837 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(753.479831 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(808.079822 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(841.87981 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(896.4798 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-63" transform="translate(952.279788 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(1006.379779 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-73" transform="translate(1060.97977 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-2c" transform="translate(1107.579761 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(1130.179752 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-6d" transform="translate(1154.879749 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(1239.979739 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-61" transform="translate(1294.57973 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-73" transform="translate(1345.579715 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-75" transform="translate(1392.179706 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(1447.979694 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(1481.779681 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-64" transform="translate(1536.379672 0.40625)"/>
+    </g>
+   </g>
+   <g id="line2d_98">
+    <path d="M 180.308 404.372 
+L 190.308 404.372 
+L 200.308 404.372 
+" style="fill: none; stroke: #212121; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_36">
+    <!-- 1D model, $\leq10^{-6}$ -->
+    <g style="fill: #212121" transform="translate(205.308 407.872) scale(0.1 -0.1)">
+     <defs>
+      <path id="Figtree-Regular-44" d="M 595 0 
+L 595 4480 
+L 1958 4480 
+Q 2592 4480 3075 4195 
+Q 3558 3910 3833 3404 
+Q 4109 2899 4109 2240 
+Q 4109 1587 3833 1081 
+Q 3558 576 3075 288 
+Q 2592 0 1958 0 
+L 595 0 
+z
+M 1139 499 
+L 1958 499 
+Q 2298 499 2586 630 
+Q 2874 762 3094 1005 
+Q 3315 1248 3440 1565 
+Q 3565 1882 3565 2240 
+Q 3565 2598 3440 2915 
+Q 3315 3232 3094 3475 
+Q 2874 3718 2586 3849 
+Q 2298 3981 1958 3981 
+L 1139 3981 
+L 1139 499 
+z
+" transform="scale(0.015625)"/>
+      <path id="STIXGeneral-Regular-2264" d="M 4026 326 
+L 410 2074 
+L 410 2138 
+L 4026 3898 
+L 4026 3482 
+L 1261 2106 
+L 4026 730 
+L 4026 326 
+z
+M 4026 -659 
+L 410 -659 
+L 410 -237 
+L 4026 -237 
+L 4026 -659 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Figtree-Regular-31" transform="translate(0 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-44" transform="translate(41.299988 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(110.099976 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-6d" transform="translate(134.799973 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-6f" transform="translate(219.899963 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-64" transform="translate(277.899948 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(336.499939 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-6c" transform="translate(391.09993 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-2c" transform="translate(413.099915 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(435.699905 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2264" transform="translate(474.839899 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-31" transform="translate(557.77988 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-30" transform="translate(607.779865 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2212" transform="translate(659.32313 36.115625) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-36" transform="translate(707.27312 36.115625) scale(0.7)"/>
+    </g>
+   </g>
+   <g id="line2d_99">
+    <path d="M 180.308 418.872 
+L 190.308 418.872 
+L 200.308 418.872 
+" style="fill: none; stroke: #212121; stroke-opacity: 0.45; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="text_37">
+    <!-- 1D model, $\leq10^{-12}$ -->
+    <g style="fill: #212121" transform="translate(205.308 422.372) scale(0.1 -0.1)">
+     <use xlink:href="#Figtree-Regular-31" transform="translate(0 0.409375)"/>
+     <use xlink:href="#Figtree-Regular-44" transform="translate(41.299988 0.409375)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(110.099976 0.409375)"/>
+     <use xlink:href="#Figtree-Regular-6d" transform="translate(134.799973 0.409375)"/>
+     <use xlink:href="#Figtree-Regular-6f" transform="translate(219.899963 0.409375)"/>
+     <use xlink:href="#Figtree-Regular-64" transform="translate(277.899948 0.409375)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(336.499939 0.409375)"/>
+     <use xlink:href="#Figtree-Regular-6c" transform="translate(391.09993 0.409375)"/>
+     <use xlink:href="#Figtree-Regular-2c" transform="translate(413.099915 0.409375)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(435.699905 0.409375)"/>
+     <use xlink:href="#STIXGeneral-Regular-2264" transform="translate(474.839899 0.409375)"/>
+     <use xlink:href="#STIXGeneral-Regular-31" transform="translate(557.77988 0.409375)"/>
+     <use xlink:href="#STIXGeneral-Regular-30" transform="translate(607.779865 0.409375)"/>
+     <use xlink:href="#STIXGeneral-Regular-2212" transform="translate(659.32313 35.684375) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-31" transform="translate(707.27312 35.684375) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-32" transform="translate(742.273109 35.684375) scale(0.7)"/>
+    </g>
+   </g>
+   <g id="line2d_100">
+    <defs>
+     <path id="me4e16f8867" d="M 0 3.25 
+C 0.86191 3.25 1.688635 2.907559 2.298097 2.298097 
+C 2.907559 1.688635 3.25 0.86191 3.25 0 
+C 3.25 -0.86191 2.907559 -1.688635 2.298097 -2.298097 
+C 1.688635 -2.907559 0.86191 -3.25 0 -3.25 
+C -0.86191 -3.25 -1.688635 -2.907559 -2.298097 -2.298097 
+C -2.907559 -1.688635 -3.25 -0.86191 -3.25 0 
+C -3.25 0.86191 -2.907559 1.688635 -2.298097 2.298097 
+C -1.688635 2.907559 -0.86191 3.25 0 3.25 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g>
+     <use xlink:href="#me4e16f8867" x="390.808" y="389.772" style="fill: #212121; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="text_38">
+    <!-- 2D drop, $\leq10^{-6}$, bar: the rungs around it -->
+    <g style="fill: #212121" transform="translate(405.808 393.272) scale(0.1 -0.1)">
+     <defs>
+      <path id="Figtree-Regular-62" d="M 2042 -77 
+Q 1690 -77 1414 89 
+Q 1139 256 960 544 
+L 934 0 
+L 448 0 
+L 448 4480 
+L 960 4480 
+L 960 2662 
+Q 1139 2950 1414 3113 
+Q 1690 3277 2042 3277 
+Q 2470 3277 2796 3065 
+Q 3123 2854 3305 2476 
+Q 3488 2099 3488 1600 
+Q 3488 1107 3305 726 
+Q 3123 346 2796 134 
+Q 2470 -77 2042 -77 
+z
+M 1926 390 
+Q 2227 390 2460 544 
+Q 2694 698 2832 973 
+Q 2970 1248 2970 1600 
+Q 2970 1952 2838 2227 
+Q 2707 2502 2470 2656 
+Q 2234 2810 1933 2810 
+Q 1651 2810 1430 2656 
+Q 1210 2502 1085 2227 
+Q 960 1952 960 1600 
+Q 960 1248 1085 973 
+Q 1210 698 1427 544 
+Q 1645 390 1926 390 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Figtree-Regular-32" transform="translate(0 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-44" transform="translate(55.899994 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(124.699982 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-64" transform="translate(149.399979 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(207.999969 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-6f" transform="translate(241.799957 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-70" transform="translate(299.799942 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-2c" transform="translate(358.899933 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(381.499924 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2264" transform="translate(420.639917 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-31" transform="translate(503.579898 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-30" transform="translate(553.579883 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2212" transform="translate(605.123149 36.115625) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-36" transform="translate(653.073138 36.115625) scale(0.7)"/>
+     <use xlink:href="#Figtree-Regular-2c" transform="translate(692.482502 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(715.082493 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-62" transform="translate(739.78249 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-61" transform="translate(798.382481 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(849.382466 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-3a" transform="translate(883.182454 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(908.482441 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(933.182438 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-68" transform="translate(970.982426 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(1026.782414 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(1081.382405 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(1106.082402 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-75" transform="translate(1139.88239 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(1195.682377 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-67" transform="translate(1251.482365 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-73" transform="translate(1310.182362 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(1356.782353 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-61" transform="translate(1381.48235 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(1432.482335 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-6f" transform="translate(1466.282322 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-75" transform="translate(1524.282307 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(1580.082295 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-64" transform="translate(1635.882283 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(1694.482274 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-69" transform="translate(1719.182271 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(1742.382267 0.840625)"/>
+    </g>
+   </g>
+   <g id="line2d_101">
+    <defs>
+     <path id="m02ac946f32" d="M -0 3.676955 
+L 3.676955 0 
+L 0 -3.676955 
+L -3.676955 -0 
+z
+" style="stroke: #212121; stroke-linejoin: miter"/>
+    </defs>
+    <g>
+     <use xlink:href="#m02ac946f32" x="390.808" y="404.572" style="fill: #ffffff; stroke: #212121; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="text_39">
+    <!-- 2D Zalesak, $\leq10^{-6}$ -->
+    <g style="fill: #212121" transform="translate(405.808 408.072) scale(0.1 -0.1)">
+     <defs>
+      <path id="Figtree-Regular-5a" d="M 301 0 
+L 301 499 
+L 3123 3981 
+L 320 3981 
+L 320 4480 
+L 3802 4480 
+L 3802 3981 
+L 979 499 
+L 3782 499 
+L 3782 0 
+L 301 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Figtree-Regular-6b" d="M 448 0 
+L 448 4480 
+L 960 4480 
+L 960 1754 
+L 2323 3200 
+L 2970 3200 
+L 1779 1920 
+L 3098 0 
+L 2464 0 
+L 1440 1549 
+L 960 1043 
+L 960 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Figtree-Regular-32" transform="translate(0 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-44" transform="translate(55.899994 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(124.699982 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-5a" transform="translate(149.399979 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-61" transform="translate(213.499969 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-6c" transform="translate(264.499954 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(286.499939 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-73" transform="translate(341.09993 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-61" transform="translate(387.699921 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-6b" transform="translate(438.699905 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-2c" transform="translate(487.19989 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(509.799881 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2264" transform="translate(548.939874 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-31" transform="translate(631.879855 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-30" transform="translate(681.87984 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2212" transform="translate(733.423106 36.115625) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-36" transform="translate(781.373095 36.115625) scale(0.7)"/>
+    </g>
+   </g>
+   <g id="line2d_102">
+    <path d="M 599.908 389.772 
+L 609.908 389.772 
+L 619.908 389.772 
+" style="fill: none; stroke-dasharray: 7,4.2; stroke-dashoffset: 0; stroke: #212121; stroke-width: 1.4"/>
+   </g>
+   <g id="text_40">
+    <!-- $(1+u_{\max}/\gamma)/2$, central differences, sufficient -->
+    <g style="fill: #212121" transform="translate(624.908 393.272) scale(0.1 -0.1)">
+     <defs>
+      <path id="STIXGeneral-Regular-28" d="M 1946 -1030 
+L 1869 -1133 
+Q 1126 -710 716 32 
+Q 307 774 307 1613 
+Q 307 3386 1888 4326 
+L 1946 4224 
+Q 1293 3667 1075 3126 
+Q 858 2586 858 1632 
+Q 858 685 1082 96 
+Q 1306 -493 1946 -1030 
+z
+" transform="scale(0.015625)"/>
+      <path id="STIXGeneral-Regular-2b" d="M 4070 1408 
+L 2400 1408 
+L 2400 -262 
+L 1978 -262 
+L 1978 1408 
+L 307 1408 
+L 307 1830 
+L 1978 1830 
+L 1978 3501 
+L 2400 3501 
+L 2400 1830 
+L 4070 1830 
+L 4070 1408 
+z
+" transform="scale(0.015625)"/>
+      <path id="STIXGeneral-Regular-29" d="M 186 4224 
+L 262 4326 
+Q 992 3891 1408 3148 
+Q 1824 2406 1824 1581 
+Q 1824 -166 243 -1133 
+L 186 -1030 
+Q 845 -486 1059 54 
+Q 1274 595 1274 1562 
+Q 1274 2534 1059 3120 
+Q 845 3706 186 4224 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#STIXGeneral-Regular-28" transform="translate(0 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Regular-31" transform="translate(33.299988 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2b" transform="translate(97.739969 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Italic-75" transform="translate(180.67995 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Regular-6d" transform="translate(230.679935 -12.821875) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-61" transform="translate(285.139926 -12.821875) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-78" transform="translate(316.219922 -12.821875) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-2f" transform="translate(355.629286 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Italic-3b3" transform="translate(383.429274 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Regular-29" transform="translate(424.429259 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2f" transform="translate(457.729247 0.40625)"/>
+     <use xlink:href="#STIXGeneral-Regular-32" transform="translate(485.529234 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-2c" transform="translate(535.529219 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(558.12921 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-63" transform="translate(582.829207 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(636.929198 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(691.529189 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(747.329176 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(785.129164 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-61" transform="translate(818.929152 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-6c" transform="translate(869.929137 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(891.929121 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-64" transform="translate(916.629118 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-69" transform="translate(975.229109 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-66" transform="translate(998.429106 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-66" transform="translate(1035.3291 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(1072.229094 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-72" transform="translate(1126.829085 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(1160.629073 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(1215.229063 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-63" transform="translate(1271.029051 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(1325.129042 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-73" transform="translate(1379.729033 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-2c" transform="translate(1426.329024 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(1448.929015 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-73" transform="translate(1473.629012 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-75" transform="translate(1520.229002 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-66" transform="translate(1576.02899 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-66" transform="translate(1612.928984 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-69" transform="translate(1649.828978 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-63" transform="translate(1673.028975 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-69" transform="translate(1727.128966 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-65" transform="translate(1750.328963 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-6e" transform="translate(1804.928954 0.40625)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(1860.728941 0.40625)"/>
+    </g>
+   </g>
+   <g id="line2d_103">
+    <path d="M 599.908 405.272 
+L 609.908 405.272 
+L 619.908 405.272 
+" style="fill: none; stroke-dasharray: 1.8,2.88; stroke-dashoffset: 0; stroke: #212121; stroke-width: 1.8"/>
+   </g>
+   <g id="text_41">
+    <!-- fit to $10^{-6}$: $0.55+0.32\,(u_{\max}/\gamma)^{1/2}$ -->
+    <g style="fill: #212121" transform="translate(624.908 408.772) scale(0.1 -0.1)">
+     <defs>
+      <path id="STIXGeneral-Regular-2e" d="M 1158 275 
+Q 1158 134 1052 32 
+Q 947 -70 800 -70 
+Q 653 -70 550 32 
+Q 448 134 448 281 
+Q 448 429 553 534 
+Q 659 640 806 640 
+Q 947 640 1052 531 
+Q 1158 422 1158 275 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Figtree-Regular-66" transform="translate(0 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-69" transform="translate(36.899994 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(60.099991 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(97.899979 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-74" transform="translate(122.599976 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-6f" transform="translate(160.399963 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(218.399948 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-31" transform="translate(243.099945 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-30" transform="translate(293.09993 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2212" transform="translate(344.643196 36.115625) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-36" transform="translate(392.593185 36.115625) scale(0.7)"/>
+     <use xlink:href="#Figtree-Regular-3a" transform="translate(432.002549 0.840625)"/>
+     <use xlink:href="#Figtree-Regular-20" transform="translate(457.302537 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-30" transform="translate(482.002534 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2e" transform="translate(532.002519 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-35" transform="translate(557.002504 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-35" transform="translate(607.002488 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2b" transform="translate(671.442469 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-30" transform="translate(754.382451 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-2e" transform="translate(804.382435 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-33" transform="translate(829.38242 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-32" transform="translate(879.382405 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-28" transform="translate(941.41596 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Italic-75" transform="translate(974.715948 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-6d" transform="translate(1024.715933 -12.3875) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-61" transform="translate(1079.175924 -12.3875) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-78" transform="translate(1110.25592 -12.3875) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-2f" transform="translate(1149.665285 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Italic-3b3" transform="translate(1177.465272 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-29" transform="translate(1218.465257 0.840625)"/>
+     <use xlink:href="#STIXGeneral-Regular-31" transform="translate(1253.308526 36.115625) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-2f" transform="translate(1288.308515 36.115625) scale(0.7)"/>
+     <use xlink:href="#STIXGeneral-Regular-32" transform="translate(1307.768507 36.115625) scale(0.7)"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p7f9c91b6cc">
+   <rect x="49.016" y="65.4225" width="411.055" height="265.6855"/>
+  </clipPath>
+  <clipPath id="p0b8e04fdd2">
+   <rect x="518.681" y="65.4225" width="411.055" height="265.6855"/>
+  </clipPath>
+ </defs>
+</svg>
