@@ -8,7 +8,8 @@ Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 309
 
 - [x] 0.1 **code**: rebase `eriksie/psi-transport/sweep` onto main; fix the base-case paths; score through main's `post/`.
 - [x] 0.2 **code**: write the old branch's pilots (N = 5, 6, 7) into `sweep/README.md`, marked as old code with the exact ψ(0).
-- [ ] The user pushes the sweep branch and clones it on Arrhenius.
+- [x] The sweep branch is on the fork.
+- [ ] Clone it on Arrhenius and build there.
 - [ ] 0.3 **run**, optional: two gate cells on Arrhenius, inside `logs/gate/envelope/BANDS.md` (~15 min).
 - [x] 0.25 **code**: the ε axis is ξ = Nε/H, shared by every N; `heatmap.py edge`; `arrhenius.slurm`, 4 cells per task (`sweep/README.md` § Why ξ).
 - [ ] 0.4 **run**: the N = 5 grid, 112 cells (≈ 14 GPU-h); first `arrhenius.slurm --array=0` alone, to test the script.
@@ -24,6 +25,7 @@ While the sweep runs:
 - [ ] 6.1 **desk**: the right deformation target for a 2D drop in Couette flow.
 
 Then:
+- [ ] 8.1 **desk**, before 5.7 and 6.2: the sign width and seed scale on a box that is not the unit square (item 8).
 - [ ] 5.2 **code**: `static_drop/` case; κ from ∇ψ/|∇ψ|; CSF user source term; κ unit test.
 - [ ] 5.3 **run**: static-drop pilot, 40×40×1, N = 7: Ca at t* = 250 and wall time.
 - [ ] 5.4 **run**: Ca convergence, 10–80 elements per direction.
@@ -36,23 +38,19 @@ Then:
 - [ ] 6.4 **run**: Ca = 0.125, 0.1875, 0.25.
 - [ ] 6.5 **desk**: figure.
 
-## Phase 3: the ψ machinery (items 1–4, 7)
+## Phase 3: the ψ machinery (items 1–3, 7, 8)
 
 Desk, no dependency:
 - [ ] 1.1 **desk**: wave distance per extent at sign width 0.25.
 - [ ] 3.1 **desk**: map seed against the current seed (speed, floor).
-- [ ] 4.1 **desk**: γ and β definitions.
 - [ ] 2.1 **desk**: fix $D_E$ (Eq. 19 mapped) and $\epsilon_\delta$.
 
-No code needed:
-- [ ] 4.2 **run**: RK H = 1/32 at γ = 0.196, 0.25, 1 (~10 min).
-- [ ] 4.3 **run**: RK H = 1/128 at γ = 0.125 (~2.4 h).
-- [ ] 4.4 **desk**: convergence along constant γ against constant β.
-- [ ] 4.5 **desk**: figure and answer note.
-
-After the RK blow-up diagnosis (`logs/rk_blowup/`):
+Extent, sign width and seed (the RK blow-up diagnosis they waited for is done):
 - [ ] 1.2 **run**: RK H = 1/32, extent 12.5, 5, 2.5 (~10 min).
 - [ ] 1.3 **run**: the paper's pair, extent 2.5 with sign width ε (~3 min).
+- [ ] 8.2 **run**, with 1.3: sign width ε at a stable Δτ, to separate the width from the time step (~7 min).
+- [ ] 8.3 **run**: sensitivity to the sign width and the seed scale (~13 min).
+- [ ] 8.4 **desk**: a rule for the two absolute lengths that carries over between boxes; the user decides.
 - [ ] 1.4 **run**: the best short extent at H = 1/64 (~19 min).
 - [ ] 1.5 **desk**: the computational gain.
 - [ ] 1.6 **desk**: figure.

@@ -4,26 +4,30 @@
 Investigations of the ψ-CDI method, each split into small todos. A todo has a question, an exact configuration, a metric and its source file, a prediction written before any run, a cost and its dependencies. The aim is analysis of our method, not new features. The checklist is [`TODOs.md`](TODOs.md); this file holds the reasoning, facts and predictions behind it.
 
 **Branch:** `eriksie/psi-transport/main` (Neko develop). Module: `examples/psi_cdi/common/psi_cdi.f90`.
-**Reference runs:** `rider_kothe/logs/gate/dev/` (gitignored, local; RTX 3090, commit 747749f3226). GPU costs below are from their step timers.
+**Reference runs:** GPU costs below are from the step timers of `rider_kothe/logs/gate/dev/` (gitignored, local; RTX 3090, commit 747749f3226). Those runs predate the in-plane compression normal (`1f2cb0bd137`). Compare new Rider–Kothe runs at H = 1/32 and 1/64 against the in-plane reruns, not against them (`logs/inplane/scores/` of the `inplane-normal` checkout): at H = 1/32, γ = 0.5 the worst violation went from 1.6e-2 to 1.7e-3 and $E_s$ from 0.0576 to 0.0541.
 **Rules that apply throughout:** generated `.case` files go in a gitignored `logs/`; a validated change becomes THE code, with no toggle; no analytic distance for ψ; every number carries a source; figures use kthviz; $E_r,E_s,|E_v|$ are always reported together, with the worst violation.
 
 ### Overview and suggested order
 
 | item | todos | new code | GPU cost (known) | waits on |
 |---|---|---|---|---|
-| 0 parameter sweep | 0.1–0.7 | rebase + docs | ≈ 14 + 30 + 67 GPU-h (Arrhenius) | user push |
-| 4 γ vs β | 4.1–4.5 | none | ~10 min + 2.4 h | — |
-| 1 extent | 1.1–1.6 | none (keys exist) | ~10 min + 3 min + 19 min | blow-up diagnosis |
-| 3 map seed | 3.1–3.5 | small (seed option) | ~3 min (+ 20 min) | blow-up diagnosis |
+| 0 parameter sweep | 0.1–0.7 | rebase + docs | ≈ 14 + 30 + 67 GPU-h (Arrhenius) | Arrhenius build |
+| 1 extent | 1.1–1.6 | none (keys exist) | ~10 min + 3 min + 19 min | — |
+| 3 map seed | 3.1–3.5 | small (seed option) | ~3 min (+ 20 min) | — |
 | 2 trigger | 2.1–2.7 | $D_E$ logging, trigger | ~10 + 10 min + 20 min | 1, paper summary ✓ |
 | 7 continuous relaxation | 7.1–7.4 | source term | ~7 min | 2.2, 3.2 |
 | 5 surface tension | 5.1–5.9 | new case, CSF, κ from ψ | pilot measures it | — |
-| 6 Couette + ST | 6.1–6.5 | new case | pilot measures it | 5.2, 1–2 |
+| 6 Couette + ST | 6.1–6.5 | new case | pilot measures it | 5.2, 1–2, 8.1 |
+| 8 absolute lengths in events | 8.1–8.4 | none for 8.1–8.3 | ~25 min | — |
 
 Order:
 1. **Item 0** (0.1, 0.2, then the user pushes and clones on Arrhenius).
 2. **Items 5–6**, surface tension. While the sweep runs, desk todos 5.1, 5.6, 6.1, then 5.2.
-3. **Then items 1–4 and 7.** Desk first (1.1, 3.1, 4.1, 2.1); 4.2 + 4.4 need no code; 1.2–1.4 and 3.3 wait for the blow-up diagnosis; then 2.2, 3.2.
+3. **Then items 1–3, 7 and 8.** Desk first (1.1, 3.1, 2.1); then 1.2–1.4 with 8.2–8.3, then 2.2, 3.2. 8.1 comes earlier, before the first case with events on a box that is not the unit square (5.7, 6.2).
+
+Item 4 (γ against β) was dropped on 2026-12-11: β needs a prescribed flow's strain scale, which a translation lacks and a coupled flow does not know beforehand. Its text is in this file's history (`0f57edc6cc4`).
+
+**The Rider–Kothe blow-up diagnosis is done** (`logs/rk_blowup/FINDINGS.md`, local). The cause was a spurious z-mode of the one-element-thick slab, fed through $n_z$ in the compression, and the in-plane normal removes it. It does not implicate the far-field floor. The old reseed-floor pocket is a different, in-plane route, and that diagnosis did not test it.
 
 **Closing a todo:** state its prediction next to the measured value; put results only in the case README, with source tags (`tests/check_docs.py`). Runs come from git exports (`verify_commit.sh`). Run the `claim-auditor` agent before a status claim lands in the docs.
 
@@ -44,7 +48,7 @@ Order:
 | 0.6 | N = 6 and 7 | same grid; compare across N by $d_{mean}$ ($E_s$ quantised at even N) | as 0.4 | the edge moves down ~1 row from N = 5 to 6, less from 6 to 7 (surrogate, old NEXT_SESSION B.1) | ≈ 30 + 67 GPU-h | 0.5 |
 | 0.7 | External checks | desk: edge vs prediction; mass to round-off; no z-variation; diagonal vs axis-aligned drop | — | — | 0 | 0.6 |
 
-A second H (constant γ against constant β) and a strained case are item 4's question. They stay out of item 0.
+Every sweep cell has H = 1/50 and a flow that does not strain the interface. Whether the bounded edge on ξ carries over to another H and to a strained flow (Rider–Kothe) is checked separately: `logs/transfer/PREREGISTERED.txt` (gitignored, local).
 
 ### What exists (branch `eriksie/psi-transport/sweep`, 2 commits on `e2258c851b9`)
 - `47d6484f91a` `sweep/` tooling: `gen_sweep.py`, `run_sweep.sh`, `measure_sweep.py`, `heatmap.py`, `surrogate1d.py`, `measure.slurm`, `pilots/`, `surrogate_map_N{5,6,7}.txt`; `6fcbac1f801` `env/arrhenius-cuda.sh` (untested). README: `sweep/README.md` on that branch.
@@ -55,7 +59,6 @@ A second H (constant γ against constant β) and a strained case are item 4's qu
 - docs branch `NEXT_SESSION.md` §5 (`claude/psi-transport-docs-93778b`): rebase first (before δ = e^-25 `747749f3226` and the contour fix `a1064f78a01`, a chord between contour pieces); cross-machine check first (two gate cells on Arrhenius inside `logs/gate/envelope/BANDS.md`); then the full grid at N = 5, 6, 7.
 - Cost per cell on main (gate dev runs, RTX 3090, N = 5, ε/H 0.2449): Zalesak 642–671 s, drop 234–245 s (`time.log`). The old pilots took 913 / 328 s at N = 5, 1936 / 748 at N = 6, 4351 / 1492 at N = 7 (`pilots/timing_N*.txt`). Scaling main's N = 5 time by the pilots' N-ratios: one N = 5 grid ≈ 56 × (660 + 240) s ≈ 14 GPU-h; N = 6 ≈ 30 GPU-h; N = 7 ≈ 67 GPU-h (RTX 3090 equivalent).
 - Arrhenius: aarch64 GH200 nodes, build on a GPU node (memory `arrhenius-notes`, `../Rostam/ARRHENIUS.md`). The branch must be pushed before remote runs: the user does that, not an agent.
-- Link to item 4: a map at one H only reparametrises the (ξ, γ) plane. It cannot choose between fixed γ and fixed β (memory `gamma-eps-over-h`).
 
 ---
 
@@ -74,7 +77,8 @@ A second H (constant γ against constant β) and a strained case are item 4's qu
 | 1.5 | What do we gain computationally? | from 1.2–1.4 timings + the cost table above | wall per event, event share, total wall | gain ≤ 0.9 × event share (12 % at 1/32, 5.5 % at 1/64); per-event cost ∝ extent | 0 | 1.2–1.4 |
 | 1.6 | Figure | kthviz: φ = 0.5 contours at T=8 per extent vs exact disk; $E_r,E_s,|E_v|$ vs extent | `rider_kothe/visualize.ipynb` style | — | 0 | 1.2–1.4 |
 
-**Dependency:** the RK late blow-up diagnosis (H=1/32, N=6, `logs/rk_blowup/`). If it implicates the far-field floor, a shorter extent changes that floor (0.231 → 0.058), so read its outcome before 1.2.
+**Dependency:** none. A shorter extent also lowers the far-field floor (0.231 → 0.058).
+**Before 1.3:** at width ε the characteristic speed near the interface is about 1, so $\Delta\tau=H/(N+1)$ is a pseudo-CFL of $\Delta\tau/h_{\min}$ = 1.42 at N = 5. Item 8 has the record of what went wrong at width ε; run 8.2 beside 1.3.
 **Side note (not a todo yet):** a pseudo-step costs ≈ 3 physical steps; `smoothed_sign` and the sign guard are host loops with device↔host copies every pseudo-step (`psi_cdi.f90:544-548, 647-653`). A device kernel may gain more than a shorter extent.
 
 ### Facts (sourced)
@@ -103,7 +107,7 @@ A second H (constant γ against constant β) and a strained case are item 4's qu
 - So 25H of pseudo-time at $w=0.25$ moves the waves at most 5.8H (plateau-speed bound, $\int\tanh(\psi/0.5)\,d\tau$ with the plateau's own growth; slower near the zero set); 2.5H moves them ≤ 0.27H. With $w=\epsilon$ the speed is ≈ 1 and 2.5H moves them 2.5H.
 - Hypothesis H1-a: Saini's code (25H, $w=0.25$) ≈ the paper (2.5H, $w=\epsilon$) in wave distance.
 - The compression term reads **n** out to $9.21\varepsilon$ (memory `redistance-band-criterion`) = 1.84H on RK ($\varepsilon=H/5$).
-- Far-field floor: flat seed grows as $\partial_\tau\psi=\tanh(\psi/0.5)$ → 0.231 at 25H, 0.058 at 2.5H (H = 1/32; numerical integral). The blow-up diagnosis may implicate this floor.
+- Far-field floor: flat seed grows as $\partial_\tau\psi=\tanh(\psi/0.5)$ → 0.231 at 25H, 0.058 at 2.5H (H = 1/32; numerical integral).
 
 ---
 
@@ -122,7 +126,7 @@ A second H (constant γ against constant β) and a strained case are item 4's qu
 | 2.6 | Does $D_{\rm th}/H$ transfer across H? | RK H=1/64, best $D_{\rm th}/H$ | as 2.5 | holds if $D$ scales with H | ~1200 s GPU | 2.5 |
 | 2.7 | Figure | kthviz: $D(t)$ with event markers for each interval/threshold; $E_s$ vs events count | notebook | — | 0 | 2.3, 2.5 |
 
-**Dependencies:** item 1 (extent sets what an event fixes); the RK blow-up diagnosis. Per memory `validated-fix-no-toggle`, a validated trigger replaces `reinit.interval`, not a switch beside it.
+**Dependencies:** item 1 (extent sets what an event fixes). Per memory `validated-fix-no-toggle`, a validated trigger replaces `reinit.interval`, not a switch beside it.
 
 ### Facts
 - Trigger now: `time%t >= reinit_next`, then `reinit_next += reinit.interval` (`psi_cdi.f90:822-826`); RK 0.5 (paper p21).
@@ -163,7 +167,7 @@ Desk numbers (3.1), H = 1/32, $w$ = 0.25, numerical integral of $\partial_\tau\p
 | S0 $0.1(\phi-\tfrac12)$ | ±0.05 | 0.10 | 0.231 | 0.058 | 5.8H |
 | S1 map | ±25ε = ±0.156 | 0.30 | 0.602 | 0.182 | 14.3H |
 
-**Dependencies:** the blow-up diagnosis (S1 raises the far-field floor 0.231 → 0.602); item 1 (a map seed may allow a shorter extent: a later todo if 3.3 is within 10 %).
+**Dependencies:** S1 raises the far-field floor (0.231 → 0.602); item 1 (a map seed may allow a shorter extent: a later todo if 3.3 is within 10 %).
 
 ### Three separate things
 | piece | role | code now | paper |
@@ -183,56 +187,10 @@ Desk numbers (3.1), H = 1/32, $w$ = 0.25, numerical integral of $\partial_\tau\p
 - **Paper's warning** (p9): the direct inverse map (Shukla; Waclawczyk) "is quite susceptible to spurious oscillations"; the paper does not use it.
 - With $\psi\approx d$: $\tanh(\psi/2\varepsilon)=2\phi-1$ for the CDI profile. So $S=2\phi-1$, frozen during the event (φ is fixed), is the natural sign function for a map seed: device-only, no tanh host loop.
 
-## Item 4 — Low γ/u_max vs low β
-**Decided.** Desk analysis of the 9 gate runs + 4 gap runs so every family has 3 H. Coupled flows (items 5–6) keep $\Gamma=\gamma u_{\max}$; β stays an RK analysis variable.
-
-### Todos
-
-| # | question | case / config | measured (metric, file) | prediction | cost | depends on |
-|---|---|---|---|---|---|---|
-| 4.1 | Definitions, and what each holds fixed | desk (below) | — | — | 0 | — |
-| 4.2 | Fill the H = 1/32 points | `rk_h32_g0p5.case` with γ ∈ {0.196 (β = 10.0), 0.25 (β 12.7), 1 (β 50.9)}; generated `.case` in a gitignored `logs/` | $E_r,E_s,|E_v|$, worst, `score.json` | $E_s$: β10 ≈ 0.048–0.056 (= H/64 × 6–7); γ 0.25 ≈ 0.03–0.04; γ 1 ≈ 0.08–0.10 (fixed-γ rate 4–5×). Worst ≥ 1e-2 at β10 | 3 × ~200 s GPU ≈ 10 min | — |
-| 4.3 | Fill the H = 1/128 β ≈ 25 point | `rk_h128_g0p25.case` with γ = 0.125 (β 25.5) | as 4.2 | $E_s$ ≈ 0.0012–0.0014 (= H/64 × 1/6–1/7); worst ≈ 3e-3 | ~8800 s (2.4 h) GPU | — |
-| 4.4 | Which family converges cleanly? | desk: 13 runs; log-log $E_s,E_r,|E_v|$, worst vs H along constant γ and constant β | rate per halving, observed order $p$ | constant-β lines are near-parallel (6–7×, $p\approx2.6$–2.8); constant-γ lines bend (rate falls as β grows) ⇒ shape and rate are set by β; "low γ/u_max" is a mesh-dependent statement | 0 | 4.2, 4.3 |
-| 4.5 | Figure + answer note | kthviz: two panels ($E_s$ vs H by γ, by β), worst vs β; a one-paragraph answer for the RK README | notebook | — | 0 | 4.4 |
-
-**Flag for item 5:** a static droplet has $u_{\max}\approx0$ (only spurious currents), so $\Gamma=\gamma u_{\max}$ needs another velocity scale there.
-
-### Definitions
-- Code: compression velocity $\Gamma=\gamma\,u_{\max}$; φ diffusion $\varepsilon\Gamma$ (`psi_cdi.f90:458, 523`). The paper has no Γ (unit coefficient, Eq. 39 p8).
-- CDI relaxes φ's profile at rate $\Gamma/\varepsilon$; the flow strains it at $S_{\max}$ ($=\pi u_{\max}$ on RK). Ratio
-$$\beta=\frac{\Gamma}{\varepsilon S_{\max}}\;\overset{\rm RK}{=}\;\frac{\gamma}{\pi\varepsilon},\qquad \varepsilon=\xi H/N .$$
-- **On one mesh they are the same knob:** a low γ *is* a low β. They differ in what is held fixed when H, N or ξ change:
-
-| held fixed | Γ under $H\to H/2$ | β under $H\to H/2$ | needs a strain scale |
-|---|---|---|---|
-| γ | fixed | doubles ($\propto N/\xi H$) | no |
-| β | halves ($\gamma=\pi\beta\varepsilon\propto\varepsilon$) | fixed | yes: $S_{\max}$ (undefined for pure translation) |
-
-### Existing evidence (gate dev `score.json`, T = 8, N = 5, ξ = 1; worst = max violation over frames)
-
-| H | γ | β | $E_r$ | $E_s$ | worst |
-|---|---|---|---|---|---|
-| 1/32 | 0.5 | 25.5 | 0.1428 | 0.0576 | 1.6e-2 |
-| 1/64 | 0.1 | 10.2 | 0.0195 | 0.00795 | 7.1e-3 |
-| 1/64 | 0.25 | 25.5 | 0.0176 | 0.00808 | 4.6e-3 |
-| 1/64 | 0.5 | 50.9 | 0.0265 | 0.0111 | 6.3e-4 |
-| 1/64 | 1 | 101.9 | 0.0418 | 0.0202 | 7.4e-4 |
-| 1/128 | 0.05 | 10.2 | 0.0059 | 0.00120 | 5.5e-3 |
-| 1/128 | 0.25 | 50.9 | 0.0046 | 0.00222 | 8.7e-4 |
-| 1/128 | 0.5 | 101.9 | 0.0058 | 0.00322 | 1.0e-3 |
-| 1/128 | 1 | 203.7 | 0.0086 | 0.00468 | 7.5e-4 |
-
-$E_s$ drop per halving of H:
-- fixed γ: 5.2× (γ = 0.5, 1/32 → 1/64), 3.5× (0.5), 3.6× (0.25), 4.3× (1) (1/64 → 1/128);
-- fixed β: 7.1× (β 25.5, 1/32 → 1/64), 6.6× (10.2), 5.0× (50.9), 6.3× (101.9) (1/64 → 1/128).
-- Boundedness: β ≈ 10 leaves [0,1] by 5–7e-3; β ≥ 51 by ≤ 1e-3.
-- Same pattern as the old branch (commit `5f348718840`, RK README §0): fixed γ 3.6–4.0×, β = 10 6.2×.
-
 ## Item 5 — Surface tension: static and oscillating droplet
 ### Decided
 - **Static drop = the paper's §3.1** (spurious currents in a stationary drop; attributed to Mirjalili, Ivey & Mani 2019 in `../Rostam/examples/surface_tension_drop/main.cpp`; the old Neko notes say Mirjalili–Khanwale–Mani 2023: verify in 5.1). D = 0.4, 1×1 box, slip walls, equal ρ and μ, σ = 1, μ = 0.1, La = σρD/μ² = 12000 ⇒ ρ = 300. Measure $Ca=u_{\max}\mu/\sigma$ at $t^*=\sigma t/(\mu D)=250$ (t = 10) over a resolution series. DI uses $\varepsilon=\Delta x^{2/3}/\sqrt[3]{32}$. Paper: DI converges at ≈ first order, VOF ≈ second; the spurious-current rate equals the curvature-evaluation rate (Magnini et al. 2016).
-- Γ: the past choice, $\Gamma=\gamma\,u_{\max}(t)$; Rostam's replication uses γ = 1 (`main.cpp:68, 178`; Γ = 0 on the first step) and matched the paper within 13 %. Log Γ(t).
+- Γ: the past choice, $\Gamma=\gamma\,u_{\max}(t)$; Rostam's replication uses γ = 1 (`main.cpp:68, 178`; Γ = 0 on the first step) and matched the paper within 13 %. Log Γ(t). **Flag:** a static drop has $u_{\max}\approx0$ (only spurious currents), so Γ ≈ 0 there; it may need another velocity scale.
 - Events: static drop none (ψ(0) from the map, transport only); oscillating drop yes.
 - Metrics: $Ca$ at $t^*$ = 250 vs resolution; mass drift and worst violation.
 
@@ -300,3 +258,23 @@ the gradient flow of $E$ (their Eq. 24, $\kappa^*=1$ on the advective time scale
 | 6.5 | Figure | kthviz: D vs Ca with the target; drop shapes at steady state; κ along the interface | notebook | — | 0 | 6.4 |
 
 **Depends on:** item 5 (5.2 user file, CSF, κ from ψ); items 1–2 (event settings) for the event interval.
+
+## Item 8 — Absolute lengths in the re-initialization: sign width and seed scale
+**Open; to be investigated again. Not a change of the method yet.** An event uses two fixed lengths: `redistancing.sign_width` $w_s$ = 0.25 and `redistancing.seed_scale` $r_f$ = 0.1. Neither follows ε, H or the domain size, so the same `.case` values mean something else on another box. That is unsatisfactory, but the alternative that was tried, $w_s=\varepsilon$, did worse.
+
+### What is known
+- **Saini et al. use them.** The paper prints $\epsilon=\xi H$ in the sign function (Eq. 46, p9); the code uses 0.25. The author confirmed it as intentional and recommended: an H-free sign function gives a re-distancing distance that does not depend on the mesh (`METHOD.md` § sign width). $r_f$ = 0.1 is the paper's (Eq. 47, p9).
+- **The author's code divides ψ by the smallest domain extent L first**, so his width is $0.25L$. Ours has no L. On the unit boxes (L = 1) they agree. Couette (item 6) is [0,6]×[−1,1], where L = 2 by his rule.
+- **Tying the width to ε caused problems** (old branch, `git show e5275e4898d:REDISTANCING.md`):
+  - at $\Delta\tau=H/(N+1)$ it is a pseudo-CFL of 2.75 on the slab, and 40 events destroyed the run;
+  - the old coupled path (width ε, extent 2.5H) gave $E_r(8)$ = 0.835 on Rider–Kothe and diverged on Zalesak at N = 3 and 7. That path also differed in the SVV form, the integrator, dealiasing and the guard, so this does not isolate the width.
+- **The width cannot change alone.** It sets the characteristic speed ($|\operatorname{sgn}\psi|\le0.1$ from the seed at $w_s$ = 0.25), and so the stable Δτ and the extent. At $w_s$ = 0.25 with the printed 2.5H the normal was 37° off by t = 0.5 (old branch, `examples/rider_kothe/README.md`).
+
+### Todos
+
+| # | question | case / config | measured (metric, file) | prediction | cost | depends on |
+|---|---|---|---|---|---|---|
+| 8.1 | Which values do the oscillating drop and Couette use? | desk: $w_s=0.25L$ and $r_f=0.1L$ with L the smallest in-plane extent (his rule for $w_s$; extending it to $r_f$ is our guess), checked against ε, H and R of each case | a table per case: $w_s$, $r_f$, seed speed, wave distance against $9.21\varepsilon$ | — | 0 | before 5.7, 6.2 |
+| 8.2 | Was the failure at width ε the time step or the width? | `rk_h32_g0p5.case`, $w_s=\varepsilon$, extent 2.5H, at $\Delta\tau=H/(N+1)$ (= todo 1.3) and at a Δτ with pseudo-CFL ≤ 0.5 | $E_r,E_s,\lvert E_v\rvert$ at T = 8, worst, band $\lvert\nabla\psi\rvert$ and normal per event | the small Δτ is stable; whether its shape error matches 0.25/25H is open | ~2 × 200 s GPU | 1.3 |
+| 8.3 | How sensitive are the results to the two lengths? | same case at 25H: $w_s$ ∈ {0.125, 0.5}, $r_f$ ∈ {0.05, 0.2}, one at a time | as 8.2 | $w_s$ matters through the wave distance; $r_f$ through the seed speed | ~4 × 200 s GPU | — |
+| 8.4 | A length rule that carries over | desk, from 8.1–8.3: a rule in L, H or ε, and whether the code should apply L itself | a proposal for the user | — | 0 | 8.2, 8.3 |
