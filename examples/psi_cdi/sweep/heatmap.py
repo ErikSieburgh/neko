@@ -14,10 +14,10 @@ fold: the fold test (README, § The fold test), one csv per N of `gen_sweep.py l
       exists (the drop only). Per gamma and N, the edge xi* (worst <= 1e-6 from there up; log-log interpolated between the two rungs
       that bracket it) and the shift xi*(N)/xi*(5); also the least-squares log-xi shift of the whole curve onto
       N = 5's (worst clipped at FOLD_FLOOR, at least 3 points in N = 5's range). <tag>_fold.txt holds the numbers.
-shape: the same ladder csvs, shape error against xi, one curve per N: d_mean/H, d_mean/d_mean0 (the error above
-      the t = 0 contour floor) and E_r (no floor: phi at t = 0 is the exact profile at the nodes), a column per
-      gamma/u_max. Per measure, gamma and N: the least-squares log-xi shift onto N = 5's curve (as fold), its rms in
-      log10, and the rms at no shift.
+shape: the same ladder csvs, shape error against xi, one curve per N, a column per gamma/u_max: E_s (a zero, no node
+      between the two curves, is an open marker on the panel's floor) and d_mean/H; cells with worst > 1e-6 are
+      faded. <tag>_shape.txt: for d_mean, d_mean/d_mean0 and E_r, per gamma and N, the least-squares log-xi shift
+      onto N = 5's curve (as fold), its rms in log10, the rms at no shift, and the mean ratio to N = 5 at equal xi.
 
 Every map prints its value in each cell; files are .png, .pdf and .svg.
 Per case in the csv (or only [case]: zalesak | drop), repeat cells (rep = 1) left out:
@@ -386,47 +386,66 @@ def shape(out, tag, fns):
         n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
         for r in rows:
             data.setdefault((float(r["gamma"]), n), []).append(
-                (float(r["xi"]), num(r, "d_mean"), num(r, "d_mean") / num(r, "d_mean0"), num(r, "E_r")))
+                (float(r["xi"]), num(r, "worst"), num(r, "E_s"), num(r, "d_mean"),
+                 num(r, "d_mean") / num(r, "d_mean0"), num(r, "E_r")))
+    data = {k: np.array(sorted(v)) for k, v in data.items()}
     gams = sorted({g for g, _ in data})
     ns = sorted({n for _, n in data})
-    meas = [("d_mean", "$d_{\\mathrm{mean}}/H$"), ("d/d0", "$d_{\\mathrm{mean}}/d_{\\mathrm{mean0}}$"), ("E_r", "$E_r$")]
     lines = [f"# heatmap.py shape: {' '.join(fns)}",
-             "# per measure, gamma/u_max and N: lsq = the log-xi shift onto N = 5's curve, rms log10 after it, rms0 at no shift"]
-    fig, axs = plt.subplots(len(meas), len(gams), figsize=(6.0 * len(gams) + 0.6, 3.4 * len(meas)), squeeze=False,
-                            sharex="col")
+             "# per measure, gamma/u_max and N: lsq = the log-xi shift onto N = 5's curve, rms log10 after it, rms0 at",
+             "# no shift, ratio = the geometric-mean ratio to N = 5 at equal xi"]
+    for i, m in ((3, "d_mean"), (4, "d/d0"), (5, "E_r")):
+        for g in gams:
+            c5 = data[(g, 5)]
+            l5 = np.log(c5[:, 0])
+            for n in ns:
+                if n == 5:
+                    continue
+                c = data[(g, n)]
+                ls, ms = fold_lsq(c5[:, 0], c5[:, i], c[:, 0], c[:, i])
+                k = (np.log(c[:, 0]) >= l5[0]) & (np.log(c[:, 0]) <= l5[-1])
+                d = np.log10(c[k, i]) - np.interp(np.log(c[k, 0]), l5, np.log10(c5[:, i]))
+                lines.append(f"{m} gamma {g:6.4f} N {n} lsq {ls:6.3f} rms {np.sqrt(ms):7.4f} "
+                             f"rms0 {np.sqrt(np.mean(d ** 2)):7.4f} ratio {10 ** d.mean():7.3f}")
+
+    es = np.concatenate([c[:, 2] for c in data.values()])
+    zero = 10 ** (np.floor(np.log10(es[es > 0].min())) - 1)
+    fig, axs = plt.subplots(2, len(gams), figsize=(6.0 * len(gams) + 0.6, 7.4), squeeze=False, sharex="col", sharey="row")
     for j, g in enumerate(gams):
-        c5 = np.array(sorted(data[(g, 5)]))
-        for i, (m, lab) in enumerate(meas):
-            a = axs[i, j]
+        for i, (m, lab) in ((2, ("E_s", "shape error $E_s$")), (3, ("d_mean", "$d_{\\mathrm{mean}}/H$"))):
+            a = axs[i - 2, j]
             for k, n in enumerate(ns):
-                c = np.array(sorted(data[(g, n)]))
-                a.plot(c[:, 0], c[:, i + 1], "o-", color=PALETTE[f"phase{k + 1}"], lw=2.0, ms=5, label=f"$N={n}$")
-                if n != 5:
-                    ls, rms = fold_lsq(c5[:, 0], c5[:, i + 1], c[:, 0], c[:, i + 1])
-                    l5 = np.log(c5[:, 0])
-                    msk = (np.log(c[:, 0]) >= l5[0]) & (np.log(c[:, 0]) <= l5[-1])
-                    rms0 = np.sqrt(np.mean((np.log10(c[msk, i + 1]) - np.interp(np.log(c[msk, 0]), l5,
-                                                                                np.log10(c5[:, i + 1]))) ** 2))
-                    lines.append(f"{m} gamma {g:6.4f} N {n} lsq {ls:6.3f} rms {np.sqrt(rms):7.4f} rms0 {rms0:7.4f}")
+                c, col = data[(g, n)], PALETTE[f"phase{k + 1}"]
+                y = np.where(c[:, i] > 0, c[:, i], zero)
+                a.plot(c[:, 0], y, "-", color=col, lw=2.0, alpha=0.45, zorder=2)
+                for x, v, w, raw in zip(c[:, 0], y, c[:, 1], c[:, i]):
+                    a.plot(x, v, "o", ms=7, mec=col, mfc=col if raw > 0 else "white", mew=1.6,
+                           alpha=1.0 if w <= 1e-6 else 0.35, zorder=3)
             a.set_xscale("log")
-            a.set_yscale("log" if m != "d/d0" else "linear")
-            if m == "d/d0":
-                a.axhline(1.0, color=INK, lw=0.9, ls=(0, (1, 2)))
+            a.set_yscale("log")
             a.grid(True, color=PALETTE["guide"], lw=0.6)
+            if i == 2 and (es == 0).any():
+                a.set_ylim(bottom=zero / 2)
+                t = [v for v in 10.0 ** np.arange(np.log10(zero) + 1, 0) if v < 3 * es.max()]
+                a.set_yticks([zero] + t, ["0"] + [f"$10^{{{int(round(np.log10(v)))}}}$" for v in t])
             if j == 0:
                 a.set_ylabel(lab)
-            if i == 0:
+            if i == 2:
                 a.set_title(f"$\\gamma/u_{{\\max}}={'1/8' if g == 0.125 else f'{g:g}'}$", fontsize=13, loc="left")
-            if i == len(meas) - 1:
+            else:
                 a.set_xlabel("$\\xi=N\\varepsilon/H$")
-                xa = np.concatenate([np.array(data[(g, n)])[:, 0] for n in ns])
+                xa = np.concatenate([data[(g, n)][:, 0] for n in ns])
                 tk = [t for t in (0.5, 0.6, 0.7, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5) if xa.min() / 1.08 <= t <= xa.max() * 1.08]
                 a.set_xticks(tk, [f"{t:g}" for t in tk])
                 a.minorticks_off()
-    h, l = axs[0, 0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=len(h), frameon=False, fontsize=10)
-    fig.suptitle(f"{CASE[case]}: shape error against $\\xi$", fontsize=14, x=0.01, y=0.99, ha="left")
-    fig.subplots_adjust(top=0.93, bottom=0.09, left=0.12, right=0.98, hspace=0.12, wspace=0.18)
+    dot = lambda c, **k: Line2D([], [], marker="o", ls="", ms=7, mew=1.6, mec=c, mfc=k.pop("mfc", c), **k)
+    h = [dot(PALETTE[f"phase{k + 1}"], label=f"$N={n}$") for k, n in enumerate(ns)]
+    h.append(dot(INK, alpha=0.35, label="worst $>10^{-6}$"))
+    if (es == 0).any():
+        h.append(dot(INK, mfc="white", label="$E_s=0$"))
+    fig.legend(handles=h, loc="lower center", ncol=len(h), columnspacing=1.2, handletextpad=0.3, frameon=False, fontsize=10)
+    fig.suptitle(f"{CASE[case]}: shape error against $\\xi$", fontsize=14, x=0.01, y=0.985, ha="left")
+    fig.subplots_adjust(top=0.9, bottom=0.15, left=0.16 if len(gams) == 1 else 0.09, right=0.98, hspace=0.1, wspace=0.06)
     open(os.path.join(out, f"{tag}_shape.txt"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
     save(fig, f"{tag}_shape", out)
