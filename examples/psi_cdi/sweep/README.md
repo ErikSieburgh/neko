@@ -32,9 +32,9 @@ The ξ from which the worst stays at or below each level, from the ladders at H 
 - "<": already below 1e-3 at the ladder's lowest rung. "Not reached, ≤": no rung reaches it, up to this ξ.
 - **At γ/u_max 1/8, ξ = 1.4 keeps both cases at or below 1e-6 at every N.** At γ/u_max 1 the drop needs only 0.9.
 - **No Zalesak cell reaches 1e-12, and a larger ξ does not help.** Above the 1e-6 edge its worst stays at 3.7e-7 <!-- src: logs/fold/Z3/results.csv#line:zalesak_x1p3596_g0p12500!pick=7 -->–8.2e-7 <!-- src: logs/fold/Z3/results.csv#line:zalesak_x1p6315_g0p12500!pick=7 --> at N = 3,
-  1.0e-9 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p2311_g0p12500!pick=7 -->–2.1e-8 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p7727_g0p12500!pick=7 --> at N = 5 and 5.4e-12 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p5281_g0p12500!pick=7 -->–5.3e-10 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p8337_g0p12500!pick=7 --> at N = 7: the slot corners set it (§ The fold test). So the 1e-12
+  1.0e-9 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p2311_g0p12500!pick=7 -->–2.1e-8 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p7727_g0p12500!pick=7 --> at N = 5 and 5.4e-12 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p5281_g0p12500!pick=7 -->–5.3e-10 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p8337_g0p12500!pick=7 --> at N = 7 (§ The fold test). The cause is not known. So the 1e-12
   edge exists only for the drop so far.
-- Limits: § What the rule does not cover.
+- Over all γ/u_max: § The curve. Limits: § What the rule does not cover.
 
 Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell is one Neko run.
 
@@ -42,12 +42,12 @@ Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecti
 
 | file | what it does |
 |---|---|
-| `gen_sweep.py pilot\|full\|ladder\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test; hcheck: 10, § The H check) |
+| `gen_sweep.py pilot\|full\|ladder\|edge\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c] [--low n]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test; edge: 56, § The edge ladders; hcheck: 10, § The H check) |
 | `run_sweep.sh build <root>` | writes `<root>/box.nmsh` with genmeshbox, 1/H elements per side as the manifest has it, makeneko each case from `common/psi_cdi.f90` and its `.f90`, links `./neko` into every cell, writes `<root>/dirlist.txt` |
 | `run_sweep.sh cell <root> <k>` / `all <root>` | runs manifest row k (or every row, then `measure`) with `$LAUNCH` (default `mpirun --bind-to none -np 1`), then writes the cell's `output/MANIFEST` |
 | `run_sweep.sh measure <root>` / `maps <root>` | `measure_sweep.py <root>` (scores, then maps) / only the maps from `<root>/results.csv`; `$PYTHON` (default `python3`) runs both |
 | `run_sweep.sh manifest <root>` | writes `output/MANIFEST` in every cell run by another launcher (a job array over `dirlist.txt`) |
-| `measure_sweep.py <root> [out.csv] [--no-maps]` | E_r, E_s, E_v, worst overshoot, zspread, contour distance d_mean/d_max/d_mean0 → `<root>/results.csv` (a run of only part of its full time: status `partial`, worst and zspread only), then `heatmap.py sweep` on it |
+| `measure_sweep.py <root> [out.csv] [--no-maps]` | E_r, E_s, E_v, E_sharp, worst overshoot, zspread, contour distance d_mean/d_max/d_mean0 → `<root>/results.csv` (a run of only part of its full time: status `partial`, worst and zspread only), then `heatmap.py sweep` on it |
 | `arrhenius.slurm <root>` | the cells as an Arrhenius GPU job array, 4 cells per task, one per GH200 (untested) |
 | `measure.slurm <root>` | `measure_sweep.py` as an Arrhenius CPU job (partition fat, `$WORK/apps/venv-neko-post`) |
 | `heatmap.py sweep <csv> <tag> [case] [--label TEXT] [--axis xi\|eps]` | per case, next to the csv in `figs/`: `<tag>_<case>_bounded` (worst overshoot), `_shape` ($E_s$), `_more` ($E_r$, $\lvert E_v\rvert$, $d_{mean}/H$) |
@@ -56,7 +56,9 @@ Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecti
 | `heatmap.py shape <dir> <tag> <csv>...` | the fold test's shape error: $E_s$ and $d_{mean}/H$ against ξ, a curve per N, a column per γ/u_max; the `.txt` has each curve's shift onto and ratio to N = 5, also for $E_r$ → `<dir>/<tag>_shape.{png,pdf,svg,txt}` |
 | `heatmap.py level <dir> <tag> <csv>...` | the ladders' $E_r$ against ξ, raw and over its value at ξ = 1.2; the `.txt` has each error over its ladder minimum at ξ 1.0–1.3 and how well the curves collapse with one height per N → `<dir>/<tag>_level.{png,pdf,svg,txt}` |
 | `surrogate1d.py map --N n` | the 1D prediction → `surrogate_map_N<n>.{npz,txt}`; `gen_sweep.py full` places the repeat cells from it |
-| `surrogate1d.py curve --N n` | worst against ξ (×1.05 apart) at γ/u_max 1/8 and 1, and its edge ξ* → `surrogate_curve_N<n>.{npz,txt}`; `gen_sweep.py ladder` centres on the N = 5 edge |
+| `heatmap.py collapse <dir> <tag> <csv>...` | the main figure: the 1e-12 edges on ε/H and on ξ, 1D and the drop's (`edge` or `ladder` csvs), with the central-difference line, the N = 1 edge and the fit → `<dir>/<tag>_collapse.{png,pdf,svg,txt}` |
+| `surrogate1d.py curve --N n [--H 1/K] [--out dir]` | worst against ξ (×1.05 apart) at the seven γ/u_max, its three edges over the run and over its first 5 %, and ξ* → `surrogate_curve_N<n>.{npz,txt}`; `gen_sweep.py ladder` centres on the N = 5 ξ*, `edge` on the 1e-12 edge |
+| `surrogate1d.py fit [--out dir]` | the edges' fit in u_max/γ, their spread over N and H, and N = 1 → `surrogate_fit.txt` |
 | `pilots/pilot_N{5,6,7}.csv`, `timing_N*.txt`, `manifest_N*.csv` | the 3×3 pilot cells of both cases, their timings and generator manifests, from the old branch (§ The pilots (old code)) |
 | `pilots/figs/` | the pilots' maps (§ The pilots (old code)) |
 
@@ -94,7 +96,8 @@ compression number γ u_max Δt / h_GLL,min at γ/u_max = 2 changes by at most 0
 Steps, Δt and compression numbers: `gen_sweep.py` output. Seconds: the mean over the ladder cells of § The fold test
 (`../logs/fold/*/timing.txt`), host egidius (RTX 3090), one cell at a time.
 
-**The order.** All three steps run on Arrhenius (§ Running); a run on egidius needs the user's OK.
+**The order.** First § The edge ladders, about 1.3 GPU-h: they are cheap and show the curve. Then three steps. All run on
+Arrhenius (§ Running); a run on egidius needs the user's OK.
 1. The full grid at N = 3 and N = 5, about 18 GPU-h.
 2. § The H check, about 9 GPU-h.
 3. The full grid at N = 7, about 68 GPU-h, only if step 2 passes its criterion. Otherwise stop and ask the user.
@@ -118,6 +121,59 @@ N = 3, 5, 7 span ×2.3.
   together). So one ξ serves every N, and the shape maps stay one per N.
 - **γ stays γ/u_max.** At a fixed ξ the edge sits at the same γ/u_max at every N, and Δt is scaled per N, so the
   compression number does not change with N.
+
+## The curve
+
+**The claim the sweep must support:** one curve in ξ, as a function of γ/u_max, sets the thinnest bounded interface at every
+N tested, and the best choice is to sit on it.
+
+![the 1e-12 edge on ε/H and on ξ](figs/edge12_collapse.png)
+
+The 1e-12 edge in ξ, from the 1D surrogate at H = 1/50 (N = 1: H = 1/250) (`surrogate1d.py curve`):
+
+<!-- results: labels=1 -->
+| γ/u_max | N = 3 | N = 5 | N = 7 | N = 1 | $(1+u_{\max}/\gamma)/2$ |
+|---|---|---|---|---|---|
+| 1/32 | 2.75 <!-- src: sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 0.0312!pick=2 --> | 2.88 <!-- src: sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 0.0312!pick=2 --> | 2.96 <!-- src: sweep/surrogate_curve_N7.txt#line:edge 1e-12 gamma 0.0312!pick=2 --> | 3.37 <!-- src: sweep/surrogate_curve_N1_H250.txt#line:edge 1e-12 gamma 0.0312!pick=2 --> | 16.5 <!-- src: =0.5*(1+1/a); a=sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 0.0312!pick=1 --> |
+| 1/16 | 2.26 <!-- src: sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 0.0625!pick=2 --> | 2.34 <!-- src: sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 0.0625!pick=2 --> | 2.27 <!-- src: sweep/surrogate_curve_N7.txt#line:edge 1e-12 gamma 0.0625!pick=2 --> | 2.77 <!-- src: sweep/surrogate_curve_N1_H250.txt#line:edge 1e-12 gamma 0.0625!pick=2 --> | 8.5 <!-- src: =0.5*(1+1/a); a=sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 0.0625!pick=1 --> |
+| 1/8 | 1.77 <!-- src: sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 0.1250!pick=2 --> | 1.79 <!-- src: sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 0.1250!pick=2 --> | 1.76 <!-- src: sweep/surrogate_curve_N7.txt#line:edge 1e-12 gamma 0.1250!pick=2 --> | 2.28 <!-- src: sweep/surrogate_curve_N1_H250.txt#line:edge 1e-12 gamma 0.1250!pick=2 --> | 4.5 <!-- src: =0.5*(1+1/a); a=sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 0.1250!pick=1 --> |
+| 1/4 | 1.38 <!-- src: sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 0.2500!pick=2 --> | 1.39 <!-- src: sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 0.2500!pick=2 --> | 1.38 <!-- src: sweep/surrogate_curve_N7.txt#line:edge 1e-12 gamma 0.2500!pick=2 --> | 1.71 <!-- src: sweep/surrogate_curve_N1_H250.txt#line:edge 1e-12 gamma 0.2500!pick=2 --> | 2.5 <!-- src: =0.5*(1+1/a); a=sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 0.2500!pick=1 --> |
+| 1/2 | 1.09 <!-- src: sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 0.5000!pick=2 --> | 1.11 <!-- src: sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 0.5000!pick=2 --> | 1.14 <!-- src: sweep/surrogate_curve_N7.txt#line:edge 1e-12 gamma 0.5000!pick=2 --> | 1.25 <!-- src: sweep/surrogate_curve_N1_H250.txt#line:edge 1e-12 gamma 0.5000!pick=2 --> | 1.5 <!-- src: =0.5*(1+1/a); a=sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 0.5000!pick=1 --> |
+| 1 | 0.90 <!-- src: sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 1.0000!pick=2 --> | 0.94 <!-- src: sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 1.0000!pick=2 --> | 0.99 <!-- src: sweep/surrogate_curve_N7.txt#line:edge 1e-12 gamma 1.0000!pick=2 --> | 0.95 <!-- src: sweep/surrogate_curve_N1_H250.txt#line:edge 1e-12 gamma 1.0000!pick=2 --> | 1 <!-- src: =0.5*(1+1/a); a=sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 1.0000!pick=1 --> |
+| 2 | 0.81 <!-- src: sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 2.0000!pick=2 --> | 0.84 <!-- src: sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 2.0000!pick=2 --> | 0.88 <!-- src: sweep/surrogate_curve_N7.txt#line:edge 1e-12 gamma 2.0000!pick=2 --> | 0.75 <!-- src: sweep/surrogate_curve_N1_H250.txt#line:edge 1e-12 gamma 2.0000!pick=2 --> | 0.75 <!-- src: =0.5*(1+1/a); a=sweep/surrogate_curve_N5.txt#line:edge 1e-12 gamma 2.0000!pick=1 --> |
+
+- **N = 3, 5, 7 share one curve at H = 1/50:** they agree to within ×1.10 <!-- src: sweep/surrogate_fit.txt#line:spread 1e-12 H 1/50 !pick=8 --> at every γ. The 1e-6 edges agree to within ×1.20 <!-- src: sweep/surrogate_fit.txt#line:spread 1e-06 H 1/50 !pick=3 -->, the
+  1e-3 edges to within ×1.42 <!-- src: sweep/surrogate_fit.txt#line:spread 1e-03 H 1/50 !pick=3 -->.
+- **A fit:** $\xi=0.53 <!-- src: sweep/surrogate_fit.txt#line:fit 1e-12 half!pick=1 -->+0.43 <!-- src: sweep/surrogate_fit.txt#line:fit 1e-12 half!pick=2 -->\,(u_{\max}/\gamma)^{1/2}$, within ×1.07 <!-- src: sweep/surrogate_fit.txt#line:fit 1e-12 half!pick=4 --> of every point. With a free exponent it is 0.48 <!-- src: sweep/surrogate_fit.txt#line:fit 1e-12 free!pick=3 -->. It is
+  a fit, not a proof.
+- **2D agrees where it has run:** the drop's edges at γ/u_max 1/8 and 1 are ×0.89 <!-- src: logs/fold/figs/edge12_collapse.txt#line:edge12 gamma 0.1250 N 5!pick=6 -->–1.00 <!-- src: logs/fold/figs/edge12_collapse.txt#line:edge12 gamma 1.0000 N 5!pick=6 --> the 1D ones. A CPU test at N = 3, γ/u_max 1/32
+  gives ×0.86 <!-- src: logs/fold/figs/cpu_N3_collapse.txt#line:edge12 gamma 0.0312 N 3!pick=6 -->. § The edge ladders measures the rest.
+
+**What limits the comparison with central differences:**
+- **The line $(1+u_{\max}/\gamma)/2$ is sufficient, not the edge** (Mirjalili, Ivey & Mani, JCP 2020). At N = 1 the 1D model is
+  second-order central differences, and there the measured edge is also far below the line: ×0.20 <!-- src: sweep/surrogate_fit.txt#line:N1 1e-12 edge over!pick=3 --> of it at γ/u_max 1/32, ×0.51 <!-- src: sweep/surrogate_fit.txt#line:N1 1e-12 edge over!pick=5 --> at 1/8,
+  ×0.95 <!-- src: sweep/surrogate_fit.txt#line:N1 1e-12 edge over!pick=8 --> at 1. So the gap between the line and our curve is not a gain from GLL. Against the measured N = 1 edge, N = 3, 5, 7 allow an
+  interface thinner by at most ×1.29 <!-- src: =a/b; a=sweep/surrogate_curve_N1_H250.txt#line:edge 1e-12 gamma 0.1250!pick=2; b=sweep/surrogate_curve_N7.txt#line:edge 1e-12 gamma 0.1250!pick=2 --> at the same node count.
+- **At γ/u_max 2 the curve is above the line,** so there the line's condition does not bound GLL.
+
+**What limits the 1e-12 edge at low γ:** between H = 1/25 and 1/100 it moves by up to ×1.52 <!-- src: sweep/surrogate_fit.txt#line:overH 1e-12 N 5 !pick=3 --> (N = 5, γ/u_max 1/16); at
+γ/u_max ≥ 1/4 by at most ×1.11 <!-- src: sweep/surrogate_fit.txt#line:overH 1e-12 N 3 !pick=5 -->. Two causes, neither a change in the scheme's behaviour:
+- **The tail is cut off.** φ falls no lower than about $e^{-a/\varepsilon}$, a the slab's half-width. At large ε that hides the undershoot and
+  the worst drops to exactly 0, which lowers the edge.
+- **Round-off passes 1e-12 above the edge** at H = 1/100: 3e-12 <!-- src: logs/fold/edge1d/surrogate_curve_N5_H100.txt#line:xi 3.4229!pick=1 --> at ξ 3.42 (N = 5, γ/u_max 1/32), which raises it. The 1e-11 edges are clear of it: at H = 1/100
+  they agree across N to within ×1.10 <!-- src: sweep/surrogate_fit.txt#line:spread 1e-11 H 1/100 !pick=9 -->.
+- The 1e-6 edge at N = 5 and 7 moves by at most ×1.02 <!-- src: sweep/surrogate_fit.txt#line:overH 1e-06 N 5 !pick=8 --> over H.
+
+## The edge ladders
+
+The drop at all seven γ/u_max, eight ξ ×1.1 apart, centred on the 1D 1e-12 edge at that N and γ, the first 5 % of T, H = 1/50
+(`gen_sweep.py edge <root> --N n`, 56 cells per N).
+
+- **5 % is enough:** in 1D the first 5 % sets every edge to within 4.4 % <!-- src: =100*(1-a/b); a=sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 0.0625!pick=3; b=sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 0.0625!pick=2 --> (`early` in `surrogate_curve_N*.txt`).
+- **Cost:** about 1.3 GPU-h for the three N: 5 % of the full drop runs plus about 5 s of start-up per cell.
+- **They bracket the 1e-12 edge, not every 1e-6 edge.** At N = 5 and 7 and γ/u_max ≤ 1/8, the 1e-6 edge expected in 2D lies at or
+  below the lowest rung. `--low 2` adds two rungs below, which brackets it at every N and γ, for 25 % more (0.3 GPU-h).
+- The rungs do not reach the 1e-3 edge.
 
 ## The fold test
 
@@ -189,7 +245,7 @@ r(N) at both N and both γ.
 
 Zalesak's disk at γ/u_max 1/8, N = 3, 5, 7, six ξ ×1.2 apart (`gen_sweep.py ladder --case zalesak`, 18 cells).
 It tests the fold under a nonuniform rotation and with slot corners. In the old-code pilots its worst at large ξ is a
-floor of 2–4e-7 that the slot corners set (§ The pilots), below the 1e-6 edge.
+floor of 2–4e-7 (§ The pilots), below the 1e-6 edge. Whether the slot corners cause it is a hypothesis; nobody has tested it.
 
 **The predictions, written before the runs.** The 1D surrogate has no geometry, so the anchor ξ*(5) comes from the
 drop. Γ = γ u_max uses the domain-corner speed, so the interface sees γ/|u| ≥ (1/8) u_max/(0.4π) =
@@ -221,7 +277,7 @@ The same reading as the drop: a hypothesis is kept if the measured shift is with
   $\varepsilon/h_{\mathrm{GLL,min}}$ predictions miss by ×1.33<!-- src: =a/b; a=logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 7!pick=5; b=logs/fold/figs/zalesak_fold.txt#line:hypothesis eps/hmin!last -->–1.72<!-- src: =a/0.6; a=logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 3!pick=5 -->.
 - **The level was predicted:** ξ*(5) is 1.11 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 5!pick=2 -->, against the anchor 1.12 from the drop's edges at the disk's
   fastest point.
-- **Above the edge the worst falls with N, to a floor set by the slot corners.** At the top rung it is
+- **Above the edge the worst falls with N, to a floor.** The slot corners may set it: a hypothesis, not tested. At the top rung it is
   8.2e-7 <!-- src: logs/fold/Z3/results.csv#line:zalesak_x1p6315_g0p12500!pick=7 -->, 2.1e-8 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p7727_g0p12500!pick=7 --> and
   5.3e-10 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p8337_g0p12500!pick=7 --> at N = 3, 5, 7; at N = 3 it rises with ξ above the edge and stays
   within ×1.3 of the threshold. So the whole-curve fit does not apply here (rms 1.2 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 3!pick=7 --> and 1.8 <!-- src: logs/fold/figs/zalesak_fold.txt#line:gamma 0.1250 N 7!pick=7 --> decades);
@@ -286,6 +342,11 @@ Zalesak, γ/u_max 1/8: $E_r$ above its own ladder minimum, in %.
   0.031 <!-- src: logs/fold/figs/drop_level.txt#line:spread E_r gamma 1.0000 N 5,7 on xi:!pick=3 --> against 0.008 <!-- src: logs/fold/figs/drop_level.txt#line:spread E_r gamma 1.0000 N 5,7 on eps/hmin:!pick=3 --> at 1. So on the drop, shape is no reason to go to a low ξ.
 - **$E_s$ gives a different best ξ from $E_r$.** On Zalesak it is smallest at the lowest rung for every N, where φ is unbounded;
   at ξ = 1.0 it is 1.4 <!-- src: logs/fold/figs/zalesak_level.txt#line:over_min E_s gamma 0.1250 N 3 !pick=2 -->, 2.1 <!-- src: logs/fold/figs/zalesak_level.txt#line:over_min E_s gamma 0.1250 N 5 !pick=2 --> and 2.1 <!-- src: logs/fold/figs/zalesak_level.txt#line:over_min E_s gamma 0.1250 N 7 !pick=2 --> times that at N = 3, 5, 7.
+- **$E_{sharp}$, the error against the sharp shape, measures ε and nothing else here.** A tanh profile on the exact shape has
+  $E_{sharp}=2\ln2\,\varepsilon P/A$: 11.09 ε on the drop, 34.24 ε on Zalesak (P the perimeter, A the area). The ladders give 11.09 <!-- src: =a*250/2.3558; a=logs/fold/N5/results.csv#line:drop_x2p3558_g0p12500!last -->–11.28 <!-- src: =a*150/0.5094; a=logs/fold/N3/results.csv#line:drop_x0p5094_g1p00000!last --> ε and
+  32.41 <!-- src: =a*150/1.6315; a=logs/fold/Z3/results.csv#line:zalesak_x1p6315_g0p12500!last -->–34.13 <!-- src: =a*150/0.6557; a=logs/fold/Z3/results.csv#line:zalesak_x0p6557_g0p12500!last --> ε. So by this measure the thinnest bounded interface is best in both cases, but by construction: it says
+  nothing about how well the shape is transported. On the drop $E_r$ and $d_{mean}$ say the opposite.
+- **On the curve, $E_{sharp}\propto\xi H/N$:** it depends on the node count, not on N by itself.
 - With N = 3 included, the shared range on ε/H and $\varepsilon/h_{\mathrm{GLL,min}}$ is only ×1.2, too short to compare the axes.
 
 ### What the rule does not cover
@@ -337,6 +398,8 @@ can end one round-off short of T, so it takes one more step and writes the end f
 
 - E_r, E_s, E_v: the relative L1, shape and volume errors of Saini & Tomboulides (JCP 2026), Eqs. (79)–(81), as
   `../post/norms.py` computes them (denominator: the exact area).
+- E_sharp is ∫|φ − H_exact| / ∫H_exact, H_exact the indicator of the exact shape. It keeps the width of the profile, which E_r
+  leaves out. φ's element polynomials are integrated on 24×24 Gauss points per element (`../tests/test_norms.py`, C4).
 - E_s counts GLL nodes on either side of a sharp Heaviside, so it is quantised. At N = 6 an element-centre node
   row lies on Zalesak's slot top, y = 0.85 = 42.5 H. d_mean, the mean distance between the computed φ = 0.5 contour and
   the exact boundary in units of H, is not quantised.
@@ -406,7 +469,7 @@ the old branch's maps of the same csvs in every cell.
 - **ε/H 0.2449 is bounded** in both cases at every γ, and the worst falls with γ. The one exception is the drop at
   N = 5, γ/u_max 1/8: 5.9e-6 <!-- src: sweep/pilots/pilot_N5.csv#line:drop_x0p2449_g0p1250 -->.
 - **ε/H 0.6:** the drop stays in [0, 1]. Zalesak's worst is 2–4e-7 at γ/u_max 1/8 and 1/2 and about 4e-8 at 2, at
-  every N; the slot corners set it.
+  every N. The slot corners may set that floor; nobody has tested it.
 - **Best bounded Zalesak cell: ε/H 0.2449, γ/u_max 1/8, at every N.** $d_{mean}$ = 6.9e-3 <!-- src: sweep/pilots/pilot_N5.csv#line:zalesak_x0p2449_g0p1250 -->,
   5.2e-3 <!-- src: sweep/pilots/pilot_N6.csv#line:zalesak_x0p2449_g0p1250 -->, 4.4e-3 <!-- src: sweep/pilots/pilot_N7.csv#line:zalesak_x0p2449_g0p1250 --> H.
   Unbounded ε/H 0.1 cells have a lower $d_{mean}$ at N = 6 and 7 (both completed ones), not at N = 5.
@@ -436,8 +499,8 @@ PYTHON=/lscratch/sieburgh/local/venv-neko/bin/python ./run_sweep.sh all /scratch
 
 On Arrhenius (`../env/arrhenius-cuda.sh`): build on a GPU node, because the GPU nodes are aarch64 and the login
 node is x86_64 (`Rostam/ARRHENIUS.md`). One root per N and H. Run its cells with `sbatch --array=0-27 --time=<limit>
-arrhenius.slurm <root>`: 28 tasks of 4 cells, each task one case, so its four cells take about the same time. An H-check root has 10 cells:
-`--array=0-2`; at H = 1/100 a Zalesak cell takes about 8 times its H = 1/50 time. Then
+arrhenius.slurm <root>`: 28 tasks of 4 cells, each task one case, so its four cells take about the same time. An edge root has 56 cells: `--array=0-13`.
+An H-check root has 10: `--array=0-2`; at H = 1/100 a Zalesak cell takes about 8 times its H = 1/50 time. Then
 `./run_sweep.sh manifest <root>` and `sbatch measure.slurm <root>`. The maps need kthviz (`../post/style.py`):
 `measure.slurm` draws them if kthviz is on `KTHVIZ_PATH`; otherwise copy `results.csv` back and run
 `./run_sweep.sh maps <root>` locally.

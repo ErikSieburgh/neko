@@ -11,7 +11,7 @@ Investigations of the ψ-CDI method, each split into small todos. A todo has a q
 
 | item | todos | new code | GPU cost (known) | waits on |
 |---|---|---|---|---|
-| 0 parameter sweep | 0.1–0.9 | rebase + docs | ≈ 2 + 16 + 9 GPU-h, then 68 if the H check passes | user push |
+| 0 parameter sweep | 0.1–0.9 | rebase + docs | ≈ 1.3 + 2 + 16 + 9 GPU-h, then 68 if the H check passes | user push |
 | 4 γ vs β | 4.1–4.5 | none | ~10 min + 2.4 h | — |
 | 1 extent | 1.1–1.6 | none (keys exist) | ~10 min + 3 min + 19 min | blow-up diagnosis |
 | 3 map seed | 3.1–3.5 | small (seed option) | ~3 min (+ 20 min) | blow-up diagnosis |
@@ -30,7 +30,27 @@ Order:
 ---
 
 ## Item 0 — The full (ξ = Nε/H, γ/u_max) parameter sweep (first task)
-**Decided.** First task, before surface tension. N folds into ξ for choosing ε; the size of the error is reported per N. Rule under test: ε = ξH/N with the smallest ξ whose overshoot is accepted; 1e-12 is the target, 1e-6 acceptable, 1e-6 to 1e-3 open, above 1e-3 not acceptable (`sweep/README.md`). Three steps in order, all on Arrhenius: the full grids at N = 3 and 5; the H check at N = 5; the full grid at N = 7 only if the H check passes. No N = 6. The old branch's small sweep (pilots at N = 5, 6, 7) must be on the new branch with clean docs.
+**Decided.** First task, before surface tension. N folds into ξ for choosing ε; the size of the error is reported per N. Rule under test: ε = ξH/N with the smallest ξ whose overshoot is accepted; 1e-12 is the target, 1e-6 acceptable, 1e-6 to 1e-3 open, above 1e-3 not acceptable (`sweep/README.md`). First the edge ladders (0.35), then three steps in order, all on Arrhenius: the full grids at N = 3 and 5; the H check at N = 5; the full grid at N = 7 only if the H check passes. No N = 6. The old branch's small sweep (pilots at N = 5, 6, 7) must be on the new branch with clean docs.
+
+**The claim the sweep must support.** One curve in ξ = Nε/H, as a function of γ/u_max, sets the thinnest bounded interface at every N tested, and the best choice is to sit on it. It is the GLL counterpart of $(1+u_{\max}/\gamma)/2$ (Mirjalili, Ivey & Mani, JCP 2020), derived for second-order central differences. State and limits: `sweep/README.md` § The curve.
+
+| figure | what it shows | runs it needs |
+|---|---|---|
+| 1 | the central-difference condition holds at N = 1 and fails for GLL | none: `surrogate1d.py mmatrix`, `curve --N 1` |
+| 2 | main: the 1e-12 edges on ε/H and on ξ, 1D and 2D, the central-difference line, the fit | the edge ladders (0.35) |
+| 3 | bounded region and error maps per N | the full grids (0.4, 0.7) |
+| 4 | sharp-shape error and transport error against H/N | the ladders ✓, the H check (0.6) |
+| 5 | Zalesak contours on, below and above the curve | the Zalesak ladders ✓ |
+| 6 | limits: Rider–Kothe | 0.9 |
+
+Open points:
+- **Zalesak's floor:** its worst never reaches 1e-12, and the cause is not known (0.37).
+- **The central-difference line is a sufficient condition.** The edge measured at N = 1 is also far below it, so the gap to the line is not a gain from GLL.
+- **"Best" depends on the measure.** $E_{sharp}$ favours the thinnest interface by construction; on the drop $E_r$ and $d_{mean}$ fall with ξ.
+- **What high order buys:** on the curve $E_{sharp}$ depends on H/N only.
+- **The 1e-12 edge at low γ depends on H,** through the cut-off tail and round-off.
+- **Straining flow:** the edge comes from rigid motion.
+- **The curve is a fit, not a proof.**
 
 ### Todos
 
@@ -39,6 +59,8 @@ Order:
 | 0.1 | Bring the sweep branch up to main | rebase `eriksie/psi-transport/sweep` (`sweep/`, `env/arrhenius-cuda.sh`) onto main `1b38d29a0a9`; fix base-case paths (old manifests name `examples/zalesak_disk/zalesak.case`; main ships `zalesak_e0p2449_g0p5.case`); `measure_sweep.py` through main's `post/` (contour fix `a1064f78a01`) | `gen_sweep.py full` into the scratchpad: 112 cells; the N = 5 cell ε/H 0.2449, γ 1/2 differs from the shipped case only in mesh path and output dir; `measure_sweep.py` on main's gate frames matches `score.json` | — | dev time | — |
 | 0.2 | Document the old small sweep on the new branch | `sweep/README.md`: one section "Pilots (old code)": grid, the 1D surrogate and M-matrix finding (Mirjalili's bound reproduced at N = 1, empty at N = 5), the pilot verdicts at N = 5, 6, 7, the cross-N summary, cost per cell; labelled: exact ψ(0), uniform $u_{\max}$ in `svv_psi`, not cell-for-cell comparable with main. Sources: old checkout `examples/zalesak_disk/logs/sweep_n{5,6,7}_2026-11-06/PREREGISTERED.txt`, `sweep_full_2026-11-07/ARRHENIUS_SWEEP.md`, `pilots/*.csv`. Delete superseded text | `claim-auditor` on the README; `tests/check_docs.py` source tags | — | dev time | 0.1 |
 | 0.3 | Cross-machine check (two cells, optional) | Arrhenius: gate cells Zalesak ε/H 0.2449 γ 0.5 and drop ε/H 0.2449 γ 0.5 at N = 5 | inside `logs/gate/envelope/BANDS.md` | inside the bands | ~15 min GPU | 0.1, user push |
+| 0.35 | Do the 2D edges follow the 1D curve at every γ/u_max? | `gen_sweep.py edge`, the drop, seven γ/u_max × eight ξ ×1.1 apart round the 1D 1e-12 edge, first 5 % of T, N = 3, 5, 7 | worst; `heatmap.py collapse` | the 2D 1e-12 edge at ×0.85–1.0 of the 1D one at every γ, within ×1.15 across N | ≈ 1.3 GPU-h | user clone |
+| 0.37 | What sets Zalesak's floor? | desk: where and when the worst occurs, from `logs/fold/Z*` | position and time of the extreme φ | — | 0 | ladders ✓ |
 | 0.4 | Step 1: the N = 3 and N = 5 maps | full grid, 112 cells per N, job array over `dirlist.txt`; `measure.slurm` on a CPU node | `results.csv`: $E_r,E_s,E_v$, worst, zspread, $d_{mean},d_{max},d_{mean0}$ | 1e-6 edge at or below `surrogate_map_N{3,5}.txt` (the ladders sit ×0.85–0.93 below it at N = 5), at the same ξ for both N; best bounded Zalesak cell on the first bounded row, γ/u_max ≤ 1/4 | ≈ 2 + 16 GPU-h (RTX 3090 equivalent) | 0.1, 0.3 |
 | 0.5 | Maps and results | `heatmap.py`: worst, $E_s$, $d_{mean}/H$ per case; results into `zalesak_disk/README.md` and `advecting_drop/README.md`, figures into `evidence/` (kthviz) | — | — | 0 | 0.4 |
 | 0.6 | Step 2: does the rule hold at another H? | `gen_sweep.py hcheck`, N = 5, γ/u_max 1/8, H = 1/25 and 1/100: Zalesak full length at ξ 0.7124, 0.8549, 1.0259, 1.2311, 1.4773; the drop's first 5 % at 0.9467, 1.1361, 1.3633, 1.6359, 1.9631 | worst; $E_s$ and $E_r$ reported next to it, against the H = 1/50 ladder's cells | criterion (`sweep/README.md` § The H check): each overshoot edge within ×1.2 of H = 1/50's; shape is not part of pass or fail | ≈ 9 GPU-h | ladders ✓ |
