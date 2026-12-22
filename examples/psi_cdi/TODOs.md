@@ -14,7 +14,7 @@ Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 309
 - [x] 0.26 **code**: `gen_sweep.py --H` and `hcheck`; the three overshoot edges on `heatmap.py edge`; the rule under test and the H check's criterion (`sweep/README.md`).
 - [x] 0.27 **code**: `gen_sweep.py edge`; the 1D edges at seven γ and their fit; $E_{sharp}$; the main figure, `heatmap.py collapse`.
 - [ ] 0.35 **run**, Arrhenius: `arrhenius.slurm --array=0` alone on the N = 3 edge root, to test the script; then the edge ladders at N = 3, 5, 7, 70 cells each, `--array=0-17` (≈ 1.6 GPU-h), laid out to bracket the 1e-6 and the 1e-12 edge. Before the full grids: they are cheap and show the curve first.
-- [ ] 0.36 **desk**: `heatmap.py collapse` on the edge ladders: do the 2D edges follow the 1D curve at every γ/u_max?
+- [ ] 0.36 **desk**: `heatmap.py collapse` on the edge ladders: do the 2D 1e-6 edges, the main curve, follow the 1D curve at every γ/u_max? The 1e-12 edges next to them.
 - [ ] 0.37 **desk**: where in the domain, and when, does Zalesak's worst value occur? From the ladders' end frames (`logs/fold/Z*`) and `bnd` lines if possible. The slot corners as the cause of its floor are a hypothesis.
 - [ ] 0.4 **run**, Arrhenius, step 1: the full grids at N = 3 and N = 5, 112 cells each (≈ 2 + 16 GPU-h).
 - [ ] 0.5 **desk**: heatmaps, results into the Zalesak and drop READMEs.

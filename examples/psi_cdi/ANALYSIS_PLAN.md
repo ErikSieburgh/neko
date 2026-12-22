@@ -32,14 +32,14 @@ Order:
 ## Item 0 — The full (ξ = Nε/H, γ/u_max) parameter sweep (first task)
 **Decided.** First task, before surface tension. N folds into ξ for choosing ε; the size of the error is reported per N. Rule under test: ε = ξH/N with the smallest ξ whose overshoot is accepted; 1e-12 is the target, 1e-6 acceptable, 1e-6 to 1e-3 open, above 1e-3 not acceptable (`sweep/README.md`). First the edge ladders (0.35), then three steps in order, all on Arrhenius: the full grids at N = 3 and 5; the H check at N = 5; the full grid at N = 7 only if the H check passes. No N = 6. The old branch's small sweep (pilots at N = 5, 6, 7) must be on the new branch with clean docs.
 
-**The claim the sweep must support.** One curve in ξ = Nε/H, as a function of γ/u_max, sets the thinnest bounded interface at every N tested. Whether the thinnest is the best depends on the measure. The condition $(1+u_{\max}/\gamma)/2$ (Mirjalili, Ivey & Mani, JCP 2020), derived for second-order central differences, is sufficient, not sharp. So compare GLL with the edge measured at N = 1, not with that line. State and limits: `sweep/README.md` § The curve.
+**The claim the sweep must support.** One curve in ξ = Nε/H, as a function of γ/u_max, sets the thinnest bounded interface at every N tested. Whether the thinnest is the best depends on the measure. The condition $(1+u_{\max}/\gamma)/2$ (Mirjalili, Ivey & Mani, JCP 2020), derived for second-order central differences, is sufficient, not sharp. So compare GLL with the edge measured at N = 1, not with that line. The main curve is the 1e-6 edge, with the 1e-12 edge beside it. That costs some of the fold: at H = 1/50 the 1e-6 edges agree across N to within ×1.20, the 1e-12 edges to within ×1.10. The target for choosing ε stays 1e-12, with 1e-6 acceptable. State and limits: `sweep/README.md` § The curve.
 
 Paper figures are single-panel PDFs: one plot per figure, no title or run name, fonts and colours that fit the paper (STIX, drawn at printed size), and $\varepsilon/(H/N)$ on the axis, not ξ. Panels side by side only where the comparison needs it. The repo's own figures keep ξ.
 
 | figure | what it shows | runs it needs |
 |---|---|---|
 | 1 | the central-difference condition is sufficient but not sharp, at N = 1 as well; the measured N = 1 edge against N = 3, 5, 7 | none: `surrogate1d.py mmatrix`, `curve --N 1` |
-| 2 | main: the 1e-12 edges on ε/H and on ξ, 1D and 2D, the central-difference line, the fit (`sweep/figs/edge12_paper_eps_over_{H,dx}.pdf`, two panels) | the edge ladders (0.35) |
+| 2 | main: the 1e-6 edges on ε/H and on ξ, 1D and 2D (drop and Zalesak), the 1D 1e-12 edges beside them, the central-difference line, the measured N = 1 edge, the fit (`sweep/figs/edges_paper_eps_over_{H,dx}.pdf`, two panels) | the edge ladders (0.35) |
 | 3 | bounded region and error maps per N | the full grids (0.4, 0.7) |
 | 4 | what width costs: $E_{sharp}$, proportional to ε by construction, next to the transport errors $E_r$ and $d_{mean}$, against H/N | the ladders ✓, the H check (0.6) |
 | 5 | Zalesak contours below, on and above the curve: the trade between shape and boundedness, not a best point | the Zalesak ladders ✓ |
@@ -47,10 +47,10 @@ Paper figures are single-panel PDFs: one plot per figure, no title or run name, 
 
 Open points:
 - **Zalesak's floor:** its worst never reaches 1e-12, and the cause is not known (0.37).
-- **The main curve:** the 1e-6 or the 1e-12 edge? For the user to choose; the edge ladders are laid out for both.
+- **The gain over N = 1** can be quoted from γ/u_max 1/8 up only: below, the N = 1 edge still rises with the run length.
 - **"Best" depends on the measure.** $E_{sharp}$ favours the thinnest interface by construction and Zalesak's $E_s$ and $E_r$ favour small ξ; on the drop $E_r$ and $d_{mean}$ fall with ξ.
 - **What high order buys:** on the curve $E_{sharp}$ depends on H/N only.
-- **The 1e-12 edge at low γ depends on H,** through the cut-off tail and round-off.
+- **The edges at low γ depend on H:** the 1e-12 edge through the cut-off tail and round-off, the 1e-6 edge at N = 3 only and only at H = 1/25, through the tail.
 - **Straining flow:** the edge comes from rigid motion.
 - **The curve is a fit, not a proof.**
 
@@ -61,7 +61,7 @@ Open points:
 | 0.1 | Bring the sweep branch up to main | rebase `eriksie/psi-transport/sweep` (`sweep/`, `env/arrhenius-cuda.sh`) onto main `1b38d29a0a9`; fix base-case paths (old manifests name `examples/zalesak_disk/zalesak.case`; main ships `zalesak_e0p2449_g0p5.case`); `measure_sweep.py` through main's `post/` (contour fix `a1064f78a01`) | `gen_sweep.py full` into the scratchpad: 112 cells; the N = 5 cell ε/H 0.2449, γ 1/2 differs from the shipped case only in mesh path and output dir; `measure_sweep.py` on main's gate frames matches `score.json` | — | dev time | — |
 | 0.2 | Document the old small sweep on the new branch | `sweep/README.md`: one section "Pilots (old code)": grid, the 1D surrogate and M-matrix finding (Mirjalili's bound reproduced at N = 1, empty at N = 5), the pilot verdicts at N = 5, 6, 7, the cross-N summary, cost per cell; labelled: exact ψ(0), uniform $u_{\max}$ in `svv_psi`, not cell-for-cell comparable with main. Sources: old checkout `examples/zalesak_disk/logs/sweep_n{5,6,7}_2026-11-06/PREREGISTERED.txt`, `sweep_full_2026-11-07/ARRHENIUS_SWEEP.md`, `pilots/*.csv`. Delete superseded text | `claim-auditor` on the README; `tests/check_docs.py` source tags | — | dev time | 0.1 |
 | 0.3 | Cross-machine check (two cells, optional) | Arrhenius: gate cells Zalesak ε/H 0.2449 γ 0.5 and drop ε/H 0.2449 γ 0.5 at N = 5 | inside `logs/gate/envelope/BANDS.md` | inside the bands | ~15 min GPU | 0.1, user push |
-| 0.35 | Do the 2D edges follow the 1D curve at every γ/u_max? | `gen_sweep.py edge`, the drop, seven γ/u_max × ten ξ ×1.1 apart round the 1D 1e-12 edge and down to the 1e-6 edge, first 5 % of T, N = 3, 5, 7 | worst; `heatmap.py collapse` | the 2D 1e-12 edge at ×0.85–1.0 of the 1D one at every γ, within ×1.15 across N | ≈ 1.6 GPU-h | user clone |
+| 0.35 | Do the 2D edges follow the 1D curve at every γ/u_max? | `gen_sweep.py edge`, the drop, seven γ/u_max × ten ξ ×1.1 apart round the 1D 1e-12 edge and down to the 1e-6 edge, first 5 % of T, N = 3, 5, 7 | worst; `heatmap.py collapse` | the 2D 1e-6 edge at ×0.85–0.96 of the 1D one and the 1e-12 edge at ×0.85–1.0, at every γ; within ×1.2 across N | ≈ 1.6 GPU-h | user clone |
 | 0.37 | What sets Zalesak's floor? | desk: where and when the worst occurs, from `logs/fold/Z*` | position and time of the extreme φ | — | 0 | ladders ✓ |
 | 0.4 | Step 1: the N = 3 and N = 5 maps | full grid, 112 cells per N, job array over `dirlist.txt`; `measure.slurm` on a CPU node | `results.csv`: $E_r,E_s,E_v$, worst, zspread, $d_{mean},d_{max},d_{mean0}$ | 1e-6 edge at or below `surrogate_map_N{3,5}.txt` (the ladders sit ×0.85–0.93 below it at N = 5), at the same ξ for both N; best bounded Zalesak cell on the first bounded row, γ/u_max ≤ 1/4 | ≈ 2 + 16 GPU-h (RTX 3090 equivalent) | 0.1, 0.3 |
 | 0.5 | Maps and results | `heatmap.py`: worst, $E_s$, $d_{mean}/H$ per case; results into `zalesak_disk/README.md` and `advecting_drop/README.md`, figures into `evidence/` (kthviz) | — | — | 0 | 0.4 |
