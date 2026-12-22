@@ -42,7 +42,7 @@ Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecti
 
 | file | what it does |
 |---|---|
-| `gen_sweep.py pilot\|full\|ladder\|edge\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c] [--low n]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test; edge: 56, § The edge ladders; hcheck: 10, § The H check) |
+| `gen_sweep.py pilot\|full\|ladder\|edge\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c] [--low n]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test; edge: 70, § The edge ladders; hcheck: 10, § The H check) |
 | `run_sweep.sh build <root>` | writes `<root>/box.nmsh` with genmeshbox, 1/H elements per side as the manifest has it, makeneko each case from `common/psi_cdi.f90` and its `.f90`, links `./neko` into every cell, writes `<root>/dirlist.txt` |
 | `run_sweep.sh cell <root> <k>` / `all <root>` | runs manifest row k (or every row, then `measure`) with `$LAUNCH` (default `mpirun --bind-to none -np 1`), then writes the cell's `output/MANIFEST` |
 | `run_sweep.sh measure <root>` / `maps <root>` | `measure_sweep.py <root>` (scores, then maps) / only the maps from `<root>/results.csv`; `$PYTHON` (default `python3`) runs both |
@@ -125,7 +125,15 @@ N = 3, 5, 7 span ×2.3.
 ## The curve
 
 **The claim the sweep must support:** one curve in ξ, as a function of γ/u_max, sets the thinnest bounded interface at every
-N tested, and the best choice is to sit on it.
+N tested. It does not say that the thinnest is the best:
+
+| measure | which ξ it favours |
+|---|---|
+| $E_{sharp}$ | the thinnest, by construction: it is proportional to ε |
+| Zalesak's $E_s$ and $E_r$ | small ξ, partly below the bounded edge |
+| the drop's $E_r$ and $d_{mean}$ | large ξ: both fall as ξ grows |
+
+The numbers are in § Boundedness and shape together.
 
 ![the 1e-12 edge on ε/H and on ξ](figs/edge12_collapse.png)
 
@@ -166,13 +174,13 @@ The 1e-12 edge in ξ, from the 1D surrogate at H = 1/50 (N = 1: H = 1/250) (`sur
 
 ## The edge ladders
 
-The drop at all seven γ/u_max, eight ξ ×1.1 apart, centred on the 1D 1e-12 edge at that N and γ, the first 5 % of T, H = 1/50
-(`gen_sweep.py edge <root> --N n`, 56 cells per N).
+The drop at all seven γ/u_max, ten ξ ×1.1 apart, the first 5 % of T, H = 1/50 (`gen_sweep.py edge <root> --N n`, 70 cells
+per N). Eight are centred on the 1D 1e-12 edge at that N and γ; two lie below them, for the 1e-6 edge (`--low n` changes the two).
 
 - **5 % is enough:** in 1D the first 5 % sets every edge to within 4.4 % <!-- src: =100*(1-a/b); a=sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 0.0625!pick=3; b=sweep/surrogate_curve_N3.txt#line:edge 1e-12 gamma 0.0625!pick=2 --> (`early` in `surrogate_curve_N*.txt`).
-- **Cost:** about 1.3 GPU-h for the three N: 5 % of the full drop runs plus about 5 s of start-up per cell.
-- **They bracket the 1e-12 edge, not every 1e-6 edge.** At N = 5 and 7 and γ/u_max ≤ 1/8, the 1e-6 edge expected in 2D lies at or
-  below the lowest rung. `--low 2` adds two rungs below, which brackets it at every N and γ, for 25 % more (0.3 GPU-h).
+- **Cost:** about 1.6 GPU-h for the three N: 5 % of the full drop runs plus about 5 s of start-up per cell.
+- **They should bracket both the 1e-12 and the 1e-6 edge.** Without the two low rungs, the 1e-6 edge expected in 2D at N = 5 and 7
+  and γ/u_max ≤ 1/8 lies at or below the lowest one.
 - The rungs do not reach the 1e-3 edge.
 
 ## The fold test
@@ -499,7 +507,8 @@ PYTHON=/lscratch/sieburgh/local/venv-neko/bin/python ./run_sweep.sh all /scratch
 
 On Arrhenius (`../env/arrhenius-cuda.sh`): build on a GPU node, because the GPU nodes are aarch64 and the login
 node is x86_64 (`Rostam/ARRHENIUS.md`). One root per N and H. Run its cells with `sbatch --array=0-27 --time=<limit>
-arrhenius.slurm <root>`: 28 tasks of 4 cells, each task one case, so its four cells take about the same time. An edge root has 56 cells: `--array=0-13`.
+arrhenius.slurm <root>`: 28 tasks of 4 cells, each task one case, so its four cells take about the same time. An edge root has 70 cells: `--array=0-17`.
+A task whose cell fails ends as FAILED, after its other cells finish; `<root>/timing.txt` names the cell.
 An H-check root has 10: `--array=0-2`; at H = 1/100 a Zalesak cell takes about 8 times its H = 1/50 time. Then
 `./run_sweep.sh manifest <root>` and `sbatch measure.slurm <root>`. The maps need kthviz (`../post/style.py`):
 `measure.slurm` draws them if kthviz is on `KTHVIZ_PATH`; otherwise copy `results.csv` back and run

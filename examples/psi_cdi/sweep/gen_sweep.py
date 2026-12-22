@@ -12,9 +12,9 @@ usage: gen_sweep.py <grid> <out_root> --N N [--H 1/K] [--c0 C] [--case drop|zale
   N/5 (on eps/H), N h_min(N) / (5 h_min(5)) (on eps/h_GLL,min). LADDER gives the gamma/u_max columns and xi*_5:
   the drop (stage 1) at 1/8 and 1 from the 1D surrogate's N = 5 edge (surrogate_curve_N5.npz, surrogate1d.py curve);
   Zalesak (stage 2) at 1/8 from ZALESAK_XI5. No repeat cells.
-  edge (README, The edge ladders): the drop at all seven gamma/u_max, eight xi x1.1 apart, centred (geometric mean) on
-  the 1D surrogate's 1e-12 edge at this N and gamma (surrogate_curve_N<N>.npz); --low n adds n rungs below. Only the
-  first 5 % of the period runs, as in hcheck.
+  edge (README, The edge ladders): the drop at all seven gamma/u_max, ten xi x1.1 apart: eight centred (geometric mean)
+  on the 1D surrogate's 1e-12 edge at this N and gamma (surrogate_curve_N<N>.npz) and two below, for the 1e-6 edge
+  (--low n: n below). 70 cells. Only the first 5 % of the period runs, as in hcheck.
   hcheck (README, The H check): N = 5, gamma/u_max 1/8, at the --H given; both cases on rungs of the H = 1/50 ladder
   (HCHECK), so every cell has its H = 1/50 partner. The drop runs only the first 5 % of its period: that sets its
   worst overshoot, and measure_sweep.py gives such a cell no shape score.
@@ -76,7 +76,7 @@ LADDER = {"drop": {0.125: None, 1.0: None},       # ladder: gamma/u_max -> xi*_5
 LADDER_STEP = 1.2                          # ladder: ratio of neighbouring xi
 HCHECK = {"zalesak": (slice(0, 5), 1.0),   # hcheck: rungs of the N = 5 ladder at gamma/u_max 1/8, fraction of T run
           "drop": (slice(0, 5), 0.05)}
-EDGE_STEP, EDGE_RUNGS, EDGE_PART = 1.1, 8, 0.05     # edge: ratio of neighbouring xi, rungs, fraction of T run
+EDGE_STEP, EDGE_RUNGS, EDGE_LOW, EDGE_PART = 1.1, 8, 2, 0.05     # edge: xi ratio, rungs, rungs below, fraction of T
 REP_DT = 0.99875                           # repeat cells: dt x 0.99875 (T/dt kept an integer), the noise floor
 
 
@@ -142,7 +142,7 @@ def main():
         sys.exit("hcheck is N = 5 at an H other than 1/50 (the ladder's)")
     c0 = float(sys.argv[sys.argv.index("--c0") + 1]) if "--c0" in sys.argv else 0.1
     lcase = sys.argv[sys.argv.index("--case") + 1] if "--case" in sys.argv else "drop"
-    low = int(sys.argv[sys.argv.index("--low") + 1]) if "--low" in sys.argv else 0
+    low = int(sys.argv[sys.argv.index("--low") + 1]) if "--low" in sys.argv else EDGE_LOW
     only = {"ladder": lcase, "edge": "drop"}.get(grid)
     part = {"edge": {"drop": EDGE_PART}, "hcheck": {c: p for c, (_, p) in HCHECK.items()}}.get(grid, {})
     ii, jj = PILOT if grid == "pilot" else (range(7), range(7))
