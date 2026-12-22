@@ -42,7 +42,8 @@ Read `examples/psi_cdi/README.md` and `METHOD.md` before touching any `.f90`.
 - **Re-distancing is Eq. (44); re-initialization is the reseed then Eq. (44)** (Saini's words). Say whose sense.
 - **Transport-only $\psi$ is not an option:** it works on Rider–Kothe only because the flow is reversible on a
   periodic box. Never a baseline or a comparison row.
-- **Boundedness is nice, not required.** About $10^{-3}$ is acceptable when it buys shape; always report the worst
+- **Boundedness targets.** About machine precision is the aim; $10^{-6}$ is acceptable; $10^{-6}$ to $10^{-3}$ is open
+  until the user has discussed it with collaborators; above $10^{-3}$ is not acceptable. Always report the worst
   violation next to the error norms.
 - **The $\psi$ target is Saini's configuration** (`METHOD.md` §7). A deviation is a work item, not an alternative.
 - **A validated fix becomes the code, not an option.** Validate, remove the switch, clean the docs and dead files.
