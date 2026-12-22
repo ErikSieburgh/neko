@@ -1,7 +1,7 @@
 """gen_sweep.py: the (xi, gamma/u_max) sweep at one N for Zalesak's disk and the diagonal drop.
 
-usage: gen_sweep.py <grid> <out_root> --N N [--H 1/K] [--c0 C] [--case drop|zalesak]
-                                                 grid: pilot (3x3) | full (7x7 plus repeats) | ladder | hcheck
+usage: gen_sweep.py <grid> <out_root> --N N [--H 1/K] [--c0 C] [--case drop|zalesak] [--low n]
+                                                 grid: pilot (3x3) | full (7x7 plus repeats) | ladder | edge | hcheck
   xi = N eps/H = eps/(H/N), eps over the mean GLL spacing: 7 log-spaced in [0.5, 3], the same at every N, so
   eps = xi H/N; gamma/u_max: 7 in [1/32, 2], a factor 2 apart. At N = 5 the grid is eps/H in [0.1, 0.6].
   full adds repeat cells (rep = 1, tag suffix _r, dt x 0.99875): per gamma column the first xi row at or above
@@ -12,6 +12,9 @@ usage: gen_sweep.py <grid> <out_root> --N N [--H 1/K] [--c0 C] [--case drop|zale
   N/5 (on eps/H), N h_min(N) / (5 h_min(5)) (on eps/h_GLL,min). LADDER gives the gamma/u_max columns and xi*_5:
   the drop (stage 1) at 1/8 and 1 from the 1D surrogate's N = 5 edge (surrogate_curve_N5.npz, surrogate1d.py curve);
   Zalesak (stage 2) at 1/8 from ZALESAK_XI5. No repeat cells.
+  edge (README, The edge ladders): the drop at all seven gamma/u_max, eight xi x1.1 apart, centred (geometric mean) on
+  the 1D surrogate's 1e-12 edge at this N and gamma (surrogate_curve_N<N>.npz); --low n adds n rungs below. Only the
+  first 5 % of the period runs, as in hcheck.
   hcheck (README, The H check): N = 5, gamma/u_max 1/8, at the --H given; both cases on rungs of the H = 1/50 ladder
   (HCHECK), so every cell has its H = 1/50 partner. The drop runs only the first 5 % of its period: that sets its
   worst overshoot, and measure_sweep.py gives such a cell no shape score.
@@ -26,7 +29,7 @@ Held fixed in every cell:
     multiple of 100, so the
     advective CFL is at most N = 5's and the compression number at the largest gamma of the full grid stays
     gamma u_max dt / h_GLL,min <= 0.05 (the limit psi_cdi.f90 enforces); the pilot cells run at the full grid's dt;
-  end time: one rotation (Zalesak, t = 2) or one diagonal period (drop, t = sqrt(2)), except hcheck's drop; frames
+  end time: one rotation (Zalesak, t = 2) or one diagonal period (drop, t = sqrt(2)), except edge's and hcheck's drop; frames
     at t = 0 and the end;
   reinitialize false (psi at t = 0 is the inverse tanh map of phi, then transported); svv_psi c0 (--c0, default
   0.1) at N/2;
@@ -73,6 +76,7 @@ LADDER = {"drop": {0.125: None, 1.0: None},       # ladder: gamma/u_max -> xi*_5
 LADDER_STEP = 1.2                          # ladder: ratio of neighbouring xi
 HCHECK = {"zalesak": (slice(0, 5), 1.0),   # hcheck: rungs of the N = 5 ladder at gamma/u_max 1/8, fraction of T run
           "drop": (slice(0, 5), 0.05)}
+EDGE_STEP, EDGE_RUNGS, EDGE_PART = 1.1, 8, 0.05     # edge: ratio of neighbouring xi, rungs, fraction of T run
 REP_DT = 0.99875                           # repeat cells: dt x 0.99875 (T/dt kept an integer), the noise floor
 
 
@@ -106,6 +110,15 @@ def ladder_xi(case, g):
     return np.round(c * LADDER_STEP ** (np.arange(6) - 2.5), 4)
 
 
+def edge_xi(low):
+    """gamma/u_max -> the edge ladder's xi: EDGE_RUNGS centred on the surrogate's 1e-12 edge, and `low` more below."""
+    S = np.load(os.path.join(HERE, f"surrogate_curve_N{N}.npz"))
+    assert np.allclose(S["gamma"], GAM), "surrogate gamma grid differs from the sweep grid"
+    c = S["edge"][list(S["bounds"]).index(1e-12)]
+    return {float(g): np.round(a * EDGE_STEP ** (np.arange(-low, EDGE_RUNGS) - (EDGE_RUNGS - 1) / 2), 4)
+            for g, a in zip(GAM, c)}
+
+
 CASES = {
     # name: (base case, user file, u_max, end time, steps)
     "zalesak": (os.path.join(PSI, "zalesak_disk", "zalesak_e0p2449_g0p5.case"),
@@ -123,28 +136,33 @@ def sha(path):
 
 def main():
     grid, root = sys.argv[1], os.path.abspath(sys.argv[2])
-    if grid not in ("pilot", "full", "ladder", "hcheck"):
-        sys.exit(f"grid must be pilot, full, ladder or hcheck, not {grid}")
+    if grid not in ("pilot", "full", "ladder", "edge", "hcheck"):
+        sys.exit(f"grid must be pilot, full, ladder, edge or hcheck, not {grid}")
     if grid == "hcheck" and (N != 5 or K == 50):
         sys.exit("hcheck is N = 5 at an H other than 1/50 (the ladder's)")
     c0 = float(sys.argv[sys.argv.index("--c0") + 1]) if "--c0" in sys.argv else 0.1
     lcase = sys.argv[sys.argv.index("--case") + 1] if "--case" in sys.argv else "drop"
+    low = int(sys.argv[sys.argv.index("--low") + 1]) if "--low" in sys.argv else 0
+    only = {"ladder": lcase, "edge": "drop"}.get(grid)
+    part = {"edge": {"drop": EDGE_PART}, "hcheck": {c: p for c, (_, p) in HCHECK.items()}}.get(grid, {})
     ii, jj = PILOT if grid == "pilot" else (range(7), range(7))
     git = subprocess.run(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "-C", REPO, "status", "--porcelain", "--untracked-files=no"],
                            capture_output=True, text=True).stdout.strip()
     rows = []
     for name, (base, f90, umax, T, nsteps) in CASES.items():
-        if grid == "ladder" and name != lcase:
+        if only and name != only:
             continue
         dt = T / nsteps
         ccomp = GAM.max() * umax * dt / HMIN
         assert ccomp <= 0.05, (name, ccomp)
         cfg0 = json.load(open(base))
+        if name in part:
+            T, nsteps = T * part[name], int(round(nsteps * part[name]))
         if grid == "hcheck":
-            rungs, part = HCHECK[name]
-            T, nsteps = T * part, int(round(nsteps * part))
-            cells = [(float(x), 0.125, 0) for x in ladder_xi(name, 0.125)[rungs]]
+            cells = [(float(x), 0.125, 0) for x in ladder_xi(name, 0.125)[HCHECK[name][0]]]
+        elif grid == "edge":
+            cells = [(float(x), g, 0) for g, xs in edge_xi(low).items() for x in xs]
         elif grid == "ladder":
             cells = [(float(x), g, 0) for g in LADDER[name] for x in ladder_xi(name, g)]
         else:
@@ -180,10 +198,10 @@ def main():
         w.writeheader()
         w.writerows(rows)
     for name, (_, _, umax, T, ns) in CASES.items():
-        if grid == "ladder" and name != lcase:
+        if only and name != only:
             continue
-        if grid == "hcheck":
-            T, ns = T * HCHECK[name][1], int(round(ns * HCHECK[name][1]))
+        if name in part:
+            T, ns = T * part[name], int(round(ns * part[name]))
         print(f"{name}: N {N} steps {ns} dt {T/ns:.4e} C_comp_max {GAM.max()*umax*(T/ns)/HMIN:.4f} "
               f"adv CFL u_max dt/hmin {umax*(T/ns)/HMIN:.4f}")
     print(f"wrote {len(rows)} cells under {root}")

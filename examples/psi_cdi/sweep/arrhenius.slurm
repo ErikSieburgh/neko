@@ -2,6 +2,7 @@
 # arrhenius.slurm: one sweep root (one N) on Arrhenius GPU nodes, 4 cells per array task, one per GH200.
 #   cd examples/psi_cdi/sweep
 #   sbatch --array=0-27 --time=<limit> arrhenius.slurm <root>      # 112 cells / 4 = 28 tasks
+#   an edge root has 56 cells: --array=0-13; an hcheck root 10: --array=0-2
 # Task t runs manifest rows 4t+1 .. 4t+4 at once, each as its own srun step on one GPU. The manifest lists Zalesak
 # rows then drop rows (56 each), so the four cells of a task are one case at one N and take about the same time.
 # Before: run_sweep.sh build <root> on a GPU node (makeneko builds for aarch64). After: run_sweep.sh manifest <root>,
