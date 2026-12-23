@@ -26,7 +26,8 @@ Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 309
 - [ ] 0.8 **desk**: the edge map of N = 3, 5, 7 (`heatmap.py edge`) against the prediction, mass, z-variation.
 - [x] 0.9 **run**, egidius: a full-length ξ ladder on Rider–Kothe at H = 1/64, N = 5: the 1e-6 edge is about 1.5 times the 1D curve's (`sweep/README.md` § Two checks on egidius).
 - [x] 0.91 **run**, egidius: the drop at H = 1/25 and 1/100, full length: the 1e-6 edge does not move.
-- [ ] 0.92 **run**: why the drop at H = 1/100, γ/u_max 1, ξ 0.5535 blows up at t = 0.87: rerun with frames from t = 0.7 (~20 min); needs the user's OK.
+- [x] 0.92 **run**, egidius: why the drop at H = 1/100, γ/u_max 1, ξ 0.5535 blows up at t = 0.87: compression on normals made from noise, where ψ is flat (`sweep/README.md` § Two checks on egidius).
+- [ ] 0.94 **code**, the user decides: fade the compression out where ψ is flat, factor $(22^2-(\psi/\varepsilon)^2)/(22^2-20^2)$ clipped to [0, 1], in `compression_rhs`. Tested on three drop runs only. Before adopting: the unit tests, the gate runs, Rider–Kothe (its events give ψ another floor), and why φ in the flat region rose from 1.6e-11 to 6e-10 in the good run (H = 1/50, γ/u_max 1, ξ 0.797).
 - [ ] 0.93 **run**, not decided: Rider–Kothe at N = 3 and 7, to see whether its edge folds on ξ too.
 
 ## Phase 2: surface tension (items 5, 6)

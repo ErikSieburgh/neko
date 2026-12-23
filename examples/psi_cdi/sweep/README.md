@@ -398,9 +398,18 @@ Predictions, written before the runs: `../logs/transfer/PREREGISTERED.txt` (loca
 
 - So the edge follows ξ, not an absolute ε, on the drop.
 - **One cell blew up:** H = 1/100, γ/u_max 1, ξ 0.5535, below every edge. Its worst stays below 1e-2, as at H = 1/25 and 1/50, until
-  t ≈ 0.7, then grows until φ's solver diverges at t = 0.87 <!-- src: logs/transfer/results.txt#line:cell drop_h100 gamma 1.000 xi 0.5535!pick=3 -->. The cause is not known: the run left no frame near the blow-up.
+  t ≈ 0.7, then grows until φ's solver diverges at t = 0.87 <!-- src: logs/transfer/results.txt#line:cell drop_h100 gamma 1.000 xi 0.5535!pick=3 -->.
+- **The cause: compression where ψ is flat.** Beyond 25ε from the interface ψ is constant up to small noise from its transport. The normal
+  $\nabla\psi/\max(|\nabla\psi|,10^{-6})$ has full length at about half of those nodes, in random directions, and the compression then grows φ
+  there. The blow-up starts 0.12 outside the drop; φ is the same on every z-layer to 2e-6, so it is not the slab's z-mode. In a
+  test copy with the compression faded out between |ψ| = 20ε and 22ε the run reaches T, its worst stays at 7e-3, and φ in the flat
+  region stays below 4e-6 (`../logs/transfer/diag/`, local). The code here does not have that change (`TODOs.md`, 0.94).
+- **H = 1/50 at the same ξ was on its way too:** φ in the flat region had reached 5.8e-3 at T; 1.3e-6 in the test copy.
+- **The 1e-6 edge is not affected:** at and above it φ in the flat region is off by about 1e-9 at most in these runs. Below it, at γ/u_max ≥ 1, the
+  worst can depend on the length of the run.
 - **At γ/u_max 1 the smallest overshoots grow during the run at H = 1/100:** at ξ 0.9564 from 2e-13 in the first quarter to 7.7e-12 <!-- src: logs/transfer/results.txt#line:cell drop_h100 gamma 1.000 xi 0.9564!pick=2 --> in
-  the last (at H = 1/50 to 3.8e-13 <!-- src: logs/transfer/results.txt#line:cell drop_h50 gamma 1.000 xi 0.9564!pick=2 -->). That raises the 1e-12 edge. The 1e-6 edge does not see it.
+  the last (at H = 1/50 to 3.8e-13 <!-- src: logs/transfer/results.txt#line:cell drop_h50 gamma 1.000 xi 0.9564!pick=2 -->). That raises the 1e-12 edge. Its largest error is in the flat region inside the drop,
+  so the same cause is likely; not tested.
 - **So 5 % of T is not enough to rule out late growth at γ/u_max ≥ 1 on a fine mesh.** At 1/8, the value of § The H check, no cell grew.
 
 **2. Strain: the edge moves up.** Rider–Kothe, H = 1/64, T = 8, six ξ ×1.25 apart, φ tolerance 1e-12.
