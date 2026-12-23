@@ -10,8 +10,7 @@
 # A failed cell does not stop the other three; the task then exits 1, so Slurm shows it as FAILED (the cell's name is
 # in <root>/timing.txt). 72 CPUs per task: GPU i is on socket i, and a socket has 72 cores.
 #
-# UNTESTED: written from the machine notes (Rostam/ARRHENIUS.md), like ../env/arrhenius-cuda.sh. Check it on one task
-# (--array=0) before the rest.
+# Tested on Arrhenius on 2026-12-22 with the 18 N = 3 ladder cells (README, § Running). Another account: sbatch -A <account>.
 #SBATCH --job-name=cdi-sweep
 #SBATCH --account=naiss2026-1-32-gpu
 #SBATCH --partition=gpu

@@ -49,7 +49,7 @@ Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecti
 | `run_sweep.sh measure <root>` / `maps <root>` | `measure_sweep.py <root>` (scores, then maps) / only the maps from `<root>/results.csv`; `$PYTHON` (default `python3`) runs both |
 | `run_sweep.sh manifest <root>` | writes `output/MANIFEST` in every cell run by another launcher (a job array over `dirlist.txt`) |
 | `measure_sweep.py <root> [out.csv] [--no-maps]` | E_r, E_s, E_v, E_sharp, worst overshoot, zspread, contour distance d_mean/d_max/d_mean0 → `<root>/results.csv` (a run of only part of its full time: status `partial`, worst and zspread only), then `heatmap.py sweep` on it |
-| `arrhenius.slurm <root>` | the cells as an Arrhenius GPU job array, 4 cells per task, one per GH200 (untested) |
+| `arrhenius.slurm <root>` | the cells as an Arrhenius GPU job array, 4 cells per task, one per GH200 |
 | `measure.slurm <root>` | `measure_sweep.py` as an Arrhenius CPU job (partition fat, `$WORK/apps/venv-neko-post`) |
 | `heatmap.py sweep <csv> <tag> [case] [--label TEXT] [--axis xi\|eps]` | per case, next to the csv in `figs/`: `<tag>_<case>_bounded` (worst overshoot), `_shape` ($E_s$), `_more` ($E_r$, $\lvert E_v\rvert$, $d_{mean}/H$) |
 | `heatmap.py edge <dir> <tag> <csv>...` | per case, the three overshoot edges (1e-12, 1e-6, 1e-3) of every csv (one N each) on the shared (ξ, γ/u_max) plane; a note lists the edges the grid does not reach |
@@ -568,6 +568,9 @@ An H-check root has 10: `--array=0-2`; at H = 1/100 a Zalesak cell takes about 8
 `./run_sweep.sh manifest <root>` and `sbatch measure.slurm <root>`. The maps need kthviz (`../post/style.py`):
 `measure.slurm` draws them if kthviz is on `KTHVIZ_PATH`; otherwise copy `results.csv` back and run
 `./run_sweep.sh maps <root>` locally.
+
+The 18 N = 3 ladder cells ran there on 2026-12-22, four at a time, and match egidius (`TODOs.md`). Seconds per cell: drop 24–30,
+Zalesak 54–61, against 32–37 and 85–94 on egidius.
 
 Run directories hold every frame. Keep them on scratch storage and copy only `manifest.csv`, `results.csv`,
 `figs/`, `timing.txt`, `binaries.txt` and the `output/MANIFEST` files.

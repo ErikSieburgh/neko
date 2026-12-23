@@ -9,7 +9,8 @@ Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 309
 - [x] 0.1 **code**: rebase `eriksie/psi-transport/sweep` onto main; fix the base-case paths; score through main's `post/`.
 - [x] 0.2 **code**: write the old branch's pilots (N = 5, 6, 7) into `sweep/README.md`, marked as old code with the exact ψ(0).
 - [x] The sweep branch is on the fork.
-- [ ] The user clones the sweep branch on Arrhenius, at `eriksie/psi-transport/sweep-fold-test` or later: `edge`, `--H` and `hcheck` are only there. The edge ladders and steps 1–3 (0.35, 0.4, 0.6, 0.7) run on Arrhenius; a run on egidius needs the user's OK.
+- [x] The sweep branch is cloned and Neko built on Arrhenius. Its first check: the 18 N = 3 ladder cells (12 drop, 6 Zalesak) match egidius, $E_r$ to 3e-8 and $d_{mean}$ to 2e-7 relative.
+- The edge ladders and steps 1–3 (0.35, 0.4, 0.6, 0.7) run on Arrhenius; a run on egidius needs the user's OK.
 - [ ] 0.3 **run**, optional: two gate cells on Arrhenius, inside `logs/gate/envelope/BANDS.md` (~15 min).
 - [x] 0.25 **code**: the ε axis is ξ = Nε/H, shared by every N; `heatmap.py edge`; `arrhenius.slurm`, 4 cells per task (`sweep/README.md` § Why ξ).
 - [x] 0.26 **code**: `gen_sweep.py --H` and `hcheck`; the three overshoot edges on `heatmap.py edge`; the rule under test and the H check's criterion (`sweep/README.md`).
