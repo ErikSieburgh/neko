@@ -17,20 +17,21 @@ Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 309
 - [x] 0.27 **code**: `gen_sweep.py edge`; the 1D edges at seven γ and their fit; $E_{sharp}$; the main figure, `heatmap.py collapse`.
 - [x] 0.35 **run**, Arrhenius: `arrhenius.slurm --array=0` alone on the N = 3 edge root, to test the script; then the edge ladders at N = 3, 5, 7, 70 cells each, `--array=0-17` (≈ 1.6 GPU-h), laid out to bracket the 1e-6 and the 1e-12 edge. Before the full grids: they are cheap and show the curve first.
 - [ ] 0.36 **desk**: `heatmap.py collapse` on the edge ladders: do the 2D 1e-6 edges, the main curve, follow the 1D curve at every γ/u_max? The 1e-12 edges next to them.
-- [ ] 0.37 **desk**: where in the domain, and when, does Zalesak's worst value occur? From the ladders' end frames (`logs/fold/Z*`) and `bnd` lines if possible. The slot corners as the cause of its floor are a hypothesis.
+- [x] 0.37 **desk**: where and when Zalesak's worst value occurs: at large ε at the domain edge, not at the slot (`sweep/README.md` § Three checks on egidius, 3).
 - [x] 0.4 **run**, Arrhenius, step 1: the full grids at N = 3 and N = 5, 112 cells each (≈ 2 + 16 GPU-h).
 - [ ] 0.5 **desk**: heatmaps, results into the Zalesak and drop READMEs.
 - [x] 0.6 **run**, Arrhenius, step 2: the H check, N = 5 at H = 1/25 and 1/100 (≈ 9 GPU-h), against the criterion in `sweep/README.md` § The H check: each overshoot edge within ×1.2 of H = 1/50's; $E_s$ and $E_r$ reported next to them. **Result:** all edges in range except Zalesak's 1e-6 at H = 1/25, which comes from the domain edge (`sweep/README.md` § Three checks on egidius, 3).
-- [ ] 0.7 **run**, Arrhenius, step 3: the full grid at N = 7. Started by the user on 2026-12-24, after 0.6 failed at Zalesak, H = 1/25.
+- [x] 0.7 **run**, Arrhenius, step 3: the full grid at N = 7 (`sweep/README.md` § The grids on Arrhenius).
 - [ ] **desk**, the user with collaborators: is an overshoot between 1e-6 and 1e-3 acceptable?
 - [ ] 0.8 **desk**: the edge map of N = 3, 5, 7 (`heatmap.py edge`) against the prediction, mass, z-variation.
 - [x] 0.9 **run**, egidius: a full-length ξ ladder on Rider–Kothe at H = 1/64, N = 5: the 1e-6 edge is about 1.5 times the 1D curve's (`sweep/README.md` § Three checks on egidius).
 - [x] 0.91 **run**, egidius: the drop at H = 1/25 and 1/100, full length: the 1e-6 edge does not move.
 - [x] 0.92 **run**, egidius: why the drop at H = 1/100, γ/u_max 1, ξ 0.5535 blows up at t = 0.87: compression on normals made from noise, where ψ is flat (`sweep/README.md` § Three checks on egidius).
 - [ ] 0.94 **code**, the user decides: fade the compression out where ψ is flat, factor $(22^2-(\psi/\varepsilon)^2)/(22^2-20^2)$ clipped to [0, 1], in `compression_rhs`. Tested on three drop runs only. Before adopting: the unit tests, the gate runs, Rider–Kothe (its events give ψ another floor), and why φ in the flat region rose from 1.6e-11 to 6e-10 in the good run (H = 1/50, γ/u_max 1, ξ 0.797).
-- [ ] 0.93 **run**, not decided: Rider–Kothe at N = 3 and 7, to see whether its edge folds on ξ too.
-- [ ] 0.95 **desk**: the Arrhenius results of 0.35, 0.4 and 0.6 into `sweep/README.md` (they are in `psi_cdi_sweep_results` on Arrhenius).
+- [ ] 0.93 **run**, Arrhenius: Rider–Kothe at N = 3 and 7, 12 cells each, and 4 cells at N = 5 as a check of the machine: does its edge fold on ξ too? (`sweep/README.md` § Rider–Kothe at other N; the scripts are ready.)
+- [x] 0.95 **desk**: the Arrhenius edges of 0.35, 0.4 and 0.7 are in `sweep/README.md` § The grids on Arrhenius.
 - [ ] 0.96 **desk**: Zalesak at H = 1/100: why is the overshoot of the first steps larger than at H = 1/50?
+- [ ] 0.97 **desk**: Zalesak at N = 7, γ/u_max 1 and 2: the start transient at t = 0.018 that sets the 1e-6 edge. Same cause as 0.96?
 
 ## Phase 2: surface tension (items 5, 6)
 
