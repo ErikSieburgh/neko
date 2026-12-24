@@ -9,12 +9,13 @@ usage: heatmap.py sweep <results.csv> <tag> [case] [--label TEXT] [--axis xi|eps
        heatmap.py level <out dir> <tag> <results.csv>... -> <out dir>/<tag>_level.{png,pdf,svg,txt}
        heatmap.py collapse <out dir> <tag> <results.csv>... -> <out dir>/<tag>_collapse.{png,pdf,svg,txt}
 
-maps: paper figures of the worst overshoot, E_r and d_mean/H: one file per case and N (one csv each), and `maps`, all of
-      them in one figure. A cell is one simulation. The overshoot has four colours, split at W_LIM; a line borders the
-      cells at most BOUND, a cross marks a diverged one. The errors show only the cells at most BOUND, the rest is
-      grey; one colour scale per case for all N. Zalesak's overshoot: above the dotted line, eps = EPS_EDGE, the
-      domain edge can add to it (H from the manifest.csv next to the csv; no manifest, no line). No text explains
-      this in the figure: say it in the caption.
+maps: paper figures of the worst overshoot, E_r and d_mean/H: one file per case and N, and `maps`, all of them in one
+      figure. Several csvs of one N are pooled. A cell is one simulation and reaches halfway to its neighbours in the
+      same gamma column: extra xi in a column give thinner cells there. The overshoot has four colours, split at
+      W_LIM; a line borders the cells at most BOUND, a cross marks a diverged one. The errors show only the cells at
+      most BOUND, the rest is grey; one colour scale per case for all N. Zalesak's overshoot: above the dotted line,
+      eps = EPS_EDGE, the domain edge can add to it (H from the manifest.csv next to the csv; no manifest, no line).
+      No text explains this in the figure: say it in the caption.
 --axis: the vertical axis, xi (default) or eps/H (the pilots' committed figures).
 edge: one map per case of the three overshoot edges (EDGES) of every csv (one N each) on the shared (xi,
       gamma/u_max) plane: per gamma column, the xi from which every cell up has worst <= 1e-12, 1e-6 and 1e-3,
@@ -339,17 +340,24 @@ def edge(out, tag, fns):
 
 
 def map_cells(rows):
-    """One case and N: log2 gamma, log2 xi, log10 of worst (diverged: 1), E_r and d_mean, and the diverged cells."""
-    g, x = (sorted({float(r[k]) for r in rows}) for k in ("gamma", "xi"))
-    m = {k: np.full((len(x), len(g)), np.nan) for k in ("worst", "E_r", "d_mean")}
-    div = np.zeros((len(x), len(g)), bool)
-    for r in rows:
-        ij, why = (x.index(float(r["xi"])), g.index(float(r["gamma"]))), failed(r)
-        div[ij] = why == "div."
-        for k in m:
-            v = num(r, k) if not why else 1.0 if div[ij] and k == "worst" else np.nan
-            m[k][ij] = np.log10(np.clip(v, FOLD_FLOOR, 1.0) if k == "worst" else v) if v > 0 or k == "worst" else np.nan
-    return dict(lg=np.log2(g), lx=np.log2(x), eg=np.log2(edges(np.array(g))), ex=np.log2(edges(np.array(x))), div=div, **m)
+    """One case and N: log2 gamma, the cell borders, log10 of worst (diverged: 1), E_r and d_mean, and the diverged cells.
+
+    Each gamma column has its own xi. The rows are the borders of all columns together, so a cell can span several."""
+    g = sorted({float(r["gamma"]) for r in rows})
+    col = [sorted((r for r in rows if float(r["gamma"]) == v), key=lambda r: float(r["xi"])) for v in g]
+    b = [np.round(np.log2(edges(np.array([float(r["xi"]) for r in c]))), 9) for c in col]
+    ex = np.unique(np.concatenate(b))
+    m = {k: np.full((len(ex) - 1, len(g)), np.nan) for k in ("worst", "E_r", "d_mean")}
+    div = []
+    for j, c in enumerate(col):
+        for r, lo, hi in zip(c, b[j][:-1], b[j][1:]):
+            why, ij = failed(r), (slice(*np.searchsorted(ex, (lo, hi))), j)
+            if why == "div.":
+                div.append((np.log2(g[j]), np.log2(float(r["xi"]))))
+            for k in m:
+                v = num(r, k) if not why else 1.0 if why == "div." and k == "worst" else np.nan
+                m[k][ij] = np.log10(np.clip(v, FOLD_FLOOR, 1.0) if k == "worst" else v) if v > 0 or k == "worst" else np.nan
+    return dict(lg=np.log2(g), eg=np.log2(edges(np.array(g))), ex=ex, div=np.array(div).reshape(-1, 2), **m)
 
 
 def map_panel(ax, p, key, norm, eps_edge, glim, xlim):
@@ -362,8 +370,7 @@ def map_panel(ax, p, key, norm, eps_edge, glim, xlim):
         seg = [[(eg[j], ex[i + 1]), (eg[j + 1], ex[i + 1])] for i, j in zip(*np.where(ok[1:] != ok[:-1]))]
         seg += [[(eg[j + 1], ex[i]), (eg[j + 1], ex[i + 1])] for i, j in zip(*np.where(ok[:, 1:] != ok[:, :-1]))]
         ax.add_collection(LineCollection(seg, colors=INK, linewidths=0.9, capstyle="projecting"))
-        i, j = np.where(p["div"])
-        ax.plot(p["lg"][j], p["lx"][i], "x", color="white", ms=3.6, mew=0.8)
+        ax.plot(*p["div"].T, "x", color="white", ms=3.6, mew=0.8)
         if eps_edge is not None and xlim[0] < eps_edge < xlim[1]:
             ax.axhline(eps_edge, color=INK, lw=0.7, ls=(0, (1, 2)))
     else:
@@ -397,18 +404,21 @@ def log_ticks(lo, hi):
 
 
 def maps(out, tag, fns):
-    cells, H = {}, {}
+    pool, H = {}, {}
     for fn in fns:
         rows = [r for r in csv.DictReader(open(fn)) if r.get("rep", "0") in ("0", "")]
         n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
         man = os.path.join(os.path.dirname(os.path.abspath(fn)), "manifest.csv")
         if os.path.exists(man):
             m = next(csv.DictReader(open(man)))
-            H[n] = float(m["eps"]) / float(m["xi_h"])
-        for c in {r["case"] for r in rows}:
-            if (c, n) in cells:
-                sys.exit(f"{fn}: a second csv with {c} at N = {n}")
-            cells[c, n] = map_cells([r for r in rows if r["case"] == c])
+            h = float(m["eps"]) / float(m["xi_h"])
+            if not np.isclose(H.setdefault(n, h), h):
+                sys.exit(f"{fn}: another H than the csv before it at N = {n}")
+        for r in rows:
+            c = pool.setdefault((r["case"], n), {})
+            if c.setdefault((r["xi"], r["gamma"]), r) is not r:
+                sys.exit(f"{fn}: {r['tag']} at N = {n} is there twice")
+    cells = {k: map_cells(list(c.values())) for k, c in pool.items()}
     cases, ns = sorted({c for c, _ in cells}), sorted({n for _, n in cells})
     edge = {k: np.log2(EPS_EDGE * k[1] / H[k[1]]) if k[0] == "zalesak" and k[1] in H else None for k in cells}
     lim = [(min(p[k][0] for p in cells.values()), max(p[k][-1] for p in cells.values())) for k in ("eg", "ex")]
