@@ -52,6 +52,7 @@ Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecti
 | `arrhenius.slurm <root>` | the cells as an Arrhenius GPU job array, 4 cells per task, one per GH200 |
 | `measure.slurm <root>` | `measure_sweep.py` as an Arrhenius CPU job (partition fat, `$WORK/apps/venv-neko-post`) |
 | `heatmap.py sweep <csv> <tag> [case] [--label TEXT] [--axis xi\|eps]` | per case, next to the csv in `figs/`: `<tag>_<case>_bounded` (worst overshoot), `_shape` ($E_s$), `_more` ($E_r$, $\lvert E_v\rvert$, $d_{mean}/H$) |
+| `heatmap.py maps <dir> <tag> <csv>...` | one figure per measure, a panel per case and N (one csv each) on one colour scale, a cell per simulation; the error maps outline the bounded cells → `<dir>/<tag>_maps_{overshoot,E_r,d_mean}` |
 | `heatmap.py edge <dir> <tag> <csv>...` | per case, the three overshoot edges (1e-12, 1e-6, 1e-3) of every csv (one N each) on the shared (ξ, γ/u_max) plane; a note lists the edges the grid does not reach |
 | `heatmap.py fold <dir> <tag> <csv>...` | the fold test: worst against ξ, a curve per N (ladder csvs), a panel per γ/u_max; each N's edge ξ* and its shift onto N = 5, and its 1e-3 and 1e-12 edges → `<dir>/<tag>_fold.{png,pdf,svg,txt}` |
 | `heatmap.py shape <dir> <tag> <csv>...` | the fold test's shape error: $E_s$ and $d_{mean}/H$ against ξ, a curve per N, a column per γ/u_max; the `.txt` has each curve's shift onto and ratio to N = 5, also for $E_r$ → `<dir>/<tag>_shape.{png,pdf,svg,txt}` |

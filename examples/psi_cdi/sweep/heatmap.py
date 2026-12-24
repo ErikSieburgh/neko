@@ -2,12 +2,17 @@
 
 usage: heatmap.py sweep <results.csv> <tag> [case] [--label TEXT] [--axis xi|eps]
                                                    -> <csv dir>/figs/<tag>_<case>_{bounded,shape,more}.*
+       heatmap.py maps <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_maps_{overshoot,E_r,d_mean}.*
        heatmap.py edge <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_<case>_edge.*
        heatmap.py fold <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_fold.{png,pdf,svg,txt}
        heatmap.py shape <out dir> <tag> <results.csv>... -> <out dir>/<tag>_shape.{png,pdf,svg,txt}
        heatmap.py level <out dir> <tag> <results.csv>... -> <out dir>/<tag>_level.{png,pdf,svg,txt}
        heatmap.py collapse <out dir> <tag> <results.csv>... -> <out dir>/<tag>_collapse.{png,pdf,svg,txt}
 
+maps: one panel per case (rows) and N (columns, one csv each) of the worst overshoot, E_r and d_mean/H, on one colour
+      scale (the errors: one per case). A cell is one simulation, marked with a dot, or a cross if it diverged (worst
+      1; grey on the error maps); nothing is interpolated. The error maps outline the cells with worst <= 1e-6.
+      Zalesak: a dotted line at eps = EPS_EDGE, with H from the manifest.csv next to the csv (no manifest, no line).
 --axis: the vertical axis, xi (default) or eps/H (the pilots' committed figures).
 edge: one map per case of the three overshoot edges (EDGES) of every csv (one N each) on the shared (xi,
       gamma/u_max) plane: per gamma column, the xi from which every cell up has worst <= 1e-12, 1e-6 and 1e-3,
@@ -40,7 +45,7 @@ collapse: the 1e-6 edge against gamma/u_max, on eps/H (left) and on xi (right), 
       <tag>_collapse.txt: per edge (edge6, edge12), case, gamma and N, the 1D and the 2D edge, the bracket, and the
       ratios to the 1D edge and the fit.
 
-Every map prints its value in each cell; files are .png, .pdf and .svg.
+Every map of `sweep` prints its value in each cell; files are .png, .pdf and .svg.
 Per case in the csv (or only [case]: zalesak | drop), repeat cells (rep = 1) left out:
          bounded  the worst violation of [0, 1] in classes, with the line eps/dx = (1 + u_max/gamma)/2: above it
                   second-order central differences on a uniform mesh are bounded (proved with explicit Euler, tested
@@ -60,7 +65,9 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import LogNorm, BoundaryNorm, ListedColormap
+import matplotlib.patheffects as pe
+from matplotlib.colors import LinearSegmentedColormap, LogNorm, BoundaryNorm, ListedColormap, Normalize
+from matplotlib.collections import LineCollection
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
@@ -83,6 +90,11 @@ ERR_CMAP = style.cmap("kth_blues")
 BOUND = 1e-6                            # bounded: worst overshoot <= 1e-6
 DIV_WORST = 0.5                         # a run that stopped early with worst above this blew up
 EV_ROUNDOFF = 1e-9                      # |E_v| below this everywhere: round-off, not coloured
+EPS_EDGE = 0.008                        # Zalesak: from this eps up the tail of phi may reach the domain edge, 0.1 away
+# maps: blue at most BOUND, red above, pale at BOUND
+BOUND_CMAP = LinearSegmentedColormap.from_list("bounded", [
+    (0, style.KTH["kth_blue"]), (0.28, style.KTH["sky_blue"]), (0.5, "#F7F4EF"), (0.72, style.KTH["brick"]),
+    (1, style.KTH["dark_brick"])], N=512)
 CDL = dict(color=INK, ls=(0, (5, 3)), lw=1.4)
 N1_COL = "#8A8A8A"
 PAPER_SIZE = (3.4, 2.8)                 # inches at printed size: include the PDF unscaled
@@ -187,6 +199,15 @@ def num(r, k):
     return float(v) if v not in ("", "nan", None) else np.nan
 
 
+def failed(r):
+    """"" for a finished cell, else "div.", "stopped" or "no data"."""
+    if r.get("status", "ok") == "ok":
+        return ""
+    if r["status"] == "diverged" or num(r, "worst") > DIV_WORST:        # inf > DIV_WORST; nan (no log) is not
+        return "div."
+    return "stopped" if np.isfinite(num(r, "t_log")) else "no data"
+
+
 def sweep_case(rows, case, tag, label, out, axis="xi"):
     n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
     key, ylab = AXIS[axis]
@@ -196,12 +217,10 @@ def sweep_case(rows, case, tag, label, out, axis="xi"):
     fail = {}
     for r in rows:
         ij = (list(y).index(float(r[key])), list(x).index(float(r["gamma"])))
-        w = num(r, "worst")
-        if r.get("status", "ok") != "ok":
-            div = r["status"] == "diverged" or w > DIV_WORST            # inf > DIV_WORST; nan (no log) is not
-            fail[ij] = "div." if div else "stopped" if np.isfinite(num(r, "t_log")) else "no data"
+        if failed(r):
+            fail[ij] = failed(r)
             continue
-        W[ij], Er[ij], Es[ij], Ev[ij], D[ij] = w, num(r, "E_r"), num(r, "E_s"), abs(num(r, "E_v")), num(r, "d_mean")
+        W[ij], Er[ij], Es[ij], Ev[ij], D[ij] = num(r, "worst"), num(r, "E_r"), num(r, "E_s"), abs(num(r, "E_v")), num(r, "d_mean")
     head = f"{CASE.get(case, case)}, $N={n}$" + (f" ({label})" if label else "")
     stem = f"{tag}_{case}"
     unb = [Patch(color=W_COLS[3])], ["overshoot $>10^{-6}$"]
@@ -316,6 +335,137 @@ def edge(out, tag, fns):
         fig.text(0.02, 0.01, "\n".join(note), fontsize=9.5, va="bottom")
         fig.tight_layout(rect=(0, 0.035 * len(note), 1, 1))
         save(fig, f"{tag}_{case}_edge", out)
+
+
+def map_cells(rows):
+    """One case and N: log2 gamma, log2 xi, log10 of worst (diverged: 1), E_r and d_mean, and the diverged cells."""
+    g, x = (sorted({float(r[k]) for r in rows}) for k in ("gamma", "xi"))
+    m = {k: np.full((len(x), len(g)), np.nan) for k in ("worst", "E_r", "d_mean")}
+    div = np.zeros((len(x), len(g)), bool)
+    for r in rows:
+        ij, why = (x.index(float(r["xi"])), g.index(float(r["gamma"]))), failed(r)
+        div[ij] = why == "div."
+        for k in m:
+            v = num(r, k) if not why else 1.0 if div[ij] and k == "worst" else np.nan
+            m[k][ij] = np.log10(np.clip(v, FOLD_FLOOR, 1.0) if k == "worst" else v) if v > 0 or k == "worst" else np.nan
+    return dict(lg=np.log2(g), lx=np.log2(x), eg=np.log2(edges(np.array(g))), ex=np.log2(edges(np.array(x))), div=div, **m)
+
+
+def bounded_outline(ax, p):
+    """The border between the cells at most BOUND and the rest, and "bounded" on a corner inside, clear of the dots."""
+    ok, eg, ex = p["worst"] <= np.log10(BOUND), p["eg"], p["ex"]
+    seg = [[(eg[j], ex[i]), (eg[j + 1], ex[i])] for i, j in zip(*np.where(ok[1:] != ok[:-1])) for i in (i + 1,)]
+    seg += [[(eg[j + 1], ex[i]), (eg[j + 1], ex[i + 1])] for i, j in zip(*np.where(ok[:, 1:] != ok[:, :-1]))]
+    for col, lw in ((INK, 3.2), ("white", 1.8)):
+        ax.add_collection(LineCollection(seg, colors=col, linewidths=lw, capstyle="projecting", zorder=4))
+    i, j = np.where(ok[:-1, :-1] & ok[1:, :-1] & ok[:-1, 1:] & ok[1:, 1:])
+    if i.size:
+        k = np.argmin((i - i.mean()) ** 2 + (j - j.mean()) ** 2)
+        ax.text(eg[j[k] + 1], ex[i[k] + 1], "bounded", ha="center", va="center", fontsize=10, color=INK, zorder=8,
+                path_effects=[pe.Stroke(linewidth=2.6, foreground="white"), pe.Normal()])
+
+
+def log_ticks(lo, hi):
+    """Ticks (log10) and labels: the decades in [lo, hi], or 1, 2 and 5 times them when fewer than three fit."""
+    dec = range(int(np.floor(lo)), int(np.ceil(hi)) + 1)
+    for ms in ((1,), (1, 2, 5)):
+        t = [(m, k) for k in dec for m in ms if lo <= np.log10(m) + k <= hi]
+        if len(t) >= 3:
+            break
+    return [np.log10(m) + k for m, k in t], [(f"${m}\\times" if m > 1 else "$") + f"10^{{{k}}}$" for m, k in t]
+
+
+def maps(out, tag, fns):
+    cells, H = {}, {}
+    for fn in fns:
+        rows = [r for r in csv.DictReader(open(fn)) if r.get("rep", "0") in ("0", "")]
+        n = int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"])))
+        man = os.path.join(os.path.dirname(os.path.abspath(fn)), "manifest.csv")
+        if os.path.exists(man):
+            m = next(csv.DictReader(open(man)))
+            H[n] = float(m["eps"]) / float(m["xi_h"])
+        for c in {r["case"] for r in rows}:
+            if (c, n) in cells:
+                sys.exit(f"{fn}: a second csv with {c} at N = {n}")
+            cells[c, n] = map_cells([r for r in rows if r["case"] == c])
+    cases, ns = sorted({c for c, _ in cells}), sorted({n for _, n in cells})
+    wide, high = 3.35 * len(ns) + 1.55, 3.0 * len(cases) + 2.0             # inches; the margins below too
+    gt = sorted({v for p in cells.values() for v in p["lg"]})
+    glim, xlim = ((min(p[k][0] for p in cells.values()), max(p[k][-1] for p in cells.values())) for k in ("eg", "ex"))
+    halo = [pe.Stroke(linewidth=3.2, foreground=INK), pe.Normal()]
+    for key, title, name in (("worst", "Where the phase field stays bounded", "overshoot"), ("E_r", "Interface error $E_r$", "$E_r$"),
+                             ("d_mean", "Mean contour distance $d_{\\mathrm{mean}}/H$", "$d_{\\mathrm{mean}}/H$")):
+        over = key == "worst"
+        fig, axs = plt.subplots(len(cases), len(ns), figsize=(wide, high), sharex=True, sharey=True, squeeze=False)
+        fig.subplots_adjust(left=0.8 / wide, right=1 - 1.55 / wide, top=1 - 1.15 / high, bottom=1.3 / high, wspace=0.13,
+                            hspace=0.24)
+        for i, c in enumerate(cases):
+            v = np.concatenate([cells[c, n][key].ravel() for n in ns if (c, n) in cells])
+            norm = Normalize(-12, 0) if over else Normalize(np.nanmin(v), np.nanmax(v))
+            for j, n in enumerate(ns):
+                ax = axs[i, j]
+                if (c, n) not in cells:
+                    ax.set_visible(False)
+                    continue
+                p = cells[c, n]
+                lg, lx = p["lg"], p["lx"]
+                im = ax.pcolormesh(p["eg"], p["ex"], np.ma.masked_invalid(p[key]), norm=norm, edgecolors="face", linewidth=0.2,
+                                   cmap=BOUND_CMAP if over else ERR_CMAP)
+                ax.set_facecolor(STOP_COL)
+                if over:
+                    g = np.linspace(*glim, 200)
+                    ax.plot(g, np.log2((1 + 2.0 ** -g) / 2), scaley=False, **{**CDL, "lw": 1.2})
+                    e = np.log2(EPS_EDGE * n / H[n]) if c == "zalesak" and n in H else np.inf
+                    if xlim[0] < e < xlim[1]:
+                        ax.axhline(e, color=INK, lw=1.0, ls=(0, (1, 2)))
+                        ax.text(glim[1] - 0.06, e - 0.035, f"$\\varepsilon={EPS_EDGE}$", ha="right", va="top", fontsize=8.5)
+                else:
+                    bounded_outline(ax, p)
+                gg, xx = np.meshgrid(lg, lx)
+                ok, div = ~p["div"] & np.isfinite(p["worst"]), p["div"]
+                top = dict(ls="", clip_on=False, zorder=7)
+                ax.plot(gg[ok], xx[ok], marker="o", ms=2.3, mfc=INK, mec="white", mew=0.4, **top)
+                ax.plot(gg[div], xx[div], marker="x", ms=5.5, color="white", mew=2.6, **top)
+                ax.plot(gg[div], xx[div], marker="x", ms=5, color=INK, mew=1.3, **top)
+                ax.set_xlim(*glim)                                          # shared: the cells of every N
+                ax.set_ylim(*xlim)
+                ax.set_xticks(gt, [f"{2 ** v:.3g}" if v >= 0 else f"1/{2 ** -v:.3g}" for v in gt])
+                yt = [t for t in (0.3, 0.5, 0.7, 1, 1.5, 2, 3, 4, 6) if xlim[0] - 0.01 <= np.log2(t) <= xlim[1] + 0.01]
+                ax.set_yticks(np.log2(yt), [f"{t:g}" for t in yt])
+                ax.tick_params(length=3, width=0.7, labelsize=10)
+                for s in ax.spines.values():
+                    s.set_visible(False)
+                ax.set_title(f"{CASE.get(c, c)}, $N={n}$".replace("translating", "Translating"), fontsize=11.5, loc="left", pad=6)
+                if j == 0:
+                    ax.set_ylabel("$\\xi=N\\varepsilon/H$")
+                if i == len(cases) - 1:
+                    ax.set_xlabel("$\\gamma/u_{\\max}$")
+            if over and i:
+                continue                                                    # one bar for every case
+            y0, y1 = axs[-1 if over else i, 0].get_position().y0, axs[i, 0].get_position().y1
+            cb = fig.colorbar(im, cax=fig.add_axes([1 - 1.3 / wide, y0, 0.19 / wide, y1 - y0]))
+            t, lab = ([-12, -9, -6, -3, 0], ["$\\leq10^{-12}$", "$10^{-9}$", "$10^{-6}$", "$10^{-3}$", "1"]) if over else \
+                log_ticks(norm.vmin, norm.vmax)
+            cb.set_ticks(t, labels=lab)
+            cb.ax.tick_params(length=0, labelsize=9.5)
+            cb.outline.set_visible(False)
+            cb.ax.set_title(name, fontsize=10.5, loc="left", pad=8)
+            for v, w in ((-12, 0.9), (-6, 2.2), (-3, 0.9)) if over else ():
+                cb.ax.axhline(v, color=INK, lw=w)
+        sub = "Worst overshoot in the run. Blue: at most $10^{-6}$. Red: above." if over else \
+            "Darker is a larger error. Each case has one colour scale for all $N$. Outlined: overshoot at most $10^{-6}$."
+        fig.text(0.8 / wide, 1 - 0.36 / high, title, fontsize=15)
+        fig.text(0.8 / wide, 1 - 0.66 / high, sub, fontsize=10.5)
+        h = [Line2D([], [], ls="", marker="o", ms=4, mfc=INK, mec="white", label="simulation"),
+             Line2D([], [], ls="", marker="x", ms=6, color=INK, mew=1.4, label="diverged")]
+        if over:
+            h += [Line2D([], [], label="$(1+u_{\\max}/\\gamma)/2$, central differences", **{**CDL, "lw": 1.2})]
+            if "zalesak" in cases and H:
+                h.append(Line2D([], [], color=INK, lw=1.0, ls=(0, (1, 2)), label="above: domain edge may add overshoot"))
+        else:
+            h.append(Line2D([], [], color="white", lw=1.8, path_effects=halo, label="edge of overshoot $\\leq10^{-6}$"))
+        fig.legend(handles=h, loc="lower center", bbox_to_anchor=(0.47, 0.15 / high), ncol=3, frameon=False, fontsize=9.5)
+        save(fig, f"{tag}_maps_{'overshoot' if over else key}", out)
 
 
 def fold_lsq(x5, w5, x, w):
@@ -680,6 +830,8 @@ if __name__ == "__main__":
         del args[k:k + 2]
     if args and args[0] == "sweep" and len(args) >= 3:
         sweep(args[1], args[2], args[3] if len(args) > 3 else None, label, axis)
+    elif args and args[0] == "maps" and len(args) >= 4:
+        maps(args[1], args[2], args[3:])
     elif args and args[0] == "edge" and len(args) >= 4:
         edge(args[1], args[2], args[3:])
     elif args and args[0] == "shape" and len(args) >= 4:
