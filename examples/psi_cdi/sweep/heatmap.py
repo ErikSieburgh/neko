@@ -2,17 +2,19 @@
 
 usage: heatmap.py sweep <results.csv> <tag> [case] [--label TEXT] [--axis xi|eps]
                                                    -> <csv dir>/figs/<tag>_<case>_{bounded,shape,more}.*
-       heatmap.py maps <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_maps_{overshoot,E_r,d_mean}.*
+       heatmap.py maps <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_{<case>_N<n>,maps}_{overshoot,E_r,d_mean}.*
        heatmap.py edge <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_<case>_edge.*
        heatmap.py fold <out dir> <tag> <results.csv>...  -> <out dir>/<tag>_fold.{png,pdf,svg,txt}
        heatmap.py shape <out dir> <tag> <results.csv>... -> <out dir>/<tag>_shape.{png,pdf,svg,txt}
        heatmap.py level <out dir> <tag> <results.csv>... -> <out dir>/<tag>_level.{png,pdf,svg,txt}
        heatmap.py collapse <out dir> <tag> <results.csv>... -> <out dir>/<tag>_collapse.{png,pdf,svg,txt}
 
-maps: one panel per case (rows) and N (columns, one csv each) of the worst overshoot, E_r and d_mean/H, on one colour
-      scale (the errors: one per case). A cell is one simulation, marked with a dot, or a cross if it diverged (worst
-      1; grey on the error maps); nothing is interpolated. The error maps outline the cells with worst <= 1e-6.
-      Zalesak: a dotted line at eps = EPS_EDGE, with H from the manifest.csv next to the csv (no manifest, no line).
+maps: paper figures of the worst overshoot, E_r and d_mean/H: one file per case and N (one csv each), and `maps`, all of
+      them in one figure. A cell is one simulation. The overshoot has four colours, split at W_LIM; a line borders the
+      cells at most BOUND, a cross marks a diverged one. The errors show only the cells at most BOUND, the rest is
+      grey; one colour scale per case for all N. Zalesak's overshoot: above the dotted line, eps = EPS_EDGE, the
+      domain edge can add to it (H from the manifest.csv next to the csv; no manifest, no line). No text explains
+      this in the figure: say it in the caption.
 --axis: the vertical axis, xi (default) or eps/H (the pilots' committed figures).
 edge: one map per case of the three overshoot edges (EDGES) of every csv (one N each) on the shared (xi,
       gamma/u_max) plane: per gamma column, the xi from which every cell up has worst <= 1e-12, 1e-6 and 1e-3,
@@ -65,7 +67,6 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patheffects as pe
 from matplotlib.colors import LinearSegmentedColormap, LogNorm, BoundaryNorm, ListedColormap, Normalize
 from matplotlib.collections import LineCollection
 from matplotlib.lines import Line2D
@@ -90,11 +91,10 @@ ERR_CMAP = style.cmap("kth_blues")
 BOUND = 1e-6                            # bounded: worst overshoot <= 1e-6
 DIV_WORST = 0.5                         # a run that stopped early with worst above this blew up
 EV_ROUNDOFF = 1e-9                      # |E_v| below this everywhere: round-off, not coloured
-EPS_EDGE = 0.008                        # Zalesak: from this eps up the tail of phi may reach the domain edge, 0.1 away
-# maps: blue at most BOUND, red above, pale at BOUND
-BOUND_CMAP = LinearSegmentedColormap.from_list("bounded", [
-    (0, style.KTH["kth_blue"]), (0.28, style.KTH["sky_blue"]), (0.5, "#F7F4EF"), (0.72, style.KTH["brick"]),
-    (1, style.KTH["dark_brick"])], N=512)
+EPS_EDGE = 0.007                        # Zalesak: above this eps phi's tail at the domain edge, 0.1 away, passes 1e-6
+W_LIM = (-12, -6, -3)                   # maps: log10 of the overshoot classes' limits; blue at most BOUND, red above
+W_MAP = ListedColormap([style.KTH[k] for k in ("kth_blue", "sky_blue", "light_brick", "brick")])
+ERR_MAP = LinearSegmentedColormap.from_list("error", [style.KTH[k] for k in ("light_brick", "brick", "dark_brick")])
 CDL = dict(color=INK, ls=(0, (5, 3)), lw=1.4)
 N1_COL = "#8A8A8A"
 PAPER_SIZE = (3.4, 2.8)                 # inches at printed size: include the PDF unscaled
@@ -102,6 +102,7 @@ PAPER_RC = {"font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size
             "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 7.5, "axes.linewidth": 0.6,
             "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
             "figure.constrained_layout.use": True, "pdf.fonttype": 42}
+MAPS = {"worst": ("overshoot", "overshoot"), "E_r": ("E_r", "$E_r$"), "d_mean": ("d_mean", "$d_{\\mathrm{mean}}/H$")}
 AXIS = {"xi": ("xi", "$\\xi=N\\varepsilon/H$"), "eps": ("xi_h", "$\\varepsilon/H$")}
 
 
@@ -351,18 +352,38 @@ def map_cells(rows):
     return dict(lg=np.log2(g), lx=np.log2(x), eg=np.log2(edges(np.array(g))), ex=np.log2(edges(np.array(x))), div=div, **m)
 
 
-def bounded_outline(ax, p):
-    """The border between the cells at most BOUND and the rest, and "bounded" on a corner inside, clear of the dots."""
+def map_panel(ax, p, key, norm, eps_edge, glim, xlim):
+    """One map. eps_edge: log2 xi of the dotted line, or None."""
     ok, eg, ex = p["worst"] <= np.log10(BOUND), p["eg"], p["ex"]
-    seg = [[(eg[j], ex[i]), (eg[j + 1], ex[i])] for i, j in zip(*np.where(ok[1:] != ok[:-1])) for i in (i + 1,)]
-    seg += [[(eg[j + 1], ex[i]), (eg[j + 1], ex[i + 1])] for i, j in zip(*np.where(ok[:, 1:] != ok[:, :-1]))]
-    for col, lw in ((INK, 3.2), ("white", 1.8)):
-        ax.add_collection(LineCollection(seg, colors=col, linewidths=lw, capstyle="projecting", zorder=4))
-    i, j = np.where(ok[:-1, :-1] & ok[1:, :-1] & ok[:-1, 1:] & ok[1:, 1:])
-    if i.size:
-        k = np.argmin((i - i.mean()) ** 2 + (j - j.mean()) ** 2)
-        ax.text(eg[j[k] + 1], ex[i[k] + 1], "bounded", ha="center", va="center", fontsize=10, color=INK, zorder=8,
-                path_effects=[pe.Stroke(linewidth=2.6, foreground="white"), pe.Normal()])
+    ax.set_facecolor(style.KTH["light_grey"])
+    if key == "worst":
+        z = np.ma.masked_where(np.isnan(p[key]), np.digitize(p[key], W_LIM, right=True))
+        im = ax.pcolormesh(eg, ex, z, cmap=W_MAP, vmin=-0.5, vmax=3.5, edgecolors="face", linewidth=0.1)
+        seg = [[(eg[j], ex[i + 1]), (eg[j + 1], ex[i + 1])] for i, j in zip(*np.where(ok[1:] != ok[:-1]))]
+        seg += [[(eg[j + 1], ex[i]), (eg[j + 1], ex[i + 1])] for i, j in zip(*np.where(ok[:, 1:] != ok[:, :-1]))]
+        ax.add_collection(LineCollection(seg, colors=INK, linewidths=0.9, capstyle="projecting"))
+        i, j = np.where(p["div"])
+        ax.plot(p["lg"][j], p["lx"][i], "x", color="white", ms=3.6, mew=0.8)
+        if eps_edge is not None and xlim[0] < eps_edge < xlim[1]:
+            ax.axhline(eps_edge, color=INK, lw=0.7, ls=(0, (1, 2)))
+    else:
+        im = ax.pcolormesh(eg, ex, np.ma.masked_where(~ok, p[key]), cmap=ERR_MAP, norm=norm, edgecolors="face", linewidth=0.1)
+    ax.set_xlim(*glim)
+    ax.set_ylim(*xlim)
+    ax.set_xticks(p["lg"], [f"{2 ** v:.3g}" if v >= 0 else f"1/{2 ** -v:.3g}" for v in p["lg"]])
+    yt = [t for t in (0.3, 0.5, 0.7, 1, 1.5, 2, 3, 4, 6) if xlim[0] <= np.log2(t) <= xlim[1]]
+    ax.set_yticks(np.log2(yt), [f"{t:g}" for t in yt])
+    ax.spines[:].set_visible(True)
+    return im
+
+
+def map_bar(fig, im, key, **where):
+    cb = fig.colorbar(im, **where)
+    t, lab = ([0.5, 1.5, 2.5], [f"$10^{{{v}}}$" for v in W_LIM]) if key == "worst" else log_ticks(im.norm.vmin, im.norm.vmax)
+    cb.set_ticks(t, labels=lab)
+    cb.ax.minorticks_off()
+    cb.outline.set_visible(False)
+    cb.set_label(MAPS[key][1])
 
 
 def log_ticks(lo, hi):
@@ -389,83 +410,49 @@ def maps(out, tag, fns):
                 sys.exit(f"{fn}: a second csv with {c} at N = {n}")
             cells[c, n] = map_cells([r for r in rows if r["case"] == c])
     cases, ns = sorted({c for c, _ in cells}), sorted({n for _, n in cells})
-    wide, high = 3.35 * len(ns) + 1.55, 3.0 * len(cases) + 2.0             # inches; the margins below too
-    gt = sorted({v for p in cells.values() for v in p["lg"]})
-    glim, xlim = ((min(p[k][0] for p in cells.values()), max(p[k][-1] for p in cells.values())) for k in ("eg", "ex"))
-    halo = [pe.Stroke(linewidth=3.2, foreground=INK), pe.Normal()]
-    for key, title, name in (("worst", "Where the phase field stays bounded", "overshoot"), ("E_r", "Interface error $E_r$", "$E_r$"),
-                             ("d_mean", "Mean contour distance $d_{\\mathrm{mean}}/H$", "$d_{\\mathrm{mean}}/H$")):
-        over = key == "worst"
-        fig, axs = plt.subplots(len(cases), len(ns), figsize=(wide, high), sharex=True, sharey=True, squeeze=False)
-        fig.subplots_adjust(left=0.8 / wide, right=1 - 1.55 / wide, top=1 - 1.15 / high, bottom=1.3 / high, wspace=0.13,
-                            hspace=0.24)
-        for i, c in enumerate(cases):
-            v = np.concatenate([cells[c, n][key].ravel() for n in ns if (c, n) in cells])
-            norm = Normalize(-12, 0) if over else Normalize(np.nanmin(v), np.nanmax(v))
-            for j, n in enumerate(ns):
-                ax = axs[i, j]
-                if (c, n) not in cells:
-                    ax.set_visible(False)
-                    continue
-                p = cells[c, n]
-                lg, lx = p["lg"], p["lx"]
-                im = ax.pcolormesh(p["eg"], p["ex"], np.ma.masked_invalid(p[key]), norm=norm, edgecolors="face", linewidth=0.2,
-                                   cmap=BOUND_CMAP if over else ERR_CMAP)
-                ax.set_facecolor(STOP_COL)
-                if over:
-                    g = np.linspace(*glim, 200)
-                    ax.plot(g, np.log2((1 + 2.0 ** -g) / 2), scaley=False, **{**CDL, "lw": 1.2})
-                    e = np.log2(EPS_EDGE * n / H[n]) if c == "zalesak" and n in H else np.inf
-                    if xlim[0] < e < xlim[1]:
-                        ax.axhline(e, color=INK, lw=1.0, ls=(0, (1, 2)))
-                        ax.text(glim[1] - 0.06, e - 0.035, f"$\\varepsilon={EPS_EDGE}$", ha="right", va="top", fontsize=8.5)
-                else:
-                    bounded_outline(ax, p)
-                gg, xx = np.meshgrid(lg, lx)
-                ok, div = ~p["div"] & np.isfinite(p["worst"]), p["div"]
-                top = dict(ls="", clip_on=False, zorder=7)
-                ax.plot(gg[ok], xx[ok], marker="o", ms=2.3, mfc=INK, mec="white", mew=0.4, **top)
-                ax.plot(gg[div], xx[div], marker="x", ms=5.5, color="white", mew=2.6, **top)
-                ax.plot(gg[div], xx[div], marker="x", ms=5, color=INK, mew=1.3, **top)
-                ax.set_xlim(*glim)                                          # shared: the cells of every N
-                ax.set_ylim(*xlim)
-                ax.set_xticks(gt, [f"{2 ** v:.3g}" if v >= 0 else f"1/{2 ** -v:.3g}" for v in gt])
-                yt = [t for t in (0.3, 0.5, 0.7, 1, 1.5, 2, 3, 4, 6) if xlim[0] - 0.01 <= np.log2(t) <= xlim[1] + 0.01]
-                ax.set_yticks(np.log2(yt), [f"{t:g}" for t in yt])
-                ax.tick_params(length=3, width=0.7, labelsize=10)
-                for s in ax.spines.values():
-                    s.set_visible(False)
-                ax.set_title(f"{CASE.get(c, c)}, $N={n}$".replace("translating", "Translating"), fontsize=11.5, loc="left", pad=6)
-                if j == 0:
-                    ax.set_ylabel("$\\xi=N\\varepsilon/H$")
-                if i == len(cases) - 1:
-                    ax.set_xlabel("$\\gamma/u_{\\max}$")
-            if over and i:
-                continue                                                    # one bar for every case
-            y0, y1 = axs[-1 if over else i, 0].get_position().y0, axs[i, 0].get_position().y1
-            cb = fig.colorbar(im, cax=fig.add_axes([1 - 1.3 / wide, y0, 0.19 / wide, y1 - y0]))
-            t, lab = ([-12, -9, -6, -3, 0], ["$\\leq10^{-12}$", "$10^{-9}$", "$10^{-6}$", "$10^{-3}$", "1"]) if over else \
-                log_ticks(norm.vmin, norm.vmax)
-            cb.set_ticks(t, labels=lab)
-            cb.ax.tick_params(length=0, labelsize=9.5)
-            cb.outline.set_visible(False)
-            cb.ax.set_title(name, fontsize=10.5, loc="left", pad=8)
-            for v, w in ((-12, 0.9), (-6, 2.2), (-3, 0.9)) if over else ():
-                cb.ax.axhline(v, color=INK, lw=w)
-        sub = "Worst overshoot in the run. Blue: at most $10^{-6}$. Red: above." if over else \
-            "Darker is a larger error. Each case has one colour scale for all $N$. Outlined: overshoot at most $10^{-6}$."
-        fig.text(0.8 / wide, 1 - 0.36 / high, title, fontsize=15)
-        fig.text(0.8 / wide, 1 - 0.66 / high, sub, fontsize=10.5)
-        h = [Line2D([], [], ls="", marker="o", ms=4, mfc=INK, mec="white", label="simulation"),
-             Line2D([], [], ls="", marker="x", ms=6, color=INK, mew=1.4, label="diverged")]
-        if over:
-            h += [Line2D([], [], label="$(1+u_{\\max}/\\gamma)/2$, central differences", **{**CDL, "lw": 1.2})]
-            if "zalesak" in cases and H:
-                h.append(Line2D([], [], color=INK, lw=1.0, ls=(0, (1, 2)), label="above: domain edge may add overshoot"))
-        else:
-            h.append(Line2D([], [], color="white", lw=1.8, path_effects=halo, label="edge of overshoot $\\leq10^{-6}$"))
-        fig.legend(handles=h, loc="lower center", bbox_to_anchor=(0.47, 0.15 / high), ncol=3, frameon=False, fontsize=9.5)
-        save(fig, f"{tag}_maps_{'overshoot' if over else key}", out)
+    edge = {k: np.log2(EPS_EDGE * k[1] / H[k[1]]) if k[0] == "zalesak" and k[1] in H else None for k in cells}
+    lim = [(min(p[k][0] for p in cells.values()), max(p[k][-1] for p in cells.values())) for k in ("eg", "ex")]
+    xl, yl = "$\\gamma/u_{\\max}$", "$\\xi=N\\varepsilon/H$"
+
+    def write(fig, name):                                       # the size as drawn: the figures line up side by side
+        os.makedirs(out, exist_ok=True)
+        for ext in ("png", "pdf", "svg"):
+            fig.savefig(os.path.join(out, f"{tag}_{name}.{ext}"), dpi=300)
+        plt.close(fig)
+        print("wrote", os.path.join(out, f"{tag}_{name}.png"))
+
+    with plt.rc_context({**PAPER_RC, "savefig.bbox": None, "figure.constrained_layout.use": False}):
+        for key, (file, _) in MAPS.items():
+            norm = {}
+            for c in cases:                                                 # the errors of the bounded cells of every N
+                v = np.concatenate([p[key][p["worst"] <= np.log10(BOUND)] for (d, _), p in cells.items() if d == c])
+                norm[c] = Normalize(np.nanmin(v), np.nanmax(v)) if v.size else Normalize(-1, 0)
+            for (c, n), p in cells.items():
+                fig = plt.figure(figsize=(3.4, 2.6))
+                ax = fig.add_axes([0.145, 0.165, 0.6, 0.8])
+                im = map_panel(ax, p, key, norm[c], edge[c, n], p["eg"][[0, -1]], p["ex"][[0, -1]])
+                ax.set(xlabel=xl, ylabel=yl)
+                map_bar(fig, im, key, cax=fig.add_axes([0.77, 0.165, 0.03, 0.8]))
+                write(fig, f"{c}_N{n}_{file}")
+            fig, axs = plt.subplots(len(cases), len(ns), figsize=(0.9 + 2.0 * len(ns), 0.5 + 1.8 * len(cases)), sharex=True,
+                                    sharey=True, squeeze=False, layout="constrained")
+            for i, c in enumerate(cases):
+                for j, n in enumerate(ns):
+                    if (c, n) not in cells:
+                        axs[i, j].set_visible(False)
+                        continue
+                    im = map_panel(axs[i, j], cells[c, n], key, norm[c], edge[c, n], *lim)
+                    if len(cells[c, n]["lg"]) > 4:                          # every second label fits
+                        axs[i, j].set_xticks(axs[i, j].get_xticks()[::2], [t.get_text() for t in axs[i, j].get_xticklabels()[::2]])
+                    if i == 0:
+                        axs[i, j].set_title(f"$N={n}$", fontsize=9.5)
+                axs[i, 0].set_ylabel(f"{c.capitalize()}\n$\\xi$")
+                if key != "worst":
+                    map_bar(fig, im, key, ax=axs[i], pad=0.015, aspect=16)
+            if key == "worst":
+                map_bar(fig, im, key, ax=axs, pad=0.015, aspect=32)
+            fig.supxlabel(xl, fontsize=9.5)
+            write(fig, f"maps_{file}")
 
 
 def fold_lsq(x5, w5, x, w):
