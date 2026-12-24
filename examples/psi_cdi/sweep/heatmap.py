@@ -19,7 +19,10 @@ maps: paper figures of the worst overshoot, E_r and d_mean/H: one file per case 
 edge: one map per case of the three overshoot edges (EDGES) of every csv (one N each) on the shared (xi,
       gamma/u_max) plane: per gamma column, the xi from which every cell up has worst <= 1e-12, 1e-6 and 1e-3,
       log-log interpolated as in fold. A triangle on the grid's floor: the edge is at or below the lowest row. An
-      edge the grid does not reach has no point; the note under the map lists it.
+      edge the grid does not reach has no point; the note under the map lists it. For Zalesak the note says "not
+      decided" when the top cells have phi's tail at the domain edge, exp(-ZAL_GAP/eps), above the level: their worst can
+      come from the box (README, Three checks on egidius, 3). It then names the gammas where the widest cell
+      with a tail below the level meets it. eps is read from the manifest.csv next to the csv.
 fold: the fold test (README, § The fold test), one csv per N of `gen_sweep.py ladder` cells: worst against xi, one
       curve per N, a panel per gamma/u_max, the 1D surrogate's curve (surrogate_curve_N<N>.npz) dashed where it
       exists (the drop only). Per gamma and N, the edge xi* (worst <= 1e-6 from there up; log-log interpolated between the two rungs
@@ -48,7 +51,7 @@ collapse: the 1e-6 edge against gamma/u_max, on eps/H (left) and on xi (right), 
       ratios to the 1D edge and the fit.
 
 Every map of `sweep` prints its value in each cell; files are .png, .pdf and .svg.
-Per case in the csv (or only [case]: zalesak | drop), repeat cells (rep = 1) left out:
+Per case in the csv (or only [case]: zalesak | drop | rk), repeat cells (rep = 1) left out:
          bounded  the worst violation of [0, 1] in classes, with the line eps/dx = (1 + u_max/gamma)/2: above it
                   second-order central differences on a uniform mesh are bounded (proved with explicit Euler, tested
                   with RK2-RK4); a sufficient condition. It is drawn at
@@ -272,6 +275,7 @@ FOLD_FLOOR = 1e-13                      # fold: worst below this is round-off (a
 BOUND3, BOUND12 = 1e-3, 1e-12           # the loosest edge, and the round-off class of W_EDGES
 EDGES = ((BOUND12, "10^{-12}", dict(ls="-", marker="o")), (BOUND, "10^{-6}", dict(ls=(0, (5, 2)), marker="s")),
          (BOUND3, "10^{-3}", dict(ls=(0, (1, 1.5)), marker="o", mfc="white")))
+ZAL_GAP = 0.1                           # Zalesak: the disk's closest distance to the edge of the unit square
 SCORED = ("ok", "partial")              # statuses whose worst counts (partial: measure_sweep.py)
 
 
@@ -295,20 +299,29 @@ def ladder(rows, g):
     return np.array([c[0] for c in col]), np.array([c[1] for c in col])
 
 
+def tail_xi(fn, case, bound):
+    """The xi up to which Zalesak's tail at the domain edge, exp(-ZAL_GAP/eps), is at most bound; inf for other cases."""
+    mf = os.path.join(os.path.dirname(os.path.abspath(fn)), "manifest.csv")
+    if case != "zalesak" or not os.path.exists(mf):
+        return np.inf
+    m = next(csv.DictReader(open(mf)))
+    return ZAL_GAP / np.log(1 / bound) * float(m["xi"]) / float(m["eps"])
+
+
 def edge(out, tag, fns):
     sets = []
     for fn in fns:
         rows = [r for r in csv.DictReader(open(fn)) if r.get("rep", "0") in ("0", "")]
-        sets.append((int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"]))), rows))
+        sets.append((int(round(float(rows[0]["xi"]) / float(rows[0]["xi_h"]))), rows, fn))
     sets.sort(key=lambda t: t[0])
-    for case in sorted({r["case"] for _, rows in sets for r in rows}):
-        allr = [r for _, rows in sets for r in rows if r["case"] == case]
+    for case in sorted({r["case"] for _, rows, _ in sets for r in rows}):
+        allr = [r for _, rows, _ in sets for r in rows if r["case"] == case]
         x = np.array(sorted({float(r["gamma"]) for r in allr}))
         y = np.array(sorted({float(r["xi"]) for r in allr}))
         ex, ey = edges(x), edges(y)
         fig, ax = plt.subplots(figsize=(8.0, 6.4))
-        miss = {}                       # (edge, gammas) -> the N that do not reach it
-        for k, (n, rows) in enumerate(sets):
+        miss = {}                       # (note, edge, gammas) -> the N it holds for
+        for k, (n, rows, fn) in enumerate(sets):
             rows = [r for r in rows if r["case"] == case]
             gs, col = [g for g in x if any(float(r["gamma"]) == g for r in rows)], PALETTE[f"phase{k + 1}"]
             for bound, name, sty in EDGES:
@@ -317,22 +330,29 @@ def edge(out, tag, fns):
                 low = [g for g, v in zip(gs, e) if np.isnan(v[0]) and np.isfinite(v[2])]
                 ax.plot(low, [y[0]] * len(low), "v", color=col, ms=8, mew=1.6, mfc=sty.get("mfc", col))
                 off = [g for g, v in zip(gs, e) if np.isnan(v[0]) and not np.isfinite(v[2])]
-                if off:
-                    where = "every $\\gamma$" if len(off) == len(gs) else \
-                        "$\\gamma/u_{\\max}$ " + ", ".join(f"{g:.3g}" for g in off)
-                    miss.setdefault((name, where), []).append(str(n))
+                top = tail_xi(fn, case, bound)
+                lad = {g: ladder(rows, g) for g in off}
+                und = [g for g in off if lad[g][0][-1] > top]           # the top cells cannot decide it
+                met = [g for g in und if (lad[g][0] <= top).any() and lad[g][1][lad[g][0] <= top][-1] <= bound]
+                for what, gg in (("Not reached on this grid", [g for g in off if g not in und]),
+                                 ("Not decided, the wide cells feel the domain edge", und),
+                                 ("Met by the widest cell that does not", met)):
+                    if gg:
+                        where = "every $\\gamma$" if len(gg) == len(gs) else \
+                            "$\\gamma/u_{\\max}$ " + ", ".join(f"{g:.3g}" for g in gg)
+                        miss.setdefault((what, name, where), []).append(str(n))
         g = np.geomspace(ex[0], ex[-1], 200)
         ax.plot(g, (1 / g + 1) / 2, **CDL)
         axes(ax, x, y, f"{CASE.get(case, case)}: worst overshoot at most the label above each line")
         ax.set_xlim(ex[0], ex[-1])
         ax.set_ylim(ey[0], ey[-1])
         ax.grid(True, color=PALETTE["guide"], lw=0.6)
-        h = [Line2D([], [], color=PALETTE[f"phase{k + 1}"], lw=2.2, label=f"$N={n}$") for k, (n, _) in enumerate(sets)]
+        h = [Line2D([], [], color=PALETTE[f"phase{k + 1}"], lw=2.2, label=f"$N={n}$") for k, (n, *_) in enumerate(sets)]
         h += [Line2D([], [], color=INK, lw=1.6, ms=6, label=f"${name}$", **sty) for _, name, sty in EDGES]
         h += [Line2D([], [], label="$(1+u_{\\max}/\\gamma)/2$, central differences", **CDL)]
         ax.legend(handles=h, loc="upper center", bbox_to_anchor=(0.5, -0.12), frameon=False, fontsize=10, ncol=len(h),
                   columnspacing=1.0, handletextpad=0.4)
-        note = [f"Not reached on this grid: ${name}$ at $N$ = {', '.join(ns)} ({where})" for (name, where), ns in miss.items()]
+        note = [f"{what}: ${name}$ at $N$ = {', '.join(ns)} ({where})" for (what, name, where), ns in sorted(miss.items(), key=lambda t: t[0][0], reverse=True)]
         fig.text(0.02, 0.01, "\n".join(note), fontsize=9.5, va="bottom")
         fig.tight_layout(rect=(0, 0.035 * len(note), 1, 1))
         save(fig, f"{tag}_{case}_edge", out)
