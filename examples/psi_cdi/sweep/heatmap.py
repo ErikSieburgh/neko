@@ -78,7 +78,7 @@ from post import style  # noqa: E402
 style.setup()
 PALETTE = style.PALETTE
 INK = PALETTE["text"]
-CASE = {"zalesak": "Zalesak's disk", "drop": "translating drop"}
+CASE = {"zalesak": "Zalesak's disk", "drop": "translating drop", "rk": "Rider–Kothe vortex"}
 
 W_EDGES = [1e-12, 1e-6, 1e-3]          # boundedness classes: 0 | round-off | <= 1e-3 | worse
 W_LABELS = ["$<10^{-12}$", "$10^{-12}$–$10^{-6}$", "$10^{-6}$–$10^{-3}$", "$>10^{-3}$"]
