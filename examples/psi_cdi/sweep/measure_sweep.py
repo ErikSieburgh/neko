@@ -9,6 +9,8 @@ The metrics are post/'s (norms, exact); each cell's output is read with post.io.
 output/MANIFEST that run_sweep.sh writes. Per cell, the end frame is scored against the exact shape at the frame's
 own time t_end (the t = 0 profile at the cell's eps, carried rigidly by the flow): Neko's accumulated time can land
 one round-off below T, so it takes one more step and the end frame is at T + dt.
+  Rider-Kothe is scored only at T, where the exact shape is the disk again, and E_s there against the marker-advected
+  interface (post.exact.rk_interface), as post.score; a run that stops early has worst and zspread only.
   E_r, E_s, E_v   post.norms; E_s with the exact perimeter (post.exact.ZALESAK_PERIMETER, DROP_PERIMETER)
   worst           max over the log's `bnd` lines (every 100 steps: under = -phi_min, over = phi_max - 1) and both
                   frames of max(-phi_min, phi_max - 1, 0)
@@ -33,8 +35,9 @@ REPO = os.path.abspath(os.environ.get("NEKO_REPO", os.path.join(HERE, "../../.."
 sys.path.insert(0, os.path.join(REPO, "examples", "psi_cdi"))
 from post import exact, io, norms  # noqa: E402
 
-FULL_T = {"zalesak": 2.0, "drop": 2 ** 0.5}
-SHAPE = {"zalesak": (exact.zalesak, exact.ZALESAK_PERIMETER), "drop": (exact.drop, exact.DROP_PERIMETER)}
+FULL_T = {"zalesak": 2.0, "drop": 2 ** 0.5, "rk": exact.RK_T}
+SHAPE = {"zalesak": (exact.zalesak, exact.ZALESAK_PERIMETER), "drop": (exact.drop, exact.DROP_PERIMETER),
+         "rk": (lambda t: exact.disk, exact.DISK_PERIMETER)}          # the disk is exact at T only
 EXACT = {}
 
 
@@ -148,16 +151,19 @@ def measure(root, r, timing):
         row["status"] = "diverged"
         return row
     done = abs(t1 - T) < 1.01 * float(r["dt"])
-    if T < FULL_T[r["case"]] * (1 - 1e-6):
+    if T < FULL_T[r["case"]] * (1 - 1e-6) or (r["case"] == "rk" and not done):
         row.update(t_end=t1, worst=max(worst, norms.violation(phi), norms.violation(phi0)), zspread=norms.zspread(phi),
                    status="partial" if done else "short")
         return row
     shape, per = SHAPE[r["case"]]
     x, y = run.msh.x, run.msh.y
     phi_e = exact.phase(shape(t1)(x, y), eps)
+    H_e = norms.heaviside(phi_e - 0.5)
+    if r["case"] == "rk":
+        H_e, per = exact.inside(exact.rk_interface(t1), x, y)
     dm, dx = norms.contour_distance(norms.contour(run, phi), exact_contour(r["case"], t1), H)
     dm0, _ = norms.contour_distance(norms.contour(run, phi0), exact_contour(r["case"], t0), H)
-    row.update(E_r=norms.E_r(phi, phi_e, run), E_s=norms.E_s(phi, norms.heaviside(phi_e - 0.5), run, per),
+    row.update(E_r=norms.E_r(phi, phi_e, run), E_s=norms.E_s(phi, H_e, run, per),
                E_v=norms.E_v(phi, phi0, phi_e, run), t_end=t1,
                worst=max(worst, norms.violation(phi), norms.violation(phi0)),
                zspread=norms.zspread(phi), d_mean=dm, d_max=dx, d_mean0=dm0,

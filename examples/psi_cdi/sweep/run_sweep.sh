@@ -41,6 +41,7 @@ f90_of() {
   case $1 in
     zalesak) echo "$PSI/zalesak_disk/zalesak_disk.f90";;
     drop) echo "$PSI/advecting_drop/advecting_drop.f90";;
+    rk) echo "$PSI/rider_kothe/rider_kothe.f90";;
     *) echo "unknown case $1" >&2; exit 1;;
   esac
 }

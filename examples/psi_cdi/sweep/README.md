@@ -34,16 +34,16 @@ The ξ from which the worst stays at or below each level, from the ladders at H 
 - **No Zalesak cell reaches 1e-12, and a larger ξ does not help.** Above the 1e-6 edge its worst stays at 3.7e-7 <!-- src: logs/fold/Z3/results.csv#line:zalesak_x1p3596_g0p12500!pick=7 -->–8.2e-7 <!-- src: logs/fold/Z3/results.csv#line:zalesak_x1p6315_g0p12500!pick=7 --> at N = 3,
   1.0e-9 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p2311_g0p12500!pick=7 -->–2.1e-8 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p7727_g0p12500!pick=7 --> at N = 5 and 5.4e-12 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p5281_g0p12500!pick=7 -->–5.3e-10 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p8337_g0p12500!pick=7 --> at N = 7 (§ The fold test). The cause is not known. So the 1e-12
   edge exists only for the drop so far.
-- **For a flow that strains the interface these ξ are too low:** Rider–Kothe needs about 1.5 times the curve's (§ Two checks on egidius).
+- **For a flow that strains the interface these ξ are too low:** Rider–Kothe needs about 1.5 times the curve's (§ Three checks on egidius).
 - Over all γ/u_max: § The curve. Limits: § What the rule does not cover.
 
-Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell is one Neko run.
+Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`); Rider–Kothe (`../rider_kothe`) has only a ladder. Every cell is one Neko run.
 
 ## Files
 
 | file | what it does |
 |---|---|
-| `gen_sweep.py pilot\|full\|ladder\|edge\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c] [--low n]` | writes `<root>/{zalesak,drop}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test; edge: 70, § The edge ladders; hcheck: 10, § The H check) |
+| `gen_sweep.py pilot\|full\|ladder\|edge\|hcheck <root> --N n [--H 1/K] [--c0 c] [--case c] [--low n]` | writes `<root>/{zalesak,drop,rk}/<tag>/<tag>.case` and `<root>/manifest.csv` (pilot: 18 cells; full: 112; ladder: 12 for the drop, 6 for Zalesak with `--case zalesak`, § The fold test, 12 for Rider–Kothe with `--case rk`, § Rider–Kothe at other N; edge: 70, § The edge ladders; hcheck: 10, § The H check) |
 | `run_sweep.sh build <root>` | writes `<root>/box.nmsh` with genmeshbox, 1/H elements per side as the manifest has it, makeneko each case from `common/psi_cdi.f90` and its `.f90`, links `./neko` into every cell, writes `<root>/dirlist.txt` |
 | `run_sweep.sh cell <root> <k>` / `all <root>` | runs manifest row k (or every row, then `measure`) with `$LAUNCH` (default `mpirun --bind-to none -np 1`), then writes the cell's `output/MANIFEST` |
 | `run_sweep.sh measure <root>` / `maps <root>` | `measure_sweep.py <root>` (scores, then maps) / only the maps from `<root>/results.csv`; `$PYTHON` (default `python3`) runs both |
@@ -372,17 +372,57 @@ Zalesak, γ/u_max 1/8: $E_r$ above its own ladder minimum, in %.
 
 ### What the rule does not cover
 
-- **Other γ/u_max.** Zalesak has run at 1/8 only, the drop at 1/8 and 1. The surrogate's 1e-6 edge moves up as γ falls: at 1/32 and
-  N = 5 the worst is still 3.4e-6 <!-- src: sweep/surrogate_map_N5.txt#line:eps/H 0.4451!pick=1 --> at ξ 2.2. The full grids measure it.
-- **Another H, for Zalesak.** The drop's 1e-6 edge is the same at H = 1/25, 1/50 and 1/100 (§ Two checks on egidius). Zalesak has run at
-  1/50 only (§ The H check).
+- **Other γ/u_max.** The ladders here ran Zalesak at 1/8 only, the drop at 1/8 and 1. The surrogate's 1e-6 edge moves up as γ falls: at 1/32 and
+  N = 5 the worst is still 3.4e-6 <!-- src: sweep/surrogate_map_N5.txt#line:eps/H 0.4451!pick=1 --> at ξ 2.2. The other γ/u_max: § The grids on Arrhenius.
+- **Zalesak at H = 1/100:** its 1e-6 edge is a little higher there, for a reason not known (§ Three checks on egidius, 3).
 - **N = 3's best shape on Zalesak:** its $E_r$ minimum is at the ladder's lowest rung, so it may lie lower.
 - **Straining flow.** On the drop, the first 5 % of the run sets the 1e-6 edge to within 1 % <!-- src: =100*(1-a); a=logs/fold/figs/drop_early5.txt#line:edge 1e-06 gamma 0.1250 N 3!pick=5 --> and
   the 1e-12 edge to within 2 % <!-- src: =100*(1-a); a=logs/fold/figs/drop_early5.txt#line:edge 1e-12 gamma 1.0000 N 7!pick=5 --> (`../logs/fold/figs/drop_early5.txt`), so it
   says little about a flow that keeps straining the interface. There the edge is about 1.5 times higher: Rider–Kothe,
-  § Two checks on egidius.
+  § Three checks on egidius.
 
-## Two checks on egidius
+## The grids on Arrhenius
+
+The edge ladders and the full grids at H = 1/50 (steps 1 and 3 of § The grid). The smallest ξ from which the worst overshoot stays at or below the level:
+
+<!-- results: labels=1 -->
+| γ/u_max | drop 1e-6: N = 3 | 5 | 7 | drop 1e-12: N = 3 | 5 | 7 | Zalesak 1e-6: N = 5 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| 1/32 | 2.30 <!-- src: logs/arrhenius_edges.txt#line:edge6 drop N 3 gamma 0.0312!pick=2 --> | 2.11 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.0312 N 5!pick=2 --> | 1.94 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.0312 N 7!pick=2 --> | 2.89 <!-- src: logs/arrhenius_edges.txt#line:edge12 drop N 3 gamma 0.0312!pick=2 --> | 2.69 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 0.0312 N 5!pick=2 --> | 2.84 <!-- src: logs/arrhenius_edges.txt#line:edge12 drop N 7 gamma 0.0312!pick=2 --> | open | 1.93 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 7 gamma 0.0312!pick=2 --> |
+| 1/16 | 1.79 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.0625 N 3!pick=2 --> | 1.61 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.0625 N 5!pick=2 --> | 1.58 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.0625 N 7!pick=2 --> | 1.94 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 0.0625 N 3!pick=2 --> | 2.13 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 0.0625 N 5!pick=2 --> | 2.12 <!-- src: logs/arrhenius_edges.txt#line:edge12 drop N 7 gamma 0.0625!pick=2 --> | 1.47 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 5 gamma 0.0625!pick=2 --> | 1.37 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 7 gamma 0.0625!pick=2 --> |
+| 1/8 | 1.39 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.1250 N 3!pick=2 --> | 1.30 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.1250 N 5!pick=2 --> | 1.27 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.1250 N 7!pick=2 --> | 1.64 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 0.1250 N 3!pick=2 --> | 1.60 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 0.1250 N 5!pick=2 --> | 1.59 <!-- src: logs/arrhenius_edges.txt#line:edge12 drop N 7 gamma 0.1250!pick=2 --> | 1.06 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 5 gamma 0.1250!pick=2 --> | 1.29 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 7 gamma 0.1250!pick=2 --> |
+| 1/4 | 1.10 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.2500 N 3!pick=2 --> | 1.08 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.2500 N 5!pick=2 --> | 1.10 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.2500 N 7!pick=2 --> | 1.26 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 0.2500 N 3!pick=2 --> | 1.28 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 0.2500 N 5!pick=2 --> | 1.47 <!-- src: logs/arrhenius_edges.txt#line:edge12 drop N 7 gamma 0.2500!pick=2 --> | 1.05 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 5 gamma 0.2500!pick=2 --> | 1.00 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 7 gamma 0.2500!pick=2 --> |
+| 1/2 | 0.89 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.5000 N 3!pick=2 --> | 0.91 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.5000 N 5!pick=2 --> | 0.92 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 0.5000 N 7!pick=2 --> | 1.02 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 0.5000 N 3!pick=2 --> | 1.04 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 0.5000 N 5!pick=2 --> | 1.18 <!-- src: logs/arrhenius_edges.txt#line:edge12 drop N 7 gamma 0.5000!pick=2 --> | 1.05 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 5 gamma 0.5000!pick=2 --> | 1.00 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 7 gamma 0.5000!pick=2 --> |
+| 1 | 0.79 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 1.0000 N 3!pick=2 --> | 0.82 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 1.0000 N 5!pick=2 --> | 0.88 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 1.0000 N 7!pick=2 --> | 0.85 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 1.0000 N 3!pick=2 --> | 0.89 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 1.0000 N 5!pick=2 --> | 1.12 <!-- src: logs/arrhenius_edges.txt#line:edge12 drop N 7 gamma 1.0000!pick=2 --> | 1.05 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 5 gamma 1.0000!pick=2 --> | 1.16 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 7 gamma 1.0000!pick=2 --> |
+| 2 | 0.72 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 2.0000 N 3!pick=2 --> | 0.74 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 2.0000 N 5!pick=2 --> | 0.85 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge6 drop gamma 2.0000 N 7!pick=2 --> | 0.76 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 2.0000 N 3!pick=2 --> | 0.79 <!-- src: logs/arrhenius/figs/edges_collapse.txt#line:edge12 drop gamma 2.0000 N 5!pick=2 --> | 0.95 <!-- src: logs/arrhenius_edges.txt#line:edge12 drop N 7 gamma 2.0000!pick=2 --> | 1.05 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 5 gamma 2.0000!pick=2 --> | 1.24 <!-- src: logs/arrhenius_edges.txt#line:edge6 zalesak N 7 gamma 2.0000!pick=2 --> |
+
+- **Drop:** from the edge ladders. From the full grid, whose rungs are ×1.35 apart: N = 3 at γ/u_max 1/32, where the first 5 % of T is not
+  enough, and N = 7's 1e-12 edges. **Do not use the 1e-12 edges of `edge_N7` at γ/u_max ≥ 1/8:** those short runs level off
+  at 1e-12 to 2e-12, the full-length cells do not. The cause is not known.
+- **Zalesak:** from the full grids. "Open": the cells that miss the level are ones the domain edge can affect (next section).
+- **Diverged:** 1 <!-- src: logs/arrhenius_edges.txt#line:cells N 3!pick=3 -->, 6 <!-- src: logs/arrhenius_edges.txt#line:cells N 5!pick=3 --> and 7 <!-- src: logs/arrhenius_edges.txt#line:cells N 7!pick=3 --> of 112 cells at N = 3, 5, 7, all below the 1e-6 edge.
+- At N = 7 and γ/u_max 1 and 2 a short start transient (t = 0.018) sets Zalesak's edge. Its cause is not known.
+
+**Above its edge, Zalesak's overshoot grows with ε and stays below φ's tail at the domain edge,** $e^{-0.1/\varepsilon}$, at every N (γ/u_max 1/8;
+N = 7 at ξ 1.22 is still below its edge):
+
+<!-- results: labels=2 -->
+| N | ξ | tail | worst |
+|---|---|---|---|
+| 3 | 1.2245 | 5e-6 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 3 gamma 0.1250 xi 1.2245!pick=4 --> | 4.4e-7 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 3 gamma 0.1250 xi 1.2245!pick=5 --> |
+| 3 | 1.6510 | 1e-4 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 3 gamma 0.1250 xi 1.6510!pick=4 --> | 8.3e-7 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 3 gamma 0.1250 xi 1.6510!pick=5 --> |
+| 3 | 2.2255 | 1e-3 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 3 gamma 0.1250 xi 2.2255!pick=4 --> | 8.0e-7 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 3 gamma 0.1250 xi 2.2255!pick=5 --> |
+| 3 | 3.0000 | 7e-3 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 3 gamma 0.1250 xi 3.0000!pick=4 --> | 3.1e-6 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 3 gamma 0.1250 xi 3.0000!pick=5 --> |
+| 5 | 1.2245 | 1e-9 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 5 gamma 0.1250 xi 1.2245!pick=4 --> | 8.9e-10 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 5 gamma 0.1250 xi 1.2245!pick=5 --> |
+| 5 | 1.6510 | 3e-7 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 5 gamma 0.1250 xi 1.6510!pick=4 --> | 1.1e-8 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 5 gamma 0.1250 xi 1.6510!pick=5 --> |
+| 5 | 2.2255 | 1e-5 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 5 gamma 0.1250 xi 2.2255!pick=4 --> | 7.2e-8 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 5 gamma 0.1250 xi 2.2255!pick=5 --> |
+| 5 | 3.0000 | 2e-4 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 5 gamma 0.1250 xi 3.0000!pick=4 --> | 5.1e-7 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 5 gamma 0.1250 xi 3.0000!pick=5 --> |
+| 7 | 1.2245 | 4e-13 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 7 gamma 0.1250 xi 1.2245!pick=4 --> | 6.5e-6 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 7 gamma 0.1250 xi 1.2245!pick=5 --> |
+| 7 | 1.6510 | 6e-10 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 7 gamma 0.1250 xi 1.6510!pick=4 --> | 5.9e-11 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 7 gamma 0.1250 xi 1.6510!pick=5 --> |
+| 7 | 2.2255 | 1e-7 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 7 gamma 0.1250 xi 2.2255!pick=4 --> | 2.8e-9 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 7 gamma 0.1250 xi 2.2255!pick=5 --> |
+| 7 | 3.0000 | 9e-6 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 7 gamma 0.1250 xi 3.0000!pick=4 --> | 3.8e-8 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 7 gamma 0.1250 xi 3.0000!pick=5 --> |
+
+## Three checks on egidius
 
 The drop at two other H, and Rider–Kothe, which strains the interface. N = 5, γ/u_max 1/8 and 1, every run at full length.
 Predictions, written before the runs: `../logs/transfer/PREREGISTERED.txt` (local).
@@ -410,7 +450,7 @@ Predictions, written before the runs: `../logs/transfer/PREREGISTERED.txt` (loca
   worst can depend on the length of the run.
 - **At γ/u_max 1 the smallest overshoots grow during the run at H = 1/100:** at ξ 0.9564 from 2e-13 in the first quarter to 7.7e-12 <!-- src: logs/transfer/results.txt#line:cell drop_h100 gamma 1.000 xi 0.9564!pick=2 --> in
   the last (at H = 1/50 to 3.8e-13 <!-- src: logs/transfer/results.txt#line:cell drop_h50 gamma 1.000 xi 0.9564!pick=2 -->). That raises the 1e-12 edge. Its largest error is in the flat region inside the drop,
-  so the same cause is likely; not tested.
+  so compression in the flat ψ may cause it; a slow drift seen in short N = 7 runs on Arrhenius is another candidate. Not tested.
 - **So 5 % of T is not enough to rule out late growth at γ/u_max ≥ 1 on a fine mesh.** At 1/8, the value of § The H check, no cell grew.
 
 **2. Strain: the edge moves up.** Rider–Kothe, H = 1/64, T = 8, six ξ ×1.25 apart, φ tolerance 1e-12.
@@ -431,7 +471,48 @@ Predictions, written before the runs: `../logs/transfer/PREREGISTERED.txt` (loca
 - **The shape gets worse as ξ grows,** so the thinnest bounded interface is also the best bounded one here.
 - Strain is not separated from the re-initialization events. At ξ 1 the overshoot is there before the first event (t = 0.5).
 - The cell ξ 3.05, γ/u_max 1/8 varies across the one-element-thick slab by 0.04; do not use its errors.
-- One H and one N. Whether the factor 1.5 holds elsewhere is not known.
+- One H and one N. Whether the factor 1.5 holds elsewhere is not known (§ Rider–Kothe at other N).
+
+**3. Zalesak at large ε: the edge of the domain.** On Arrhenius the H check's Zalesak cells at H = 1/25 did not reach 1e-6 up to ξ 1.48, so
+that check failed as written. The cause is the box, not the scheme: the disk passes 0.1 from the periodic edge once per quarter turn, φ there is still
+about $e^{-0.1/\varepsilon}$, and the rotation is not periodic across that edge. The same cells in the box $[-0.2,1.2]^2$, with the same elements, Δt, ε
+and γ (the `gamma` key divided by 1.4, since u_max is measured at the corners):
+
+<!-- results: labels=3 -->
+| N | H | ξ | worst, unit square | worst, larger box |
+|---|---|---|---|---|
+| 5 | 1/25 | 1.03 | 3.8e-5 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_h25_x1p0259!pick=1 --> | 2.8e-5 <!-- src: logs/transfer/diag/zal_box.txt#line:big_h25_x1p0259!pick=1 --> |
+| 5 | 1/25 | 1.23 | 6.5e-5 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_h25_x1p2311!pick=1 --> | 1.4e-8 <!-- src: logs/transfer/diag/zal_box.txt#line:big_h25_x1p2311!pick=1 --> |
+| 5 | 1/25 | 1.48 | 9.7e-5 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_h25_x1p4773!pick=1 --> | 2.6e-13 <!-- src: logs/transfer/diag/zal_box.txt#line:big_h25_x1p4773!pick=1 --> |
+| 3 | 1/50 | 3.00 | 3.1e-6 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_n3_x3!pick=1 --> | 1.5e-10 <!-- src: logs/transfer/diag/zal_box.txt#line:big_n3_x3!pick=1 --> |
+
+- **In the larger box the 1e-6 edge at H = 1/25 is ξ 1.11 <!-- src: logs/transfer/diag/zal_box.txt#line:edge6 big_h25!pick=0 -->,** the same as at H = 1/50.
+- **On the unit square, read Zalesak's overshoot only at ε below about 0.007** ($e^{-0.1/\varepsilon}\le$ 1e-6). Above that it can come from the domain edge.
+- N = 3's rise at large ξ was tested at one cell, γ/u_max 1/8.
+- At H = 1/100 Zalesak's 1e-6 edge is 1.26 (Arrhenius), inside its range but above 1.11. The worst comes in the first steps; why it is larger there is open.
+
+## Rider–Kothe at other N
+
+Does the edge under strain also follow ξ? Rider–Kothe at N = 3 and 7, H = 1/64, full length, γ/u_max 1/8 and 1, six ξ ×1.2 apart
+(`gen_sweep.py ladder <root> --N n --case rk`, 12 cells per N). The rungs are centred as in § The fold test, on the measured
+N = 5 edges of § Three checks on egidius; at N = 5 the command gives the rungs that ran there.
+
+**The predictions, written before the runs:** the 1e-6 edge ξ*
+
+<!-- results: labels=2 -->
+| γ/u_max | N | if ξ | if ε/H | if $\varepsilon/h_{\mathrm{GLL,min}}$ |
+|---|---|---|---|---|
+| 1/8 | 3 | 2.23 <!-- src: logs/transfer/results.txt#line:edge6 rk_h64 gamma 0.125!pick=1 --> | 1.34 <!-- src: =a*3/5; a=logs/transfer/results.txt#line:edge6 rk_h64 gamma 0.125!pick=1 --> | 3.15 <!-- src: =a*3*b/(5*c); a=logs/transfer/results.txt#line:edge6 rk_h64 gamma 0.125!pick=1; b=sweep/surrogate_curve_N3.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+| 1/8 | 7 | 2.23 <!-- src: logs/transfer/results.txt#line:edge6 rk_h64 gamma 0.125!pick=1 --> | 3.12 <!-- src: =a*7/5; a=logs/transfer/results.txt#line:edge6 rk_h64 gamma 0.125!pick=1 --> | 1.70 <!-- src: =a*7*b/(5*c); a=logs/transfer/results.txt#line:edge6 rk_h64 gamma 0.125!pick=1; b=sweep/surrogate_curve_N7.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+| 1 | 3 | 1.32 <!-- src: logs/transfer/results.txt#line:edge6 rk_h64 gamma 1.000!pick=1 --> | 0.79 <!-- src: =a*3/5; a=logs/transfer/results.txt#line:edge6 rk_h64 gamma 1.000!pick=1 --> | 1.87 <!-- src: =a*3*b/(5*c); a=logs/transfer/results.txt#line:edge6 rk_h64 gamma 1.000!pick=1; b=sweep/surrogate_curve_N3.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+| 1 | 7 | 1.32 <!-- src: logs/transfer/results.txt#line:edge6 rk_h64 gamma 1.000!pick=1 --> | 1.85 <!-- src: =a*7/5; a=logs/transfer/results.txt#line:edge6 rk_h64 gamma 1.000!pick=1 --> | 1.01 <!-- src: =a*7*b/(5*c); a=logs/transfer/results.txt#line:edge6 rk_h64 gamma 1.000!pick=1; b=sweep/surrogate_curve_N7.txt#line:h_min/H!last; c=sweep/surrogate_curve_N5.txt#line:h_min/H!last --> |
+
+- **Expected: ξ,** as for the drop. A hypothesis is kept if the measured edge is within ×1.25, N = 5's rung step, of its value at both N and both γ.
+- **One cell had run by then,** the scripts' test on egidius: N = 3, γ/u_max 1, ξ 1.33, worst 2.9e-10 <!-- src: logs/rk_ladder/N3_test.csv#line:rk_x1p3322_g1p00000!pick=7 -->. It already speaks against $\varepsilon/h_{\mathrm{GLL,min}}$ there.
+- **At γ/u_max 1/8 the edge is soft:** at N = 5 the worst falls only from 5.4e-6 to 3.1e-7 over the rungs around it, so read γ/u_max 1 first.
+- **What changes with N besides the mesh:** Δt (the grid's rule) and the pseudo-step of the re-initialization, $\Delta\tau=H/(N+1)$
+  (`../METHOD.md` §6). The interval 0.5, the extent 25H, the sign width and the seed scale do not. A shift can therefore also come from the events.
+- **First a check of the machine:** the first four N = 5 cells, γ/u_max 1/8 and ξ 1.00–1.95, against egidius.
 
 ## The H check
 
@@ -476,6 +557,7 @@ can end one round-off short of T, so it takes one more step and writes the end f
 - E_s counts GLL nodes on either side of a sharp Heaviside, so it is quantised. At N = 6 an element-centre node
   row lies on Zalesak's slot top, y = 0.85 = 42.5 H. d_mean, the mean distance between the computed φ = 0.5 contour and
   the exact boundary in units of H, is not quantised.
+- Rider–Kothe is scored at T only, where the exact shape is the disk again; $E_s$ is against the marker-advected interface, as `../post/score.py`.
 - The contour is that of each element's polynomial, and distances are to the curves, not to sampled points
   (`../tests/test_norms.py`: exact on shapes with a known answer, down to 1e-5 H).
 - d_mean0 is d_mean of the t = 0 frame: how far the polynomial through the exact nodal profile is off.
@@ -574,7 +656,7 @@ On Arrhenius (`../env/arrhenius-cuda.sh`): build on a GPU node, because the GPU 
 node is x86_64 (`Rostam/ARRHENIUS.md`). One root per N and H. Run its cells with `sbatch --array=0-27 --time=<limit>
 arrhenius.slurm <root>`: 28 tasks of 4 cells, each task one case, so its four cells take about the same time. An edge root has 70 cells: `--array=0-17`.
 A task whose cell fails ends as FAILED, after its other cells finish; `<root>/timing.txt` names the cell.
-An H-check root has 10: `--array=0-2`; at H = 1/100 a Zalesak cell takes about 8 times its H = 1/50 time. Then
+A Rider–Kothe root has 12: `--array=0-2`. An H-check root has 10: `--array=0-2`; at H = 1/100 a Zalesak cell takes about 8 times its H = 1/50 time. Then
 `./run_sweep.sh manifest <root>` and `sbatch measure.slurm <root>`. The maps need kthviz (`../post/style.py`):
 `measure.slurm` draws them if kthviz is on `KTHVIZ_PATH`; otherwise copy `results.csv` back and run
 `./run_sweep.sh maps <root>` locally.

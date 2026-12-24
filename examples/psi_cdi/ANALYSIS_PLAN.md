@@ -74,7 +74,7 @@ Open points:
 | 0.8 | External checks | desk: edge vs prediction; mass to round-off; no z-variation; diagonal vs axis-aligned drop | — | — | 0 | 0.7 |
 | 0.9 | Does the rule hold under strain? | done on egidius: Rider–Kothe at H = 1/64, N = 5, a ξ ladder at γ/u_max 1/8 and 1, full length | worst, $E_r,E_s$ | fails at γ/u_max 1 (`logs/transfer/PREREGISTERED.txt`, local) | 4.9 h on the RTX 3090 | done |
 
-The H check fixes γ/u_max. Two checks outside the grid ran on egidius: the drop at H = 1/25 and 1/100, and Rider–Kothe at H = 1/64 (`sweep/README.md` § Two checks on egidius).
+The H check fixes γ/u_max. Two checks outside the grid ran on egidius: the drop at H = 1/25 and 1/100, and Rider–Kothe at H = 1/64 (`sweep/README.md` § Three checks on egidius).
 
 ### What exists (branch `eriksie/psi-transport/sweep`, 2 commits on `e2258c851b9`)
 - `47d6484f91a` `sweep/` tooling: `gen_sweep.py`, `run_sweep.sh`, `measure_sweep.py`, `heatmap.py`, `surrogate1d.py`, `measure.slurm`, `pilots/`, `surrogate_map_N{5,6,7}.txt`; `6fcbac1f801` `env/arrhenius-cuda.sh` (untested). README: `sweep/README.md` on that branch.
