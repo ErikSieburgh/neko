@@ -34,7 +34,7 @@ The ξ from which the worst stays at or below each level, from the ladders at H 
 - **No Zalesak cell reaches 1e-12, and a larger ξ does not help.** Above the 1e-6 edge its worst stays at 3.7e-7 <!-- src: logs/fold/Z3/results.csv#line:zalesak_x1p3596_g0p12500!pick=7 -->–8.2e-7 <!-- src: logs/fold/Z3/results.csv#line:zalesak_x1p6315_g0p12500!pick=7 --> at N = 3,
   1.0e-9 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p2311_g0p12500!pick=7 -->–2.1e-8 <!-- src: logs/fold/Z5/results.csv#line:zalesak_x1p7727_g0p12500!pick=7 --> at N = 5 and 5.4e-12 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p5281_g0p12500!pick=7 -->–5.3e-10 <!-- src: logs/fold/Z7/results.csv#line:zalesak_x1p8337_g0p12500!pick=7 --> at N = 7 (§ The fold test). The cause is not known. So the 1e-12
   edge exists only for the drop so far.
-- **For a flow that strains the interface these ξ are too low:** Rider–Kothe needs about 1.5 times the curve's (§ Two checks on egidius).
+- **For a flow that strains the interface these ξ are too low:** Rider–Kothe needs about 1.5 times the curve's (§ Three checks on egidius).
 - Over all γ/u_max: § The curve. Limits: § What the rule does not cover.
 
 Two cases: Zalesak's disk (`../zalesak_disk`) and the diagonal drop (`../advecting_drop`). Every cell is one Neko run.
@@ -373,15 +373,15 @@ Zalesak, γ/u_max 1/8: $E_r$ above its own ladder minimum, in %.
 
 - **Other γ/u_max.** Zalesak has run at 1/8 only, the drop at 1/8 and 1. The surrogate's 1e-6 edge moves up as γ falls: at 1/32 and
   N = 5 the worst is still 3.4e-6 <!-- src: sweep/surrogate_map_N5.txt#line:eps/H 0.4451!pick=1 --> at ξ 2.2. The full grids measure it.
-- **Another H, for Zalesak.** The drop's 1e-6 edge is the same at H = 1/25, 1/50 and 1/100 (§ Two checks on egidius). Zalesak has run at
+- **Another H, for Zalesak.** The drop's 1e-6 edge is the same at H = 1/25, 1/50 and 1/100 (§ Three checks on egidius). Zalesak has run at
   1/50 only (§ The H check).
 - **N = 3's best shape on Zalesak:** its $E_r$ minimum is at the ladder's lowest rung, so it may lie lower.
 - **Straining flow.** On the drop, the first 5 % of the run sets the 1e-6 edge to within 1 % <!-- src: =100*(1-a); a=logs/fold/figs/drop_early5.txt#line:edge 1e-06 gamma 0.1250 N 3!pick=5 --> and
   the 1e-12 edge to within 2 % <!-- src: =100*(1-a); a=logs/fold/figs/drop_early5.txt#line:edge 1e-12 gamma 1.0000 N 7!pick=5 --> (`../logs/fold/figs/drop_early5.txt`), so it
   says little about a flow that keeps straining the interface. There the edge is about 1.5 times higher: Rider–Kothe,
-  § Two checks on egidius.
+  § Three checks on egidius.
 
-## Two checks on egidius
+## Three checks on egidius
 
 The drop at two other H, and Rider–Kothe, which strains the interface. N = 5, γ/u_max 1/8 and 1, every run at full length.
 Predictions, written before the runs: `../logs/transfer/PREREGISTERED.txt` (local).
@@ -409,7 +409,7 @@ Predictions, written before the runs: `../logs/transfer/PREREGISTERED.txt` (loca
   worst can depend on the length of the run.
 - **At γ/u_max 1 the smallest overshoots grow during the run at H = 1/100:** at ξ 0.9564 from 2e-13 in the first quarter to 7.7e-12 <!-- src: logs/transfer/results.txt#line:cell drop_h100 gamma 1.000 xi 0.9564!pick=2 --> in
   the last (at H = 1/50 to 3.8e-13 <!-- src: logs/transfer/results.txt#line:cell drop_h50 gamma 1.000 xi 0.9564!pick=2 -->). That raises the 1e-12 edge. Its largest error is in the flat region inside the drop,
-  so the same cause is likely; not tested.
+  so compression in the flat ψ may cause it; a slow drift seen in short N = 7 runs on Arrhenius is another candidate. Not tested.
 - **So 5 % of T is not enough to rule out late growth at γ/u_max ≥ 1 on a fine mesh.** At 1/8, the value of § The H check, no cell grew.
 
 **2. Strain: the edge moves up.** Rider–Kothe, H = 1/64, T = 8, six ξ ×1.25 apart, φ tolerance 1e-12.
@@ -431,6 +431,24 @@ Predictions, written before the runs: `../logs/transfer/PREREGISTERED.txt` (loca
 - Strain is not separated from the re-initialization events. At ξ 1 the overshoot is there before the first event (t = 0.5).
 - The cell ξ 3.05, γ/u_max 1/8 varies across the one-element-thick slab by 0.04; do not use its errors.
 - One H and one N. Whether the factor 1.5 holds elsewhere is not known.
+
+**3. Zalesak at large ε: the edge of the domain.** On Arrhenius the H check's Zalesak cells at H = 1/25 did not reach 1e-6 up to ξ 1.48, so
+that check failed as written. The cause is the box, not the scheme: the disk passes 0.1 from the periodic edge once per quarter turn, φ there is still
+about $e^{-0.1/\varepsilon}$, and the rotation is not periodic across that edge. The same cells in the box $[-0.2,1.2]^2$, with the same elements, Δt, ε
+and γ (the `gamma` key divided by 1.4, since u_max is measured at the corners):
+
+<!-- results: labels=3 -->
+| N | H | ξ | worst, unit square | worst, larger box |
+|---|---|---|---|---|
+| 5 | 1/25 | 1.03 | 3.8e-5 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_h25_x1p0259!pick=1 --> | 2.8e-5 <!-- src: logs/transfer/diag/zal_box.txt#line:big_h25_x1p0259!pick=1 --> |
+| 5 | 1/25 | 1.23 | 6.5e-5 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_h25_x1p2311!pick=1 --> | 1.4e-8 <!-- src: logs/transfer/diag/zal_box.txt#line:big_h25_x1p2311!pick=1 --> |
+| 5 | 1/25 | 1.48 | 9.7e-5 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_h25_x1p4773!pick=1 --> | 2.6e-13 <!-- src: logs/transfer/diag/zal_box.txt#line:big_h25_x1p4773!pick=1 --> |
+| 3 | 1/50 | 3.00 | 3.1e-6 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_n3_x3!pick=1 --> | 1.5e-10 <!-- src: logs/transfer/diag/zal_box.txt#line:big_n3_x3!pick=1 --> |
+
+- **In the larger box the 1e-6 edge at H = 1/25 is ξ 1.11 <!-- src: logs/transfer/diag/zal_box.txt#line:edge6 big_h25!pick=0 -->,** the same as at H = 1/50.
+- **On the unit square, read Zalesak's overshoot only at ε below about 0.007** ($e^{-0.1/\varepsilon}\le$ 1e-6). Above that it can come from the domain edge.
+- N = 3's rise at large ξ was tested at one cell, γ/u_max 1/8.
+- At H = 1/100 Zalesak's 1e-6 edge is 1.26 (Arrhenius), inside its range but above 1.11. The worst comes in the first steps; why it is larger there is open.
 
 ## The H check
 
