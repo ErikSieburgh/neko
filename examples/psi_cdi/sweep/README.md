@@ -484,10 +484,12 @@ and γ (the `gamma` key divided by 1.4, since u_max is measured at the corners):
 | 5 | 1/25 | 1.23 | 6.5e-5 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_h25_x1p2311!pick=1 --> | 1.4e-8 <!-- src: logs/transfer/diag/zal_box.txt#line:big_h25_x1p2311!pick=1 --> |
 | 5 | 1/25 | 1.48 | 9.7e-5 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_h25_x1p4773!pick=1 --> | 2.6e-13 <!-- src: logs/transfer/diag/zal_box.txt#line:big_h25_x1p4773!pick=1 --> |
 | 3 | 1/50 | 3.00 | 3.1e-6 <!-- src: logs/transfer/diag/zal_box.txt#line:unit_n3_x3!pick=1 --> | 1.5e-10 <!-- src: logs/transfer/diag/zal_box.txt#line:big_n3_x3!pick=1 --> |
+| 7 | 1/50 | 1.65 | 5.9e-11 <!-- src: logs/arrhenius_edges.txt#line:worst zalesak N 7 gamma 0.1250 xi 1.6510!pick=5 --> | 2.3e-16 <!-- src: logs/transfer/diag/zal_box.txt#line:big_n7_x1p6510!pick=1 --> |
 
 - **In the larger box the 1e-6 edge at H = 1/25 is ξ 1.11 <!-- src: logs/transfer/diag/zal_box.txt#line:edge6 big_h25!pick=0 -->,** the same as at H = 1/50.
-- **On the unit square, read Zalesak's overshoot only at ε below about 0.007** ($e^{-0.1/\varepsilon}\le$ 1e-6). Above that it can come from the domain edge.
-- N = 3's rise at large ξ was tested at one cell, γ/u_max 1/8.
+- **On the unit square, a cell can miss a level because of the domain edge once $e^{-0.1/\varepsilon}$ is above that level:** ε above about 0.007 for
+  1e-6, above about 0.0036 for 1e-12. The N = 7 cell (ε 0.0047) misses 1e-12 on the unit square only. A cell that meets a level there is fine.
+- N = 3's and N = 7's rise at large ξ were each tested at one cell, γ/u_max 1/8.
 - At H = 1/100 Zalesak's 1e-6 edge is 1.26 (Arrhenius), inside its range but above 1.11. The worst comes in the first steps; why it is larger there is open.
 
 ## Rider–Kothe at other N
@@ -508,6 +510,11 @@ N = 5 edges of § Three checks on egidius; at N = 5 the command gives the rungs 
 
 - **Expected: ξ,** as for the drop. A hypothesis is kept if the measured edge is within ×1.25, N = 5's rung step, of its value at both N and both γ.
 - **One cell had run by then,** the scripts' test on egidius: N = 3, γ/u_max 1, ξ 1.33, worst 2.9e-10 <!-- src: logs/rk_ladder/N3_test.csv#line:rk_x1p3322_g1p00000!pick=7 -->. It already speaks against $\varepsilon/h_{\mathrm{GLL,min}}$ there.
+- **A short N = 7 test, γ/u_max 1, ξ 1.25, to t = 1.1:** already 2.4e-5 <!-- src: logs/rk_ladder/intervals.txt#line:n7 interval 2 last!last --> just before t = 1, so the 1e-6 edge is above 1.25 there. That speaks against
+  $\varepsilon/h_{\mathrm{GLL,min}}$ (1.01) at N = 7 too.
+- **In that test the overshoot grows between the re-initializations and falls right after each:** in the last 0.1 before the events up to 5.4e-6 <!-- src: logs/rk_ladder/intervals.txt#line:n7 interval 1 last!last --> and
+  2.4e-5 <!-- src: logs/rk_ladder/intervals.txt#line:n7 interval 2 last!last -->, and below 1e-10 within 200 steps after them. So the edge under strain may depend on the re-initialization interval. Not
+  tested. At N = 5, same γ/u_max and ξ, the overshoot also grows, but it starts to fall before the events.
 - **At γ/u_max 1/8 the edge is soft:** at N = 5 the worst falls only from 5.4e-6 to 3.1e-7 over the rungs around it, so read γ/u_max 1 first.
 - **What changes with N besides the mesh:** Δt (the grid's rule) and the pseudo-step of the re-initialization, $\Delta\tau=H/(N+1)$
   (`../METHOD.md` §6). The interval 0.5, the extent 25H, the sign width and the seed scale do not. A shift can therefore also come from the events.
