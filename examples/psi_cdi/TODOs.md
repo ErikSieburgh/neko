@@ -28,10 +28,10 @@ Legend: **desk** = no run; **code** = a code change; **run** = GPU time (RTX 309
 - [x] 0.91 **run**, egidius: the drop at H = 1/25 and 1/100, full length: the 1e-6 edge does not move.
 - [x] 0.92 **run**, egidius: why the drop at H = 1/100, γ/u_max 1, ξ 0.5535 blows up at t = 0.87: compression on normals made from noise, where ψ is flat (`sweep/README.md` § Three checks on egidius).
 - [ ] 0.94 **code**, the user decides: fade the compression out where ψ is flat, factor $(22^2-(\psi/\varepsilon)^2)/(22^2-20^2)$ clipped to [0, 1], in `compression_rhs`. Tested on three drop runs only. Before adopting: the unit tests, the gate runs, Rider–Kothe (its events give ψ another floor), and why φ in the flat region rose from 1.6e-11 to 6e-10 in the good run (H = 1/50, γ/u_max 1, ξ 0.797).
-- [ ] 0.93 **run**, Arrhenius: Rider–Kothe at N = 3 and 7, 12 cells each, and 4 cells at N = 5 as a check of the machine: does its edge fold on ξ too? (`sweep/README.md` § Rider–Kothe at other N; the scripts are ready.)
+- [x] 0.93 **run**, Arrhenius: Rider–Kothe at N = 3 and 7, 12 cells each, and 4 cells at N = 5 as a check of the machine: does its edge fold on ξ too? (`sweep/README.md` § Rider–Kothe at other N.) **Result:** the machine check passed (E_r, E_s within 0.04 %). The edge does not fold: at γ/u_max 1 the 1e-6 edge is ξ 1.13, 1.32, 1.66 at N = 3, 5, 7, and no prediction holds within ×1.25 everywhere. Not yet in `sweep/README.md` (0.5).
 - [x] 0.95 **desk**: the Arrhenius edges of 0.35, 0.4 and 0.7 are in `sweep/README.md` § The grids on Arrhenius.
-- [ ] 0.96 **desk**: Zalesak at H = 1/100: why is the overshoot of the first steps larger than at H = 1/50?
-- [ ] 0.97 **desk**: Zalesak at N = 7, γ/u_max 1 and 2: the start transient at t = 0.018 that sets the 1e-6 edge. Same cause as 0.96?
+- [x] 0.96 **desk**: Zalesak at H = 1/100: why is the overshoot of the first steps larger than at H = 1/50? **Result:** the slot-top corners of the start shape, in φ and ψ. A start rounded over H/2 removes it. Not yet in `zalesak_disk/README.md` (0.5).
+- [x] 0.97 **desk**: Zalesak at N = 7, γ/u_max 1 and 2: the start transient at t = 0.018 that sets the 1e-6 edge. Same cause as 0.96? **Result:** a related cause, a kink in ψ on the slot's centre line. With a rounded start, N = 5 stays below 1e-11 over a full turn at ξ 0.91 and 1.00 (γ/u_max 1 and 2), so those sharp-start edges are start-up artefacts. At γ/u_max 1/8, peaks after each quarter turn still set the edge. Not yet in `zalesak_disk/README.md` (0.5).
 
 ## Phase 2: surface tension (items 5, 6)
 
