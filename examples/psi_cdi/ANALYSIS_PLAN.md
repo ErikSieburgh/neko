@@ -7,6 +7,13 @@ Investigations of the ψ-CDI method, each split into small todos. A todo has a q
 **Reference runs:** GPU costs below are from the step timers of `rider_kothe/logs/gate/dev/` (gitignored, local; RTX 3090, commit 747749f3226). Those runs predate the in-plane compression normal (`1f2cb0bd137`). Compare new Rider–Kothe runs at H = 1/32 and 1/64 against the in-plane reruns, not against them (`logs/inplane/scores/` of the `inplane-normal` checkout): at H = 1/32, γ = 0.5 the worst violation went from 1.6e-2 to 1.7e-3 and $E_s$ from 0.0576 to 0.0541.
 **Rules that apply throughout:** generated `.case` files go in a gitignored `logs/`; a validated change becomes THE code, with no toggle; no analytic distance for ψ; every number carries a source; figures use kthviz; $E_r,E_s,|E_v|$ are always reported together, with the worst violation.
 
+**Which error decides** (the user's rule):
+- **$E_r$ first.** It is the $E_{shape}$ of Mirjalili, Ivey & Mani (JCP 2020, Eq. 34, after Chiu & Lin), divided by $\int\phi_e$. So it compares with the CDI literature, and it counts both where the interface is and the shape of its profile.
+- **$E_s$ second,** for where the contour lies: Saini's shape error (one of his Eqs. 79–81). It ignores the profile's width, and it counts nodes.
+- **The worst violation is a bound, not a score:** a cell counts only if it is ≤ 1e-6.
+- **$E_{sharp}$ only between different ε,** marked as favouring the thinnest interface.
+- **Spectral convergence** can show only in $E_r$, at fixed ε, against an exact diffuse solution (slab, translating drop). Rider–Kothe converges algebraically at fixed ξ.
+
 ### Overview and suggested order
 
 | item | todos | new code | GPU cost (known) | waits on |
