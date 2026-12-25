@@ -12,7 +12,7 @@ one round-off below T, so it takes one more step and the end frame is at T + dt.
   Rider-Kothe is scored only at T, where the exact shape is the disk again, and E_s there against the marker-advected
   interface (post.exact.rk_interface), as post.score; a run that stops early has worst and zspread only.
   E_r, E_s, E_v   post.norms; E_s with the exact perimeter (post.exact.ZALESAK_PERIMETER, DROP_PERIMETER)
-  worst           max over the log's `bnd` lines (every 100 steps: under = -phi_min, over = phi_max - 1) and both
+  worst           max over the log's `bnd` lines (under = -phi_min, over = phi_max - 1; the largest over every step) and both
                   frames of max(-phi_min, phi_max - 1, 0)
   zspread         post.norms.zspread at the end frame
   d_mean, d_max   contour error in units of H (post.norms.contour_distance): the phi = 0.5 contour of the element

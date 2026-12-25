@@ -562,7 +562,8 @@ can end one round-off short of T, so it takes one more step and writes the end f
   (`../tests/test_norms.py`: exact on shapes with a known answer, down to 1e-5 H).
 - d_mean0 is d_mean of the t = 0 frame: how far the polynomial through the exact nodal profile is off.
 - worst is the largest overshoot of φ outside [0, 1] over the `bnd` lines and both frames. The `bnd` line prints
-  under $=-\min\phi$ and over $=\max\phi-1$, each to 4 digits. The pilots' logs printed $\min\phi$ and $\max\phi$
+  under $=-\min\phi$ and over $=\max\phi-1$, each to 4 digits, the largest over every step since the line before.
+  **The results on this page are older:** their `bnd` lines give step 1 and every 100th step only, so a shorter spike is missed. The pilots' logs printed $\min\phi$ and $\max\phi$
   instead, so between their two frames an overshoot above 1 smaller than about 5e-5 reads as 0.
 
 ## Checks before the grid
