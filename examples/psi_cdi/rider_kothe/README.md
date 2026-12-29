@@ -171,6 +171,57 @@ $\gamma=32\varepsilon$, i.e. $\beta=32/\pi\approx10$, the rule of the $\beta\app
   1/128 our error away from the interface is 1–4 decades below his,
   <!-- src: logs/gate/validation/VALIDATION.md#line:away from the interface is 1-4 decades below his !pick=1 !abs --> except at $H=1/64$, $N=6$.
 
+### Convergence at fixed ξ (Arrhenius)
+
+These cells come from the sweep's generator (`../sweep/gen_sweep.py ladder --case rk`), not from the shipped `.case` files:
+- N = 5, ξ = 1.5625 (ε/H 0.3125), BDF2, φ's tolerance 1e-12; re-initialization as in §2 (`extent_h` 25H, every 0.5). The shipped cases differ in ε/H (0.2) and φ's tolerance (1e-6).
+- One run per point, scored at T = 8.
+- Records: `../logs/arrhenius/rk_conv/` and `../logs/arrhenius/rk_N5_H{32,128}/`.
+- The worst comes from the every-100-steps log, a lower bound, except the γ/u_max 1/2 points at H = 1/32 and 1/96, which come from the every-step log. So the two worsts at H = 1/32 do not compare.
+
+<!-- results: labels=1 -->
+| $H$ | $E_r$, γ/u_max 1 | $E_s$, γ/u_max 1 | worst, γ/u_max 1 | $E_r$, γ/u_max 1/2 | $E_s$, γ/u_max 1/2 | worst, γ/u_max 1/2 |
+|---|---|---|---|---|---|---|
+| 1/32 | 0.201 <!-- src: logs/arrhenius/rk_N5_H32/results.csv#line:rk_x1p5625_g1p00000!pick=4 --> | 0.0668 <!-- src: logs/arrhenius/rk_N5_H32/results.csv#line:rk_x1p5625_g1p00000!pick=5 --> | 1.4e-8 <!-- src: logs/arrhenius/rk_N5_H32/results.csv#line:rk_x1p5625_g1p00000!pick=7 --> | 0.207 <!-- src: logs/arrhenius/rk_conv/h32_g05.csv#line:rk_x1p5625_g0p50000!pick=4 --> | 0.0672 <!-- src: logs/arrhenius/rk_conv/h32_g05.csv#line:rk_x1p5625_g0p50000!pick=5 --> | 1.1e-6 <!-- src: logs/arrhenius/rk_conv/h32_g05.csv#line:rk_x1p5625_g0p50000!pick=7 --> |
+| 1/64 | 0.0504 <!-- src: logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=4 --> | 0.0243 <!-- src: logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=5 --> | 9.8e-12 <!-- src: logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=7 --> | 0.0490 <!-- src: logs/arrhenius/rk_conv/g64.csv#line:rk_x1p5625_g0p50000!pick=4 --> | 0.0210 <!-- src: logs/arrhenius/rk_conv/g64.csv#line:rk_x1p5625_g0p50000!pick=5 --> | 7.8e-8 <!-- src: logs/arrhenius/rk_conv/g64.csv#line:rk_x1p5625_g0p50000!pick=7 --> |
+| 1/96 | 0.0200 <!-- src: logs/arrhenius/rk_conv/c96.csv#line:rk_x1p5625_g1p00000!pick=4 --> | 0.0109 <!-- src: logs/arrhenius/rk_conv/c96.csv#line:rk_x1p5625_g1p00000!pick=5 --> | 2.8e-11 <!-- src: logs/arrhenius/rk_conv/c96.csv#line:rk_x1p5625_g1p00000!pick=7 --> | 0.0161 <!-- src: logs/arrhenius/rk_conv/h96_g05.csv#line:rk_x1p5625_g0p50000!pick=4 --> | 0.00810 <!-- src: logs/arrhenius/rk_conv/h96_g05.csv#line:rk_x1p5625_g0p50000!pick=5 --> | 2.5e-7 <!-- src: logs/arrhenius/rk_conv/h96_g05.csv#line:rk_x1p5625_g0p50000!pick=7 --> |
+| 1/128 | 0.0116 <!-- src: logs/arrhenius/rk_N5_H128/results.csv#line:rk_x1p5625_g1p00000!pick=4 --> | 0.00616 <!-- src: logs/arrhenius/rk_N5_H128/results.csv#line:rk_x1p5625_g1p00000!pick=5 --> | 3.1e-12 <!-- src: logs/arrhenius/rk_N5_H128/results.csv#line:rk_x1p5625_g1p00000!pick=7 --> | 0.00916 <!-- src: logs/arrhenius/rk_conv/c128.csv#line:rk_x1p5625_g0p50000!pick=4 --> | 0.00484 <!-- src: logs/arrhenius/rk_conv/c128.csv#line:rk_x1p5625_g0p50000!pick=5 --> | 1.8e-9 <!-- src: logs/arrhenius/rk_conv/c128.csv#line:rk_x1p5625_g0p50000!pick=7 --> |
+
+- **Second order at fixed ξ.** From H = 1/64 to 1/128, $E_r$ falls with order 2.12 <!-- src: =log(a/b)/log(2); a=logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=4; b=logs/arrhenius/rk_N5_H128/results.csv#line:rk_x1p5625_g1p00000!pick=4 --> at γ/u_max 1, and with order 2.42 <!-- src: =log(a/b)/log(2); a=logs/arrhenius/rk_conv/g64.csv#line:rk_x1p5625_g0p50000!pick=4; b=logs/arrhenius/rk_conv/c128.csv#line:rk_x1p5625_g0p50000!pick=4 --> at 1/2. One pair of meshes per γ/u_max.
+- **At fixed ε the width sets the error.** With ε held at H = 1/64's value (ξ 2.34 <!-- src: =a*96/64; a=logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=2 --> at H = 1/96 and 3.125 <!-- src: =a*2; a=logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=2 --> at 1/128), $E_r$ falls from 0.0504 <!-- src: logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=4 --> once and then levels off: 0.0235 <!-- src: logs/arrhenius/rk_conv/c96.csv#line:rk_x2p3438_g1p00000!pick=4 --> at H = 1/96 and 0.0233 <!-- src: logs/arrhenius/rk_conv/c128.csv#line:rk_x3p1250_g1p00000!pick=4 --> at 1/128.
+- **γ/u_max 1/2 gains with refinement.** At H = 1/96 and 1/128 its $E_r$ is 19 % <!-- src: =100*(1-a/b); a=logs/arrhenius/rk_conv/h96_g05.csv#line:rk_x1p5625_g0p50000!pick=4; b=logs/arrhenius/rk_conv/c96.csv#line:rk_x1p5625_g1p00000!pick=4 --> and 21 % <!-- src: =100*(1-a/b); a=logs/arrhenius/rk_conv/c128.csv#line:rk_x1p5625_g0p50000!pick=4; b=logs/arrhenius/rk_N5_H128/results.csv#line:rk_x1p5625_g1p00000!pick=4 --> lower, its $E_s$ 26 % <!-- src: =100*(1-a/b); a=logs/arrhenius/rk_conv/h96_g05.csv#line:rk_x1p5625_g0p50000!pick=5; b=logs/arrhenius/rk_conv/c96.csv#line:rk_x1p5625_g1p00000!pick=5 --> and 21 % <!-- src: =100*(1-a/b); a=logs/arrhenius/rk_conv/c128.csv#line:rk_x1p5625_g0p50000!pick=5; b=logs/arrhenius/rk_N5_H128/results.csv#line:rk_x1p5625_g1p00000!pick=5 -->. At 1/64 its $E_r$ is level (2.8 % <!-- src: =100*(1-a/b); a=logs/arrhenius/rk_conv/g64.csv#line:rk_x1p5625_g0p50000!pick=4; b=logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=4 --> lower, inside the repeat noise) but its $E_s$ is 14 % <!-- src: =100*(1-a/b); a=logs/arrhenius/rk_conv/g64.csv#line:rk_x1p5625_g0p50000!pick=5; b=logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=5 --> lower. At 1/32 the two are level.
+- **γ/u_max 1 stays the Rider–Kothe setting of this study** (the H = 1/64 cell chosen for it, and the animation). The rule written before the runs: γ/u_max 1/2 replaces it only if it is bounded and its $E_r$ is lower by more than the 6 % repeat noise at H = 1/64, 1/96 and 1/128 (`../logs/arrhenius/rk_conv/PREDICTIONS_half.txt`). It misses at 1/64. So this is the rule's decision, not a finding that γ/u_max 1 is better. The two settings use the same time step, so neither costs more.
+
+### The z-variation at N = 7 and the re-distancing length
+
+At N = 7 (ξ 1.4973, γ/u_max 1; the same generator and φ's tolerance 1e-12 as above), φ differs between the z-layers by t = 8. zspread is the largest difference in φ between the z-layers at one in-plane point:
+- zspread 0.145 <!-- src: logs/arrhenius/zvar/A_base.zvl#line:field0.f00080 t 8.0000 phi!pick=1 --> at H = 1/32;
+- zspread 0.034 <!-- src: logs/arrhenius/rk_N7/results.csv#line:rk_x1p4973_g1p00000!pick=8 --> at 1/64.
+
+Records: `../logs/arrhenius/zvar/` (`RESULTS.md` there).
+
+- **It is not a 3D instability.** A thicker box does not remove it. The layers act as separate 2D runs: two runs that differ only in φ's tolerance (1e-12 and 1e-14) drift apart in the plane about as fast as the layers of one run do. Re-distancing over `extent_h` 25H amplifies these round-off differences.
+- **§4's z-spread of the shipped cases is a second source:** φ's tolerance 1e-6 there. Here it is 1e-12; at 1e-14 the variation comes later but does not go away (`../logs/arrhenius/zvar/RESULTS.md`).
+- **A shorter `extent_h` removes it at N = 7 and lowers $E_r$:**
+
+<!-- results: labels=2 -->
+| $H$ | `extent_h` | zspread, t = 8 | $E_r$ | worst |
+|---|---|---|---|---|
+| 1/32 | 25 | 0.145 <!-- src: logs/arrhenius/zvar/A_base.zvl#line:field0.f00080 t 8.0000 phi!pick=1 --> | 0.225 <!-- src: logs/arrhenius/zvar/A_base.sc#line:t 8.0000 E_r!pick=1 --> | 6.4e-4 <!-- src: logs/arrhenius/zvar/worst_h32.txt#line:worst A_base!pick=0 --> |
+| 1/32 | 10 | 5.4e-8 <!-- src: logs/arrhenius/zvar/F_ext10.zvl#line:field0.f00080 t 8.0000 phi!pick=1 --> | 0.113 <!-- src: logs/arrhenius/zvar/F_ext10.sc#line:t 8.0000 E_r!pick=1 --> | 8.7e-5 <!-- src: logs/arrhenius/zvar/worst_h32.txt#line:worst F_ext10!pick=0 --> |
+| 1/32 | 5 | 2.8e-9 <!-- src: logs/arrhenius/zvar/D_ext5.zvl#line:field0.f00080 t 8.0000 phi!pick=1 --> | 0.0893 <!-- src: logs/arrhenius/zvar/D_ext5.sc#line:t 8.0000 E_r!pick=1 --> | 2.7e-4 <!-- src: logs/arrhenius/zvar/worst_h32.txt#line:worst D_ext5!pick=0 --> |
+| 1/64 | 25 | 0.034 <!-- src: logs/arrhenius/rk_N7/results.csv#line:rk_x1p4973_g1p00000!pick=8 --> | 0.0436 <!-- src: logs/arrhenius/rk_N7/results.csv#line:rk_x1p4973_g1p00000!pick=4 --> | 6.8e-4 <!-- src: logs/arrhenius/rk_N7/results.csv#line:rk_x1p4973_g1p00000!pick=7 --> |
+| 1/64 | 15 | 6.4e-6 <!-- src: logs/arrhenius/zvar/ext15_h64.zvl#line:field0.f00016 t 8.0000 phi!pick=1 --> | 0.0262 <!-- src: logs/arrhenius/zvar/ext15_h64.sc#line:t 8.0000 E_r!pick=1 --> | 2.0e-4 <!-- src: logs/arrhenius/zvar/worst_h64.txt#line:worst ext15_h64!pick=0 --> |
+| 1/64 | 10 | 6.7e-8 <!-- src: logs/arrhenius/zvar/ext10_h64.zvl#line:field0.f00016 t 8.0000 phi!pick=1 --> | 0.0206 <!-- src: logs/arrhenius/zvar/ext10_h64.sc#line:t 8.0000 E_r!pick=1 --> | 2.9e-5 <!-- src: logs/arrhenius/zvar/worst_h64.txt#line:worst ext10_h64!pick=0 --> |
+| 1/64 | 5 | 5.5e-8 <!-- src: logs/arrhenius/zvar/ext5_h64.zvl#line:field0.f00016 t 8.0000 phi!pick=1 --> | 0.0206 <!-- src: logs/arrhenius/zvar/ext5_h64.sc#line:t 8.0000 E_r!pick=1 --> | 3.8e-4 <!-- src: logs/arrhenius/zvar/worst_h64.txt#line:worst ext5_h64!pick=0 --> |
+
+- **None of these runs is bounded** (worst from the every-100-steps log). The sweep's N = 7 edge at ξ 1.66 (`../sweep/README.md` § Rider–Kothe at other N) was measured on such z-varying runs.
+- **At N = 5, without z-variation, a shorter `extent_h` gives no clear gain.** H = 1/64, ξ 1.5625, γ/u_max 1:
+  - $E_r$ is 0.0487 <!-- src: logs/arrhenius/rk_conv/c64_ext10.csv#line:rk_x1p5625_g1p00000!pick=4 --> at 10H and 0.0541 <!-- src: logs/arrhenius/rk_conv/c64_ext5.csv#line:rk_x1p5625_g1p00000!pick=4 --> at 5H, against 0.0504 <!-- src: logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=4 --> at 25H: 3 % lower, then 7 % higher, just outside the 6 % repeat noise of the rule written before the runs (`../logs/arrhenius/rk_conv/PREDICTIONS_extent.txt`).
+  - $E_s$ is 11 % <!-- src: =100*(1-a/b); a=logs/arrhenius/rk_conv/c64_ext10.csv#line:rk_x1p5625_g1p00000!pick=5; b=logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=5 --> lower at 10H.
+  - Both shorter lengths add an overshoot spike after the first event, absent at 25H: worst 3.5e-8 <!-- src: logs/arrhenius/rk_conv/c64_ext10.csv#line:rk_x1p5625_g1p00000!pick=7 --> at 10H and 6.3e-7 <!-- src: logs/arrhenius/rk_conv/c64_ext5.csv#line:rk_x1p5625_g1p00000!pick=7 --> at 5H, against 9.8e-12 <!-- src: logs/arrhenius/rk_conv/w64.csv#line:rk_x1p5625_g1p00000!pick=7 -->.
+- **`extent_h` 25H is Saini's code's value.** Changing it is a work item against that target, not a fix to take from these runs.
+
 ## 4. Limitations and open items
 
 - **$N=6$ loses boundedness** and, at $\gamma=0.5$, diverges at $H=1/32$ and 1/64 (§3, the old branch's finding
